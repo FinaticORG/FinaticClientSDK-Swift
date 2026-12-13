@@ -1,6 +1,13 @@
 # Changelog
 
-## Unreleased
+## 0.1.1
+
+### Other changes
+
+- license the SDK under Apache-2.0
+- order payloads keep standard and provider fields; README trading section (#1)
+
+### Notes
 
 - Licensed under the Apache License, Version 2.0 (was a proprietary license
   that forbade publishing to package registries). Adds a NOTICE file.

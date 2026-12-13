@@ -80,6 +80,32 @@ All generated operations are available (`AccountsAPI`, `AccountGrantsAPI`,
 so they carry the session, SDK header and retry policy. Order commands take an
 `idempotencyKey`, which also makes them safe to retry.
 
+## Trading
+
+`AccountOrderPayload` is free-form: besides `finaticInstrumentId` /
+`instrumentId`, set the standard fields and any provider-specific field with
+the subscript. Everything is sent as given.
+
+```swift
+var order = AccountOrderPayload(finaticInstrumentId: "finatic:equity:AAPL")
+order["symbol"] = .string("AAPL")
+order["orderType"] = .string("limit")
+order["quantity"] = .string("1")
+order["side"] = .string("buy")
+order["limitPrice"] = .double(187.25)
+order["routing"] = .string("SMART")   // provider-specific, passed through
+
+let result = try await AccountsAPI.placeOrder(
+    accountId: accountId,
+    idempotencyKey: "partner-order-123",
+    accountOrderCommandRequest: AccountOrderCommandRequest(order: order),
+    apiConfiguration: finatic.configuration)
+```
+
+`modifyOrder` takes the same request; `cancelOrder` takes the order id. All
+three require an `idempotencyKey`, so they are retried safely. Fetch the
+broker's accepted fields with `AccountsAPI.getOrderSchemas` first.
+
 ## Connect portal options
 
 `FinaticPortalOptions` sets `theme` / `customTheme`, `brokers`, `kind`
@@ -105,8 +131,8 @@ converts it.
 Requests are retried on 429/502/503/504 and transport errors: GET/HEAD/OPTIONS
 always, writes only when they carry an `Idempotency-Key`; writes without one are
 never retried. Backoff is exponential with full jitter (0.5 s base, 8 s cap) and
-`Retry-After` is honored up to 60 seconds; a longer `Retry-After` returns the
-response. `Finatic(maxRetries:)` sets the retry count (default 3; `0` disables).
+`Retry-After` is honored up to 60 seconds; a longer `Retry-After` stops
+retrying and the call fails with `.api(statusCode: 429, ...)`. `Finatic(maxRetries:)` sets the retry count (default 3; `0` disables).
 
 ## Pagination
 

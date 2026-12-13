@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Test that `placeOrder` / `modifyOrder` send the standard order fields and
+  provider-specific fields of the free-form `AccountOrderPayload` unchanged.
+- README: trading section; a `Retry-After` over 60 s fails with `.api(429)`.
+
 ## 0.1.0
 
 First release of the Swift mobile client SDK (iOS, macOS), at parity with the

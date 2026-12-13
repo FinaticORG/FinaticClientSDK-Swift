@@ -4,7 +4,7 @@ Pod::Spec.new do |s|
   s.summary = 'Finatic mobile client SDK: sessions, Connect portal URL, accounts, orders.'
   s.description = 'Session-based Finatic client for iOS and macOS. Your backend mints a one-time token with the company API key; the app never holds the key.'
   s.homepage = 'https://github.com/FinaticORG/FinaticClientSDK-Swift'
-  s.license = { :type => 'Proprietary', :file => 'LICENSE' }
+  s.license = { :type => 'Apache-2.0', :file => 'LICENSE' }
   s.authors = { 'Finatic' => 'support@finatic.dev' }
   s.source = { :git => 'https://github.com/FinaticORG/FinaticClientSDK-Swift.git', :tag => s.version.to_s }
   s.swift_versions = ['6.0']

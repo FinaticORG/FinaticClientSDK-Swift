@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Licensed under the Apache License, Version 2.0 (was a proprietary license
+  that forbade publishing to package registries). Adds a NOTICE file.
 - Test that `placeOrder` / `modifyOrder` send the standard order fields and
   provider-specific fields of the free-form `AccountOrderPayload` unchanged.
 - README: trading section; a `Retry-After` over 60 s fails with `.api(429)`.

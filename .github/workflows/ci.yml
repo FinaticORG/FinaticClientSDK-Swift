@@ -1,0 +1,78 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (linux, swift 6.0)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build and unit tests
+        run: scripts/swift.sh sh -c 'swift build && swift test'
+
+  smoke:
+    name: smoke (Prism mock)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start Prism mock
+        run: mock/run.sh client
+      - name: Smoke example
+        env:
+          FINATIC_BASE_URL: http://127.0.0.1:4010
+        run: scripts/swift.sh -w examples/Smoke sh -c 'swift build && .build/debug/Smoke'
+
+  drift:
+    name: generated code drift
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Regenerate from the pinned spec and compare
+        run: scripts/check_drift.sh
+
+  apple:
+    name: apple (iOS Simulator + macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+      - name: macOS unit tests
+        run: swift test
+      - name: Build for iOS Simulator
+        run: |
+          xcodebuild -list
+          xcodebuild -scheme FinaticClient -destination 'generic/platform=iOS Simulator' build
+      - name: Unit tests on an iOS Simulator
+        run: |
+          device=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          ios = [d for runtime, ds in devices.items() if "iOS" in runtime for d in ds if d["name"].startswith("iPhone")]
+          print(ios[-1]["udid"])')
+          xcodebuild -scheme FinaticClient -destination "id=$device" test
+      - name: Build the iOS consumer example
+        working-directory: examples/Quickstart
+        run: xcodebuild -scheme Quickstart -destination 'generic/platform=iOS Simulator' build
+      - name: Lint the podspec
+        run: |
+          if command -v pod >/dev/null 2>&1; then
+            pod lib lint FinaticClient.podspec --allow-warnings --platforms=ios,macos
+          else
+            echo "::notice::CocoaPods is not installed on this runner; skipping pod lib lint."
+          fi

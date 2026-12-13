@@ -1,0 +1,16 @@
+generatorName: swift6
+library: urlsession
+inputSpec: /work/spec/curated/client.json
+outputDir: /work
+gitHost: github.com
+gitUserId: FinaticORG
+gitRepoId: FinaticClientSDK-Swift
+templateDir: /work/templates/swift6
+additionalProperties:
+  projectName: FinaticClient
+  responseAs: AsyncAwait
+  useSPMFileStructure: true
+  swiftPackagePath: Sources/FinaticClient
+  podVersion: 0.1.0
+  hideGenerationTimestamp: true
+  disallowAdditionalPropertiesIfNotPresent: false

@@ -1,0 +1,27 @@
+# Changelog
+
+## 0.1.0
+
+First release of the Swift mobile client SDK (iOS, macOS), at parity with the
+browser Client SDK's session model.
+
+### Features
+
+- Generated client for the curated FinaticAPI client surface (24 operations:
+  session start/portal/user, accounts, orders, fills, positions, balances,
+  transactions, account grants, integrations) from FinaticORG/FinaticAPI@fd1d64a
+  with openapi-generator 7.18.0. No API-key operation exists in the package.
+- `Finatic` client: `startSession(oneTimeToken:userId:)` (reports
+  `authenticated`, `status`, `providedUserIdRejected`,
+  `portalConnectionManagementPending`), `useSession`, `clearSession`,
+  `getSessionUser`, `getPortalURL` with `FinaticPortalOptions`, and
+  `configuration` for calling generated operations with the session.
+- Retries for idempotent requests (GET/HEAD/OPTIONS, writes with an
+  `Idempotency-Key`) on 429/502/503/504 and transport errors, full-jitter
+  backoff, `Retry-After` honored up to 60 s; `maxRetries` (default 3).
+- `AsyncThrowingStream` pagination: `orders`, `positions`, `balances`,
+  `transactions`, `accountResource` (page tokens) and `orderFills` (offsets).
+- Typed `FinaticError`.
+- `X-Finatic-SDK: finatic-client-swift/<version>` and a stable User-Agent on
+  every request.
+- Swift Package at the repository root; CocoaPods podspec `FinaticClient`.

@@ -1,0 +1,11 @@
+# Hand-written in this repo; never overwritten by the generator.
+README.md
+.gitignore
+.swiftformat
+Cartfile
+project.yml
+git_push.sh
+Package.swift
+FinaticClient.podspec
+docs/**
+Tests/**

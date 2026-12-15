@@ -33,7 +33,7 @@ final class RetryTests: XCTestCase {
         sequence([Stub(status: 500)])
         do { _ = try await portal(makeClient()); XCTFail() } catch {
             XCTAssertEqual(StubProtocol.recorded.count, 1)
-            XCTAssertEqual((error as? FinaticError).map { if case let .api(s, _, _, _) = $0 { return s } else { return 0 } }, 500)
+            XCTAssertEqual((error as? FinaticError)?.status, 500)
         }
     }
 

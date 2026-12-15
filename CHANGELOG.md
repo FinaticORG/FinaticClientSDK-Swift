@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+### Features
+
+- **spec:** regenerate from FinaticAPI 6e52f604
+
+### Fixes
+
+- **ci:** remove unconditional dependency auto-enable (#9)
+- **ci:** stage release and spec-sync changes with plain git add -A
+
 ## 0.1.1
 
 ### Other changes

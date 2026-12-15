@@ -66,6 +66,19 @@ METHOD_NAMES = {
     "finaticV1GetAccountsAccountIdRiskStatus": "getRiskStatus",
     "finaticV1GetAccountsAccountIdTransactions": "listTransactions",
     "finaticV1GetAccountsAccountIdResource": "getAccountResource",
+    "finaticV1GetAccountsAllocation": "getAllocation",
+    "finaticV1GetAccountsHistory": "getValueHistory",
+    "finaticV1GetAccountsRealizedPnl": "getRealizedPnl",
+    "finaticV1GetAccountsAccountIdAllocation": "getAccountAllocation",
+    "finaticV1GetAccountsAccountIdFills": "listFills",
+    "finaticV1GetAccountsAccountIdHistory": "getAccountValueHistory",
+    "finaticV1GetAccountsAccountIdRealizedPnl": "getAccountRealizedPnl",
+    "finaticV1DeleteCompanyMtIngestHost": "removeMtIngestHost",
+    "finaticV1PutCompanyMtIngestHost": "setMtIngestHost",
+    "finaticV1GetCompanyMtIngestHostStatus": "getMtIngestHostStatus",
+    "finaticV1PostCompanyMtIngestHostVerify": "verifyMtIngestHost",
+    "finaticV1GetIntegrationsBrokerOrderSchema": "getPublicOrderSchema",
+    "finaticV1PostRealtimeTicket": "createRealtimeTicket",
     "finaticV1GetIntegrations": "listIntegrations",
     "finaticV1PostSessionInit": "initSession",
     "finaticV1GetSessionPortal": "getPortalUrl",
@@ -325,18 +338,29 @@ def downgrade_to_oas30(spec: dict) -> dict:
 # dart-dio (built_value) emits `result.x = value` instead of a builder replace
 # for typed models that also allow additionalProperties; as a plain map the
 # provider-specific order fields still round-trip.
-LANGUAGE_FREEFORM = {"dart": ("client", ["AccountOrderPayload"])}
+# Rows stay free-form maps ([[String: JSONValue]]) so the pagination helpers do
+# not depend on per-resource generated models.
+LANGUAGE_FREEFORM = {"swift": ("client", ["FDXV1Account", "FDXV1Balance", "FDXV1Transaction"])}
+
+
+def inline_freeform(node, names: set[str]):
+    """Replace $refs to the named schemas with an inline free-form object (the
+    swift6 generator names a bare free-form schema `Dictionary`, which does not
+    compile; inline it becomes [String: JSONValue])."""
+    if isinstance(node, dict):
+        ref = node.get("$ref")
+        if isinstance(ref, str) and ref.rsplit("/", 1)[-1] in names:
+            return {"type": "object", "additionalProperties": True}
+        return {k: inline_freeform(v, names) for k, v in node.items()}
+    if isinstance(node, list):
+        return [inline_freeform(v, names) for v in node]
+    return node
 
 
 def language_variant(spec30: dict, names: list[str]) -> dict:
-    out = copy.deepcopy(spec30)
+    out = inline_freeform(copy.deepcopy(spec30), set(names))
     for name in names:
-        schema = out["components"]["schemas"][name]
-        out["components"]["schemas"][name] = {
-            "type": "object",
-            "additionalProperties": True,
-            "description": schema.get("description", ""),
-        }
+        out["components"]["schemas"].pop(name, None)
     return out
 
 
@@ -347,6 +371,13 @@ def assert_no_mcp(spec: dict, profile: str) -> None:
     bad += [p for p in spec["paths"] if p.startswith(FORBIDDEN_PATH_PREFIX)]
     if bad:
         sys.exit(f"{profile}: forbidden MCP surface survived curation: {bad}")
+    if profile == "client":
+        # Security-scheme descriptions may mention how a *server* obtains a session
+        # (x-api-key); only operations, parameters and schemes themselves count.
+        scrubbed = copy.deepcopy(spec)
+        for scheme in scrubbed.get("components", {}).get("securitySchemes", {}).values():
+            scheme.pop("description", None)
+        blob = json.dumps(scrubbed).encode()
     if profile == "client" and ("x-api-key" in blob.decode().lower() or "FinaticCompanyApiKey" in blob.decode()):
         sys.exit("client: company API key surface survived curation")
 
@@ -372,8 +403,8 @@ def main() -> int:
         variants = {}
         for lang, (lang_profile, names) in LANGUAGE_FREEFORM.items():
             if lang_profile == profile:
-                variant = language_variant(json.loads(text30), names)
-                variants[OUT / f"{profile}.{lang}.oas30.json"] = json.dumps(variant, indent=2, sort_keys=True) + "\n"
+                variant = language_variant(json.loads(text), names)
+                variants[OUT / f"{profile}.{lang}.json"] = json.dumps(variant, indent=2, sort_keys=True) + "\n"
         if args.check:
             for path, content in {target: text, target30: text30, **variants}.items():
                 stale |= not path.exists() or path.read_text() != content

@@ -73,7 +73,7 @@ public final class Finatic: @unchecked Sendable {
 
     /// - Parameters:
     ///   - baseURL: API host (default `https://api.finatic.dev`).
-    ///   - environment: sent as `X-Finatic-Environment`; omit to auto-detect from a sandbox one-time token.
+    ///   - environment: sent as `X-Finatic-Environment`; omit it and the session's own environment applies (a sandbox session stays sandbox).
     ///   - maxRetries: retries after the first attempt (default 3; 0 disables).
     ///   - timeout: per-request timeout in seconds (default: the URLSession's 60 s).
     ///   - userAgent: keep it stable for the life of a session.
@@ -92,9 +92,10 @@ public final class Finatic: @unchecked Sendable {
         configuration = FinaticAPIConfiguration(basePath: trimmed, state: state, urlSession: urlSession)
     }
 
-    /// The environment requests are sent for: the `environment:` option, else sandbox when
-    /// the one-time token passed to `startSession` carries the `fntc_sandbox_` prefix, else live.
-    public var environment: FinaticClientEnvironment { state.environment }
+    /// The `environment:` option, or nil when none was given: no `X-Finatic-Environment`
+    /// header is sent and the API uses the environment of the session (set by the
+    /// company API key that created it). The one-time token does not reveal it.
+    public var environment: FinaticClientEnvironment? { state.environment }
 
     /// A fresh random key for `idempotencyKey:` on `placeOrder` / `modifyOrder` / `cancelOrder`.
     /// Reuse the same key when you retry the same command yourself.
@@ -132,7 +133,6 @@ public final class Finatic: @unchecked Sendable {
     @discardableResult
     public func startSession(oneTimeToken: String, userId: String? = nil) async throws -> FinaticSessionInfo {
         let envelope: SessionResponseDataEnvelope
-        state.detect(oneTimeToken: oneTimeToken)
         do {
             envelope = try await SessionAPI.startSession(
                 oneTimeToken: oneTimeToken,

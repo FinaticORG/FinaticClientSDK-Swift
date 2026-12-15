@@ -127,7 +127,7 @@ public enum FinaticError: Error, Sendable, Equatable, CustomStringConvertible {
                     field: field(in: body, details: details), details: details, retryAfter: retryAfter)
     }
 
-    /// error.field, else error.details.field, else first error.fields[].path, else 422 detail[].loc joined by ".".
+    /// error.field, else error.details.field, else first error.fields[].path, else first error.details.errors[].loc joined by ".", else 422 detail[].loc joined by ".".
     private static func field(in body: [String: JSONValue], details: [String: JSONValue]?) -> String? {
         if case let .string(value)? = body["field"], !value.isEmpty { return value }
         if case let .string(value)? = details?["field"], !value.isEmpty { return value }
@@ -136,6 +136,7 @@ public enum FinaticError: Error, Sendable, Equatable, CustomStringConvertible {
                 if case let .dictionary(entry) = item, case let .string(path)? = entry["path"], !path.isEmpty { return path }
             }
         }
+        if case let .array(items)? = details?["errors"], let loc = detailLoc(items) { return loc }
         if case let .array(items)? = details?["detail"] { return detailLoc(items) }
         return nil
     }

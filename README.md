@@ -53,10 +53,11 @@ optional. This SDK authenticates with a session, never a company API key.
 ## Sandbox vs live
 
 `environment: .sandbox` selects Finatic synthetic data; broker paper/sim
-accounts stay `.live`. Precedence: the `environment:` option, else sandbox when
-the one-time token passed to `startSession` starts with `fntc_sandbox_`, else
-live. `finatic.environment` shows what was chosen, and every request sends it
-as `X-Finatic-Environment`.
+accounts stay `.live`. With no `environment:` option no header is sent and the
+API uses the environment of the session, which is set by the company API key
+that created it (a sandbox key makes a sandbox session). One-time tokens are
+opaque, so the SDK never guesses from them. `finatic.environment` is the option
+you passed, or `nil`.
 
 ## Auth model
 
@@ -95,9 +96,11 @@ the subscript. Everything is sent as given.
 ```swift
 var order = AccountOrderPayload(finaticInstrumentId: "finatic:equity:AAPL")
 order["symbol"] = .string("AAPL")
+order["assetType"] = .string("equity")
 order["orderType"] = .string("limit")
-order["quantity"] = .string("1")
-order["side"] = .string("buy")
+order["action"] = .string("buy")
+order["orderQty"] = .int(1)
+order["timeInForce"] = .string("day")
 order["limitPrice"] = .double(187.25)
 order["routing"] = .string("SMART")   // provider-specific, passed through
 
@@ -113,7 +116,7 @@ let result = try await AccountsAPI.placeOrder(
 three require an `idempotencyKey` (sent as `Idempotency-Key`; a blank key is
 rejected before anything is sent), which is also what lets the SDK retry the
 write safely. Fetch the
-broker's accepted fields with `AccountsAPI.getOrderSchemas` first.
+broker's accepted fields (camelCase, per account) with `AccountsAPI.getOrderSchemas` first.
 
 ## Connect portal options
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Breaking changes
+
+- `FinaticError.api` now carries three more associated values (`field`, `details`, `retryAfter`, all defaulted) and `FinaticError` has two more cases (`invalidRequest`, `realtime`). Code that pattern-matches `.api(statusCode:code:message:traceId:)` with exactly four bindings, or switches over `FinaticError` without a default, must be updated; the `status`, `code`, `message`, `field`, `traceId`, `details` and `retryAfter` accessors work for every case. This shipped in 0.4.0.
+
+### Fixes
+
+- The SDK no longer sends `X-Finatic-Environment: live` when no `environment:` is given, and no longer guesses sandbox from the one-time token (tokens are opaque). Without the option no header is sent and the API uses the environment of the session, so a sandbox session stays sandbox. `Finatic.environment` is now optional.
+
 ## 0.4.0
 
 ### Features

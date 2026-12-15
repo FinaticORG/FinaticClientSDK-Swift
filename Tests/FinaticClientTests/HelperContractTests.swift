@@ -39,6 +39,14 @@ final class HelperContractTests: XCTestCase {
         XCTAssertNil(error?.field)
     }
 
+    func testValidationEnvelopeFieldFromDetailsErrors() async {
+        let body = #"{"trace_id":"t1","error":{"type":"VALIDATION","code":"VALIDATION_ERROR","message":"Invalid order payload for broker: assetType: Field required","status":422,"details":{"errors":[{"type":"missing","loc":["assetType"],"msg":"Field required"}]}}}"#
+        let error = await failure(status: 422, body: body)
+        XCTAssertEqual(error?.field, "assetType")
+        XCTAssertEqual(error?.traceId, "t1")
+        XCTAssertEqual(error?.status, 422)
+    }
+
     func testNonEnvelopeBodiesStillTyped() async {
         var error = await failure(status: 502, body: "<html>bad gateway</html>")
         XCTAssertEqual(error?.status, 502)
@@ -77,21 +85,23 @@ final class HelperContractTests: XCTestCase {
 
     // MARK: Environment
 
-    private func environmentHeader(token: String, explicit: FinaticClientEnvironment?) async throws -> (FinaticClientEnvironment, String?) {
+    private func environmentHeader(token: String, explicit: FinaticClientEnvironment?) async throws -> (FinaticClientEnvironment?, String?) {
         StubProtocol.reset { _ in Stub(body: envelope(sessionStart)) }
         let finatic = makeClient(environment: explicit)
         try await finatic.startSession(oneTimeToken: token)
         return (finatic.environment, header(StubProtocol.recorded[0], "X-Finatic-Environment"))
     }
 
-    func testEnvironmentDetection() async throws {
+    /// One-time tokens are opaque: never guess the environment from them, and send no
+    /// header unless asked (the API then uses the session's own environment).
+    func testEnvironmentIsExplicitOnly() async throws {
         var result = try await environmentHeader(token: "fntc_sandbox_abc", explicit: nil)
-        XCTAssertEqual(result.0, .sandbox); XCTAssertEqual(result.1, "sandbox")
-        result = try await environmentHeader(token: "fntc_live_abc", explicit: nil)
+        XCTAssertNil(result.0); XCTAssertNil(result.1)
+        result = try await environmentHeader(token: "0b4f2e0e-1111-4222-8333-444455556666", explicit: nil)
+        XCTAssertNil(result.0); XCTAssertNil(result.1)
+        result = try await environmentHeader(token: "x", explicit: .live)
         XCTAssertEqual(result.0, .live); XCTAssertEqual(result.1, "live")
-        result = try await environmentHeader(token: "fntc_sandbox_abc", explicit: .live)
-        XCTAssertEqual(result.0, .live); XCTAssertEqual(result.1, "live")
-        result = try await environmentHeader(token: "plain", explicit: .sandbox)
+        result = try await environmentHeader(token: "x", explicit: .sandbox)
         XCTAssertEqual(result.0, .sandbox); XCTAssertEqual(result.1, "sandbox")
     }
 

@@ -11,6 +11,5 @@ additionalProperties:
   responseAs: AsyncAwait
   useSPMFileStructure: true
   swiftPackagePath: Sources/FinaticClient
-  podVersion: 0.2.0
   hideGenerationTimestamp: true
   disallowAdditionalPropertiesIfNotPresent: false

@@ -69,10 +69,3 @@ jobs:
       - name: Build the iOS consumer example
         working-directory: examples/Quickstart
         run: xcodebuild -scheme Quickstart -destination 'generic/platform=iOS Simulator' build
-      - name: Lint the podspec
-        run: |
-          if command -v pod >/dev/null 2>&1; then
-            pod lib lint FinaticClient.podspec --allow-warnings --platforms=ios,macos
-          else
-            echo "::notice::CocoaPods is not installed on this runner; skipping pod lib lint."
-          fi

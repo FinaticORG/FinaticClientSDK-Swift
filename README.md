@@ -13,8 +13,6 @@ Swift Package Manager (Xcode: File > Add Package Dependencies):
 // target dependency: .product(name: "FinaticClient", package: "FinaticClientSDK-Swift")
 ```
 
-CocoaPods (once published to trunk): `pod 'FinaticClient', '~> 0.1'`.
-
 Requires Swift 6 and iOS 16 / macOS 13 / tvOS 16 / watchOS 9 or newer. No
 third-party dependencies.
 

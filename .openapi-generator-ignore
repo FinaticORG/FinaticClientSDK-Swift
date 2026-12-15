@@ -9,3 +9,4 @@ Package.swift
 FinaticClient.podspec
 docs/**
 Tests/**
+Sources/FinaticClient/Finatic/**

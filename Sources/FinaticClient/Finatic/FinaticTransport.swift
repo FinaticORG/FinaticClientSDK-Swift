@@ -59,9 +59,11 @@ public enum FinaticRetryPolicy {
 final class FinaticRequestState: @unchecked Sendable {
     private let lock = NSLock()
     private var _sessionId: String?
+    private var _detected: FinaticClientEnvironment?
     let userAgent: String
-    let environment: FinaticClientEnvironment?
+    let explicitEnvironment: FinaticClientEnvironment?
     let maxRetries: Int
+    var timeout: TimeInterval?
     var schedule: @Sendable (TimeInterval, @escaping @Sendable () -> Void) -> Void = { delay, work in
         DispatchQueue.global().asyncAfter(deadline: .now() + delay, execute: work)
     }
@@ -70,8 +72,18 @@ final class FinaticRequestState: @unchecked Sendable {
 
     init(userAgent: String, environment: FinaticClientEnvironment?, maxRetries: Int) {
         self.userAgent = userAgent
-        self.environment = environment
+        self.explicitEnvironment = environment
         self.maxRetries = max(0, maxRetries)
+    }
+
+    /// Explicit option, else sandbox when the one-time token carried `fntc_sandbox_`, else live.
+    var environment: FinaticClientEnvironment {
+        explicitEnvironment ?? lock.locked { _detected } ?? .live
+    }
+
+    /// Sandbox one-time tokens start with `fntc_sandbox_`; an explicit option always wins.
+    func detect(oneTimeToken: String) {
+        if explicitEnvironment == nil, oneTimeToken.hasPrefix("fntc_sandbox_") { lock.locked { _detected = .sandbox } }
     }
 
     var sessionId: String? {
@@ -128,10 +140,16 @@ final class FinaticInterceptor: OpenAPIInterceptor, @unchecked Sendable {
 
     func intercept<T>(urlRequest: URLRequest, urlSession: URLSessionProtocol, requestBuilder: RequestBuilder<T>, completion: @escaping (Result<URLRequest, Error>) -> Void) {
         var request = urlRequest
+        if let timeout = state.timeout { request.timeoutInterval = timeout }
         request.setValue(FinaticSDK.headerValue, forHTTPHeaderField: FinaticSDK.headerName)
         request.setValue(state.userAgent, forHTTPHeaderField: "User-Agent")
-        if let environment = state.environment, request.value(forHTTPHeaderField: "X-Finatic-Environment") == nil {
-            request.setValue(environment.rawValue, forHTTPHeaderField: "X-Finatic-Environment")
+        if request.value(forHTTPHeaderField: "X-Finatic-Environment") == nil {
+            request.setValue(state.environment.rawValue, forHTTPHeaderField: "X-Finatic-Environment")
+        }
+        // A blank key would silently turn a retry-safe write into a non-retried one.
+        if let key = request.value(forHTTPHeaderField: "Idempotency-Key"),
+           key.trimmingCharacters(in: .whitespaces).isEmpty {
+            return completion(.failure(FinaticError.invalidRequest("Idempotency-Key must not be empty")))
         }
         if let sessionId = state.sessionId, request.value(forHTTPHeaderField: "x-session-id") == nil {
             request.setValue(sessionId, forHTTPHeaderField: "x-session-id")

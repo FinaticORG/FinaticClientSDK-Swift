@@ -16,7 +16,7 @@ Swift Package Manager (Xcode: File > Add Package Dependencies):
 Requires Swift 6 and iOS 16 / macOS 13 / tvOS 16 / watchOS 9 or newer. No
 third-party dependencies.
 
-## Quick start
+## Create a client
 
 ```swift
 import FinaticClient
@@ -47,8 +47,16 @@ A SwiftUI version with `ASWebAuthenticationSession` is in
 (CI builds it for the iOS Simulator). [`examples/Smoke`](examples/Smoke) runs
 against the mock API.
 
-`environment: .sandbox` selects Finatic synthetic data. Broker paper/sim
-accounts stay `.live`.
+`Finatic(baseURL:environment:maxRetries:timeout:userAgent:urlSession:)` are all
+optional. This SDK authenticates with a session, never a company API key.
+
+## Sandbox vs live
+
+`environment: .sandbox` selects Finatic synthetic data; broker paper/sim
+accounts stay `.live`. Precedence: the `environment:` option, else sandbox when
+the one-time token passed to `startSession` starts with `fntc_sandbox_`, else
+live. `finatic.environment` shows what was chosen, and every request sends it
+as `X-Finatic-Environment`.
 
 ## Auth model
 
@@ -78,7 +86,7 @@ All generated operations are available (`AccountsAPI`, `AccountGrantsAPI`,
 so they carry the session, SDK header and retry policy. Order commands take an
 `idempotencyKey`, which also makes them safe to retry.
 
-## Trading
+## Place an order (idempotency key)
 
 `AccountOrderPayload` is free-form: besides `finaticInstrumentId` /
 `instrumentId`, set the standard fields and any provider-specific field with
@@ -93,15 +101,18 @@ order["side"] = .string("buy")
 order["limitPrice"] = .double(187.25)
 order["routing"] = .string("SMART")   // provider-specific, passed through
 
+let idempotencyKey = Finatic.newIdempotencyKey()   // or your own order reference
 let result = try await AccountsAPI.placeOrder(
     accountId: accountId,
-    idempotencyKey: "partner-order-123",
+    idempotencyKey: idempotencyKey,
     accountOrderCommandRequest: AccountOrderCommandRequest(order: order),
     apiConfiguration: finatic.configuration)
 ```
 
 `modifyOrder` takes the same request; `cancelOrder` takes the order id. All
-three require an `idempotencyKey`, so they are retried safely. Fetch the
+three require an `idempotencyKey` (sent as `Idempotency-Key`; a blank key is
+rejected before anything is sent), which is also what lets the SDK retry the
+write safely. Fetch the
 broker's accepted fields with `AccountsAPI.getOrderSchemas` first.
 
 ## Connect portal options
@@ -113,26 +124,38 @@ same query encoding as every Finatic SDK. Treat the URL as a secret.
 
 ## Errors and retries
 
-The `Finatic` helpers throw `FinaticError`:
+Every failure is a `FinaticError`. API failures are `.api`; read them through the
+accessors rather than matching the payload:
 
-| Case | Meaning |
-|------|---------|
-| `.api(statusCode:code:message:traceId:)` | Error envelope or non-2xx status |
-| `.transport(message:)` | No response (offline, DNS, timeout) after retries |
-| `.invalidResponse` | Response missing required data |
-| `.sessionNotStarted` | Call `startSession` first |
-| `.invalidPortalURL` | API returned a non-absolute portal URL |
+```swift
+do {
+    _ = try await AccountsAPI.cancelOrder(accountId: id, orderId: oid, idempotencyKey: key,
+                                          apiConfiguration: finatic.configuration)
+} catch {
+    let e = FinaticError.from(error)   // converts the generated ErrorResponse
+    print(e.status as Any, e.code as Any, e.message, e.field as Any, e.traceId as Any, e.retryAfter as Any)
+}
+```
 
-Generated calls throw the generated `ErrorResponse`; `FinaticError.from(error)`
-converts it.
+| Accessor | Meaning |
+|----------|---------|
+| `status`, `code`, `message` | HTTP status, API error code, human-readable message |
+| `field` | Offending input (`error.field`, else `error.details.field`, else the first `error.fields[].path`, else the 422 `detail[].loc` joined by `.`) |
+| `traceId`, `details`, `retryAfter` | Trace id to quote to support, raw `error.details`, `Retry-After` seconds |
+
+Other cases: `.transport` (no response after retries), `.invalidResponse`,
+`.sessionNotStarted`, `.invalidPortalURL`, `.invalidRequest` (rejected locally)
+and `.realtime`. Non-JSON error bodies still arrive as `.api` with the status.
 
 Requests are retried on 429/502/503/504 and transport errors: GET/HEAD/OPTIONS
 always, writes only when they carry an `Idempotency-Key`; writes without one are
 never retried. Backoff is exponential with full jitter (0.5 s base, 8 s cap) and
-`Retry-After` is honored up to 60 seconds; a longer `Retry-After` stops
-retrying and the call fails with `.api(statusCode: 429, ...)`. `Finatic(maxRetries:)` sets the retry count (default 3; `0` disables).
+`Retry-After` (seconds or HTTP date) is honored up to 60 seconds; a longer
+`Retry-After` stops retrying and the call fails with `.api(statusCode: 429, ...)`.
+`Finatic(maxRetries:)` sets the retry count (default 3; `0` disables). The retry
+layer sits in the HTTP transport, so every generated call gets it.
 
-## Pagination
+## Paginate
 
 ```swift
 for try await order in finatic.orders(accountId: accountId) {
@@ -145,6 +168,52 @@ for try await order in finatic.orders(accountId: accountId) {
 a repeated token or non-advancing offset, and cancel the underlying request when
 you break out of the loop.
 
+For any other generated list call, use the generic helper. Hand it a closure that
+fetches one page; new endpoints need no SDK change:
+
+```swift
+let rows = Finatic.paginate { (token: String?) in
+    let r = try await AccountsAPI.listOrders(accountId: accountId, pageToken: token,
+                                             apiConfiguration: finatic.configuration)
+    try FinaticError.throwIfFailed(r.error, traceId: r.traceId)
+    return FinaticPage(rows: r.success?.data ?? [], meta: r.success?.meta ?? [:])
+}
+for try await order in rows { print(order.orderId) }
+```
+
+`Finatic.paginate(offset:)` does the same for `offset` paging.
+
+## Verify a webhook
+
+Webhooks are server-side: verify them with a Finatic server SDK. This client SDK
+does not receive webhooks.
+
+## Realtime (beta)
+
+Live events over one WebSocket (`URLSessionWebSocketTask`, also on Linux). Start a
+session first; the ticket route is session-scoped. Realtime is rolling out and may
+not be enabled on every environment yet: use it for live screens, keep REST for the
+first load and for recovery after `onResumeGap`.
+
+```swift
+let realtime = try finatic.realtime()
+_ = await realtime.onResumeGap { _ in /* reload through REST */ }
+_ = await realtime.onError { print($0) }
+let subscription = await realtime.subscribe(events: ["order.filled"], accounts: nil) { message in
+    print(message.sequence, message.event)
+}
+// later
+subscription.unsubscribe()   // the socket closes with the last subscription
+await realtime.close()
+```
+
+It fetches a fresh ticket on every connect, pings every 30 s (reconnecting after
+two missed pongs), reconnects with full-jitter backoff (0.5 s base, 30 s cap),
+resumes from the last sequence and drops duplicate events. `status` and
+`onStatusChange` report `idle`, `connecting`, `open`, `reconnecting`, `closed`
+and `error`. Pass `socketFactory:` to `finatic.realtime(socketFactory:)` to supply
+your own `FinaticRealtimeSocket`.
+
 ## SDK identification
 
 Each request sends `X-Finatic-SDK: finatic-client-swift/<version>` so Finatic
@@ -154,7 +223,7 @@ can tell which SDK versions are in use. It carries no user data.
 
 | Path | Role |
 |------|------|
-| `Sources/FinaticClient/Finatic/` | Hand-written `Finatic` client, retries, pagination, portal URL, errors |
+| `Sources/FinaticClient/Finatic/` | Hand-written `Finatic` client, retries, pagination, realtime, portal URL, errors |
 | `Sources/FinaticClient/{APIs,Models,Infrastructure}` | Generated from the FinaticAPI contract (openapi-generator 7.18.0, swift6 + `templates/`) |
 | `spec/` | Pinned FinaticAPI artifact (+ sha256 provenance) and the curated client spec |
 | `scripts/` | `generate.sh`, `check_drift.sh`, `pull_spec.sh`, release helpers |

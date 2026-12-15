@@ -46,8 +46,9 @@ public final class Finatic: @unchecked Sendable {
     /// Requests through it carry the SDK header, session and retry policy.
     public let configuration: FinaticAPIConfiguration
     let state: FinaticRequestState
-    private let lock = NSLock()
+    let lock = NSLock()
     private var _info: FinaticSessionInfo?
+    var _realtime: FinaticRealtimeClient?
 
     public static let defaultBaseURL = "https://api.finatic.dev"
 
@@ -72,21 +73,32 @@ public final class Finatic: @unchecked Sendable {
 
     /// - Parameters:
     ///   - baseURL: API host (default `https://api.finatic.dev`).
-    ///   - environment: sent as `X-Finatic-Environment` when set.
+    ///   - environment: sent as `X-Finatic-Environment`; omit to auto-detect from a sandbox one-time token.
     ///   - maxRetries: retries after the first attempt (default 3; 0 disables).
+    ///   - timeout: per-request timeout in seconds (default: the URLSession's 60 s).
     ///   - userAgent: keep it stable for the life of a session.
     ///   - urlSession: custom session (tests, proxies); the default is the generated one.
     public init(
         baseURL: String = Finatic.defaultBaseURL,
         environment: FinaticClientEnvironment? = nil,
         maxRetries: Int = FinaticRetryPolicy.defaultMaxRetries,
+        timeout: TimeInterval? = nil,
         userAgent: String = Finatic.defaultUserAgent,
         urlSession: URLSessionProtocol? = nil
     ) {
         state = FinaticRequestState(userAgent: userAgent, environment: environment, maxRetries: maxRetries)
+        state.timeout = timeout
         let trimmed = baseURL.hasSuffix("/") ? String(baseURL.dropLast()) : baseURL
         configuration = FinaticAPIConfiguration(basePath: trimmed, state: state, urlSession: urlSession)
     }
+
+    /// The environment requests are sent for: the `environment:` option, else sandbox when
+    /// the one-time token passed to `startSession` carries the `fntc_sandbox_` prefix, else live.
+    public var environment: FinaticClientEnvironment { state.environment }
+
+    /// A fresh random key for `idempotencyKey:` on `placeOrder` / `modifyOrder` / `cancelOrder`.
+    /// Reuse the same key when you retry the same command yourself.
+    public static func newIdempotencyKey() -> String { UUID().uuidString.lowercased() }
 
     /// The current session id (nil before `startSession`).
     public var sessionId: String? { state.sessionId }
@@ -109,6 +121,9 @@ public final class Finatic: @unchecked Sendable {
     public func clearSession() {
         state.sessionId = nil
         setInfo(nil)
+        if let realtime = lock.locked({ () -> FinaticRealtimeClient? in defer { _realtime = nil }; return _realtime }) {
+            Task { await realtime.close() }
+        }
     }
 
     /// Exchange the backend-issued one-time token for a session. Pass the portal
@@ -117,6 +132,7 @@ public final class Finatic: @unchecked Sendable {
     @discardableResult
     public func startSession(oneTimeToken: String, userId: String? = nil) async throws -> FinaticSessionInfo {
         let envelope: SessionResponseDataEnvelope
+        state.detect(oneTimeToken: oneTimeToken)
         do {
             envelope = try await SessionAPI.startSession(
                 oneTimeToken: oneTimeToken,

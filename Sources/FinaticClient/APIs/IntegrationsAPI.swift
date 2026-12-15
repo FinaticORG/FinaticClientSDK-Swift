@@ -10,15 +10,74 @@ import Foundation
 open class IntegrationsAPI {
 
     /**
+     * enum for parameter action
+     */
+    public enum Action_getPublicOrderSchema: String, Sendable, CaseIterable {
+        case place = "place"
+        case modify = "modify"
+        case cancel = "cancel"
+    }
+
+    /**
+     Get Public Order Schema
+     
+     - parameter broker: (path) Integration id, e.g. robinhood or tasty_trade. 
+     - parameter action: (query) Order action the schema describes. (optional, default to .place)
+     - parameter assetType: (query) Only this asset type, e.g. equity_option (place only). (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: ObjectEnvelope
+     */
+    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+    open class func getPublicOrderSchema(broker: String, action: Action_getPublicOrderSchema? = nil, assetType: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> ObjectEnvelope {
+        return try await getPublicOrderSchemaWithRequestBuilder(broker: broker, action: action, assetType: assetType, apiConfiguration: apiConfiguration).execute().body
+    }
+
+    /**
+     Get Public Order Schema
+     - GET /api/v1/integrations/{broker}/order-schema
+     - Return a broker's order schema and examples without authentication.  Same developer-facing schema as ``GET /api/v1/accounts/{accountId}/ order-schemas``, plus order types, time in force values, required fields and validated example bodies per asset type. It is broker-wide: a connected account can be narrower (see ``accountScope``). Every broker and asset class the public catalog lists with trading is served.
+     - parameter broker: (path) Integration id, e.g. robinhood or tasty_trade. 
+     - parameter action: (query) Order action the schema describes. (optional, default to .place)
+     - parameter assetType: (query) Only this asset type, e.g. equity_option (place only). (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: RequestBuilder<ObjectEnvelope> 
+     */
+    open class func getPublicOrderSchemaWithRequestBuilder(broker: String, action: Action_getPublicOrderSchema? = nil, assetType: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<ObjectEnvelope> {
+        var localVariablePath = "/api/v1/integrations/{broker}/order-schema"
+        let brokerPreEscape = "\(APIHelper.mapValueToPathItem(broker))"
+        let brokerPostEscape = brokerPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{broker}", with: brokerPostEscape, options: .literal, range: nil)
+        let localVariableURLString = apiConfiguration.basePath + localVariablePath
+        let localVariableParameters: [String: any Sendable]? = nil
+
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "action": (wrappedValue: action?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "assetType": (wrappedValue: assetType?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+        ])
+
+        let localVariableNillableHeaders: [String: (any Sendable)?] = [
+            :
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<ObjectEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: false, apiConfiguration: apiConfiguration)
+    }
+
+    /**
      List Public Integrations
      
      - parameter environment: (query) Finatic catalog environment. (optional)
+     - parameter ifNoneMatch: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: PublicIntegrationCatalogEnvelope
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func listIntegrations(environment: CatalogEnvironment? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> PublicIntegrationCatalogEnvelope {
-        return try await listIntegrationsWithRequestBuilder(environment: environment, apiConfiguration: apiConfiguration).execute().body
+    open class func listIntegrations(environment: CatalogEnvironment? = nil, ifNoneMatch: [String]? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> PublicIntegrationCatalogEnvelope {
+        return try await listIntegrationsWithRequestBuilder(environment: environment, ifNoneMatch: ifNoneMatch, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
@@ -26,10 +85,11 @@ open class IntegrationsAPI {
      - GET /api/v1/integrations
      - Return public capability and health metadata without authentication.
      - parameter environment: (query) Finatic catalog environment. (optional)
+     - parameter ifNoneMatch: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<PublicIntegrationCatalogEnvelope> 
      */
-    open class func listIntegrationsWithRequestBuilder(environment: CatalogEnvironment? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<PublicIntegrationCatalogEnvelope> {
+    open class func listIntegrationsWithRequestBuilder(environment: CatalogEnvironment? = nil, ifNoneMatch: [String]? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<PublicIntegrationCatalogEnvelope> {
         let localVariablePath = "/api/v1/integrations"
         let localVariableURLString = apiConfiguration.basePath + localVariablePath
         let localVariableParameters: [String: any Sendable]? = nil
@@ -40,7 +100,7 @@ open class IntegrationsAPI {
         ])
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
-            :
+            "if-none-match": ifNoneMatch?.asParameter(codableHelper: apiConfiguration.codableHelper),
         ]
 
         let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)

@@ -32,6 +32,9 @@ open class AccountGrantsAPI {
      - API Key:
        - type: apiKey x-session-id (HEADER)
        - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
      - parameter idempotencyKey: (header)  
      - parameter fDXAccountGrantBatchRevoke: (body)  
      - parameter xCorrelationID: (header)  (optional)
@@ -82,6 +85,9 @@ open class AccountGrantsAPI {
      - API Key:
        - type: apiKey x-session-id (HEADER)
        - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
      - parameter grantId: (path)  
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -127,6 +133,9 @@ open class AccountGrantsAPI {
      - API Key:
        - type: apiKey x-session-id (HEADER)
        - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<FDXAccountGrantListEnvelope> 
@@ -172,6 +181,9 @@ open class AccountGrantsAPI {
      - API Key:
        - type: apiKey x-session-id (HEADER)
        - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
      - parameter grantId: (path)  
      - parameter idempotencyKey: (header)  (optional)
      - parameter xCorrelationID: (header)  (optional)
@@ -225,6 +237,9 @@ open class AccountGrantsAPI {
      - API Key:
        - type: apiKey x-session-id (HEADER)
        - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
      - parameter grantId: (path)  
      - parameter fDXAccountGrantUpdate: (body)  
      - parameter xFinaticEnvironment: (header)  (optional)

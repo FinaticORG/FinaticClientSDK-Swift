@@ -22,11 +22,12 @@ public struct FDXAccountGrant: Sendable, Codable, ParameterConvertible, Hashable
     public var expiresAt: Date?
     public var id: String
     public var lookbackDays: Int?
+    public var requirementsUnmet: [String]?
     public var revokedAt: Date?
     public var status: String
     public var updatedAt: Date?
 
-    public init(brokerAccountId: String, brokerId: String, canRead: Bool, canTrade: Bool, companyAccountId: String, consentId: String? = nil, consentedAt: Date? = nil, createdAt: Date? = nil, dataClusters: [String]? = nil, expiresAt: Date? = nil, id: String, lookbackDays: Int? = nil, revokedAt: Date? = nil, status: String, updatedAt: Date? = nil) {
+    public init(brokerAccountId: String, brokerId: String, canRead: Bool, canTrade: Bool, companyAccountId: String, consentId: String? = nil, consentedAt: Date? = nil, createdAt: Date? = nil, dataClusters: [String]? = nil, expiresAt: Date? = nil, id: String, lookbackDays: Int? = nil, requirementsUnmet: [String]? = nil, revokedAt: Date? = nil, status: String, updatedAt: Date? = nil) {
         self.brokerAccountId = brokerAccountId
         self.brokerId = brokerId
         self.canRead = canRead
@@ -39,6 +40,7 @@ public struct FDXAccountGrant: Sendable, Codable, ParameterConvertible, Hashable
         self.expiresAt = expiresAt
         self.id = id
         self.lookbackDays = lookbackDays
+        self.requirementsUnmet = requirementsUnmet
         self.revokedAt = revokedAt
         self.status = status
         self.updatedAt = updatedAt
@@ -57,6 +59,7 @@ public struct FDXAccountGrant: Sendable, Codable, ParameterConvertible, Hashable
         case expiresAt
         case id
         case lookbackDays
+        case requirementsUnmet
         case revokedAt
         case status
         case updatedAt
@@ -78,6 +81,7 @@ public struct FDXAccountGrant: Sendable, Codable, ParameterConvertible, Hashable
         try container.encodeIfPresent(expiresAt, forKey: .expiresAt)
         try container.encode(id, forKey: .id)
         try container.encodeIfPresent(lookbackDays, forKey: .lookbackDays)
+        try container.encodeIfPresent(requirementsUnmet, forKey: .requirementsUnmet)
         try container.encodeIfPresent(revokedAt, forKey: .revokedAt)
         try container.encode(status, forKey: .status)
         try container.encodeIfPresent(updatedAt, forKey: .updatedAt)

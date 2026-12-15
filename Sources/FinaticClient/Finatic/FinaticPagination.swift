@@ -2,15 +2,50 @@
 
 import Foundation
 
+/// One page of a list call: rows from the envelope's `success.data`, paging
+/// hints from `success.meta` (`has_more`, `next_page_token`, `next_offset`).
+public struct FinaticPage<Row: Sendable>: Sendable {
+    public let rows: [Row]
+    public let meta: [String: JSONValue]
+
+    public init(rows: [Row], meta: [String: JSONValue] = [:]) {
+        self.rows = rows
+        self.meta = meta
+    }
+}
+
 extension Finatic {
-    struct Page<Row: Sendable>: Sendable {
-        let rows: [Row]
-        let meta: [String: JSONValue]
+    typealias Page = FinaticPage
+
+    /// Auto-paginate ANY generated list call that pages by token. `fetch` receives
+    /// the `page_token` to send (nil on the first page) and returns one page; the
+    /// stream yields rows lazily and stops when `has_more` is false or the token is
+    /// empty or repeated. Errors surface as `FinaticError`; breaking out of the
+    /// loop cancels the in-flight request.
+    ///
+    /// ```swift
+    /// for try await row in Finatic.paginate({ token in
+    ///     let r = try await AccountsAPI.listOrders(accountId: id, pageToken: token, apiConfiguration: finatic.configuration)
+    ///     try FinaticError.throwIfFailed(r.error, traceId: r.traceId)
+    ///     return FinaticPage(rows: r.success?.data ?? [], meta: r.success?.meta ?? [:])
+    /// }) { print(row) }
+    /// ```
+    public static func paginate<Row: Sendable>(
+        _ fetch: @escaping @Sendable (_ pageToken: String?) async throws -> FinaticPage<Row>
+    ) -> AsyncThrowingStream<Row, Error> {
+        tokenStream(fetch)
     }
 
-    /// Follows `meta.next_page_token` while `meta.has_more`; a repeated token stops.
+    /// Like `paginate(_:)` for calls that page by `offset`: `fetch` receives the offset
+    /// (0 on the first page). Stops when `has_more` is false or `next_offset` does not advance.
+    public static func paginate<Row: Sendable>(
+        offset fetch: @escaping @Sendable (_ offset: Int) async throws -> FinaticPage<Row>
+    ) -> AsyncThrowingStream<Row, Error> {
+        offsetStream(fetch)
+    }
+
     static func tokenStream<Row: Sendable>(
-        _ fetch: @escaping @Sendable (String?) async throws -> Page<Row>
+        _ fetch: @escaping @Sendable (String?) async throws -> FinaticPage<Row>
     ) -> AsyncThrowingStream<Row, Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
@@ -34,9 +69,8 @@ extension Finatic {
         }
     }
 
-    /// Follows `meta.next_offset` while `meta.has_more`; a non-advancing offset stops.
     static func offsetStream<Row: Sendable>(
-        _ fetch: @escaping @Sendable (Int) async throws -> Page<Row>
+        _ fetch: @escaping @Sendable (Int) async throws -> FinaticPage<Row>
     ) -> AsyncThrowingStream<Row, Error> {
         AsyncThrowingStream { continuation in
             let task = Task {
@@ -60,7 +94,7 @@ extension Finatic {
     }
 
     private static func check(_ error: [String: JSONValue]?, _ traceId: String?) throws {
-        if let failure = FinaticError.envelope(error, traceId: traceId) { throw failure }
+        try FinaticError.throwIfFailed(error, traceId: traceId)
     }
 
     /// Every order of an account (keyset pagination). `limit` nil uses the API default.

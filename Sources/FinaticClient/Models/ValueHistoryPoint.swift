@@ -31,6 +31,8 @@ public struct ValueHistoryPoint: Sendable, Codable, ParameterConvertible, Hashab
     public var observedTotalValue: Double?
     /** True when an expected account (one that contributed before and was not removed) has no value that day, observed or carried. totalValue is then null and returns, drawdown and volatility skip the day. Charts should show a gap or a marked partial segment, never a drop. */
     public var partial: Bool? = false
+    /** True when the point includes reconstructed values (source is reconstructed or mixed). Charts should mark these days. */
+    public var reconstructed: Bool? = false
     /** Accounts removed that day (connection revoked or being deleted, or account closed). They leave the expected set. */
     public var removedAccounts: Int? = 0
     public var removedValue: Double?
@@ -38,7 +40,7 @@ public struct ValueHistoryPoint: Sendable, Codable, ParameterConvertible, Hashab
     public var sourceSyncedAt: Date?
     public var totalValue: Double?
 
-    public init(accounts: Int, buyingPower: Double?, carriedAccounts: Int? = 0, cash: Double?, date: Date, missingAccountIds: [String]? = nil, missingAccounts: Int? = 0, netExternalFlows: Double?, observedTotalValue: Double? = nil, partial: Bool? = false, removedAccounts: Int? = 0, removedValue: Double? = nil, source: Source?, sourceSyncedAt: Date?, totalValue: Double?) {
+    public init(accounts: Int, buyingPower: Double?, carriedAccounts: Int? = 0, cash: Double?, date: Date, missingAccountIds: [String]? = nil, missingAccounts: Int? = 0, netExternalFlows: Double?, observedTotalValue: Double? = nil, partial: Bool? = false, reconstructed: Bool? = false, removedAccounts: Int? = 0, removedValue: Double? = nil, source: Source?, sourceSyncedAt: Date?, totalValue: Double?) {
         self.accounts = accounts
         self.buyingPower = buyingPower
         self.carriedAccounts = carriedAccounts
@@ -49,6 +51,7 @@ public struct ValueHistoryPoint: Sendable, Codable, ParameterConvertible, Hashab
         self.netExternalFlows = netExternalFlows
         self.observedTotalValue = observedTotalValue
         self.partial = partial
+        self.reconstructed = reconstructed
         self.removedAccounts = removedAccounts
         self.removedValue = removedValue
         self.source = source
@@ -67,6 +70,7 @@ public struct ValueHistoryPoint: Sendable, Codable, ParameterConvertible, Hashab
         case netExternalFlows
         case observedTotalValue
         case partial
+        case reconstructed
         case removedAccounts
         case removedValue
         case source
@@ -88,6 +92,7 @@ public struct ValueHistoryPoint: Sendable, Codable, ParameterConvertible, Hashab
         try container.encode(netExternalFlows, forKey: .netExternalFlows)
         try container.encodeIfPresent(observedTotalValue, forKey: .observedTotalValue)
         try container.encodeIfPresent(partial, forKey: .partial)
+        try container.encodeIfPresent(reconstructed, forKey: .reconstructed)
         try container.encodeIfPresent(removedAccounts, forKey: .removedAccounts)
         try container.encodeIfPresent(removedValue, forKey: .removedValue)
         try container.encode(source, forKey: .source)

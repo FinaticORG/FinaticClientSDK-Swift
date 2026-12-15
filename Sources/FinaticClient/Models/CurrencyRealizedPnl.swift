@@ -11,20 +11,21 @@ public struct CurrencyRealizedPnl: Sendable, Codable, ParameterConvertible, Hash
 
     public var byPeriod: [PeriodRealizedPnl]
     public var bySymbol: [SymbolRealizedPnl]
+    public var coverage: RealizedPnlCoverage?
     public var currency: String?
-    public var fees: Double
-    public var grossRealizedPnl: Double
+    public var fees: Double?
+    public var grossRealizedPnl: Double?
     /** Net realized P&L of instruments whose history is incomplete (not reconciled); not included in realizedPnl. */
     public var partialRealizedPnl: Double
-    /** Net realized P&L of reconciled instruments in the period. */
-    public var realizedPnl: Double
+    public var realizedPnl: Double?
     public var stats: TradeStats
     /** Most recent closing trades in the period (at most 500). */
     public var trades: [RealizedTrade]
 
-    public init(byPeriod: [PeriodRealizedPnl], bySymbol: [SymbolRealizedPnl], currency: String?, fees: Double, grossRealizedPnl: Double, partialRealizedPnl: Double, realizedPnl: Double, stats: TradeStats, trades: [RealizedTrade]) {
+    public init(byPeriod: [PeriodRealizedPnl], bySymbol: [SymbolRealizedPnl], coverage: RealizedPnlCoverage? = nil, currency: String?, fees: Double?, grossRealizedPnl: Double?, partialRealizedPnl: Double, realizedPnl: Double?, stats: TradeStats, trades: [RealizedTrade]) {
         self.byPeriod = byPeriod
         self.bySymbol = bySymbol
+        self.coverage = coverage
         self.currency = currency
         self.fees = fees
         self.grossRealizedPnl = grossRealizedPnl
@@ -37,6 +38,7 @@ public struct CurrencyRealizedPnl: Sendable, Codable, ParameterConvertible, Hash
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case byPeriod
         case bySymbol
+        case coverage
         case currency
         case fees
         case grossRealizedPnl
@@ -52,6 +54,7 @@ public struct CurrencyRealizedPnl: Sendable, Codable, ParameterConvertible, Hash
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(byPeriod, forKey: .byPeriod)
         try container.encode(bySymbol, forKey: .bySymbol)
+        try container.encodeIfPresent(coverage, forKey: .coverage)
         try container.encode(currency, forKey: .currency)
         try container.encode(fees, forKey: .fees)
         try container.encode(grossRealizedPnl, forKey: .grossRealizedPnl)

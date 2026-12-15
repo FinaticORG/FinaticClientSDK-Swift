@@ -19,16 +19,21 @@ public struct CurrencyValueHistory: Sendable, Codable, ParameterConvertible, Has
     public var currency: String?
     public var groups: [ValueHistoryGroup]?
     public var metrics: ValueHistoryMetrics
+    /** Series days that include reconstructed values. */
+    public var reconstructedDays: Int? = 0
+    public var reconstructedUntil: Date?
     /** Every day in the requested range within coverage. */
     public var series: [ValueHistoryPoint]
 
-    public init(accountIds: [String], coverageEnd: Date, coverageStart: Date, currency: String?, groups: [ValueHistoryGroup]? = nil, metrics: ValueHistoryMetrics, series: [ValueHistoryPoint]) {
+    public init(accountIds: [String], coverageEnd: Date, coverageStart: Date, currency: String?, groups: [ValueHistoryGroup]? = nil, metrics: ValueHistoryMetrics, reconstructedDays: Int? = 0, reconstructedUntil: Date? = nil, series: [ValueHistoryPoint]) {
         self.accountIds = accountIds
         self.coverageEnd = coverageEnd
         self.coverageStart = coverageStart
         self.currency = currency
         self.groups = groups
         self.metrics = metrics
+        self.reconstructedDays = reconstructedDays
+        self.reconstructedUntil = reconstructedUntil
         self.series = series
     }
 
@@ -39,6 +44,8 @@ public struct CurrencyValueHistory: Sendable, Codable, ParameterConvertible, Has
         case currency
         case groups
         case metrics
+        case reconstructedDays
+        case reconstructedUntil
         case series
     }
 
@@ -52,6 +59,8 @@ public struct CurrencyValueHistory: Sendable, Codable, ParameterConvertible, Has
         try container.encode(currency, forKey: .currency)
         try container.encodeIfPresent(groups, forKey: .groups)
         try container.encode(metrics, forKey: .metrics)
+        try container.encodeIfPresent(reconstructedDays, forKey: .reconstructedDays)
+        try container.encodeIfPresent(reconstructedUntil, forKey: .reconstructedUntil)
         try container.encode(series, forKey: .series)
     }
 }

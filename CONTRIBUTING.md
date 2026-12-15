@@ -14,8 +14,7 @@ release changelog is written from them.
 
 Files listed in `.openapi-generator/FILES` are generated; never edit them by
 hand (generator template overrides live in `templates/swift6`). Everything in
-`Sources/FinaticClient/Finatic/`, `Tests/`, `examples/`, `Package.swift` and
-`FinaticClient.podspec` is hand-written.
+`Sources/FinaticClient/Finatic/`, `Tests/`, `examples/`, and `Package.swift` is hand-written.
 
 ```bash
 scripts/generate.sh      # curate spec/finaticapi-v1.json (client profile) and regenerate (Docker)
@@ -43,9 +42,8 @@ regenerates, tests, and opens a `bot/spec-sync` pull request against
 Tags are plain semver (`0.2.0`, no `v`), which is what SwiftPM resolves.
 
 1. Run the **Prepare release** workflow with the version. It opens
-   `chore(release): X.Y.Z` against `main` (Version.swift, podspec, CHANGELOG).
+   `chore(release): X.Y.Z` against `main` (Version.swift, CHANGELOG).
 2. Merge it, then tag the merge commit: `git tag X.Y.Z <sha> && git push origin X.Y.Z`.
-3. `release.yml` verifies the tag matches `Version.swift` and the podspec, runs
+3. `release.yml` verifies the tag matches `Version.swift`, runs
    the tests, creates the GitHub release from the CHANGELOG entry (SwiftPM
-   consumes the tag), pushes the podspec to CocoaPods trunk when
-   `COCOAPODS_TRUNK_TOKEN` is set, and opens a version-sync PR to `develop`.
+   consumes the tag), and opens a version-sync PR to `develop`.

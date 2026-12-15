@@ -2,9 +2,7 @@ name: Release
 
 # Tag-driven: pushing X.Y.Z (plain semver, no "v": SwiftPM resolves these) on
 # main verifies the version, runs the tests, creates the GitHub release from the
-# CHANGELOG entry, publishes the podspec to CocoaPods trunk when the
-# COCOAPODS_TRUNK_TOKEN secret is set (skipped with a notice otherwise), and
-# opens a version-sync pull request against develop. SwiftPM needs no registry:
+# CHANGELOG entry, and opens a version-sync pull request against develop. SwiftPM needs no registry:
 # the tag is the release.
 
 on:
@@ -37,11 +35,6 @@ jobs:
           CURRENT=$(scripts/get_version.sh)
           if [ "$VERSION" != "$CURRENT" ]; then
             echo "::error::Tag $TAG does not match Version.swift ($CURRENT). Run Prepare release first."
-            exit 1
-          fi
-          PODSPEC=$(sed -n "s/^  s.version = '\(.*\)'$/\1/p" FinaticClient.podspec)
-          if [ "$VERSION" != "$PODSPEC" ]; then
-            echo "::error::FinaticClient.podspec is at $PODSPEC, not $VERSION."
             exit 1
           fi
           if ! git branch -r --contains "$GITHUB_SHA" | grep -qx '  origin/main'; then
@@ -90,27 +83,3 @@ jobs:
               -f body="${VERSION} was released from main; this sets develop's version to ${VERSION} and copies the released CHANGELOG entry." \
               || echo "::warning::Could not open the develop version sync PR (Actions may not be allowed to create PRs)."
           fi
-
-  cocoapods:
-    needs: release
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Check credentials
-        id: creds
-        env:
-          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
-        run: |
-          if [ -z "$COCOAPODS_TRUNK_TOKEN" ]; then
-            echo "::notice::COCOAPODS_TRUNK_TOKEN is not set; skipping the CocoaPods trunk push. SwiftPM users get ${{ github.ref_name }} from the tag."
-            echo "ready=false" >> "$GITHUB_OUTPUT"
-          else
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          fi
-      - name: Publish to CocoaPods trunk
-        if: steps.creds.outputs.ready == 'true'
-        env:
-          COCOAPODS_TRUNK_TOKEN: ${{ secrets.COCOAPODS_TRUNK_TOKEN }}
-        run: |
-          command -v pod >/dev/null 2>&1 || sudo gem install cocoapods --no-document
-          pod trunk push FinaticClient.podspec --allow-warnings

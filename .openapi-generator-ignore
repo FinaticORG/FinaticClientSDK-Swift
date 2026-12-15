@@ -6,6 +6,5 @@ Cartfile
 project.yml
 git_push.sh
 Package.swift
-FinaticClient.podspec
 docs/**
 Tests/**

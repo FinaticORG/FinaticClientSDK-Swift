@@ -21,12 +21,19 @@ public struct AccountAllocation: Sendable, Codable, ParameterConvertible, Hashab
     public var currencies: [CurrencyAllocation]
     public var oldestSnapshotDate: Date?
     public var scope: Scope
+    public var totalCurrency: String?
+    public var totalValue: Double?
+    /** Total value per currency (key 'unknown' when the broker gave none); null for a partial currency. Never converted or added across currencies. */
+    public var totalValueByCurrency: [String: TotalvaluebycurrencyValue]?
 
-    public init(asOfDate: Date, currencies: [CurrencyAllocation], oldestSnapshotDate: Date?, scope: Scope) {
+    public init(asOfDate: Date, currencies: [CurrencyAllocation], oldestSnapshotDate: Date?, scope: Scope, totalCurrency: String? = nil, totalValue: Double? = nil, totalValueByCurrency: [String: TotalvaluebycurrencyValue]? = nil) {
         self.asOfDate = asOfDate
         self.currencies = currencies
         self.oldestSnapshotDate = oldestSnapshotDate
         self.scope = scope
+        self.totalCurrency = totalCurrency
+        self.totalValue = totalValue
+        self.totalValueByCurrency = totalValueByCurrency
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -34,6 +41,9 @@ public struct AccountAllocation: Sendable, Codable, ParameterConvertible, Hashab
         case currencies
         case oldestSnapshotDate
         case scope
+        case totalCurrency
+        case totalValue
+        case totalValueByCurrency
     }
 
     // Encodable protocol methods
@@ -44,6 +54,9 @@ public struct AccountAllocation: Sendable, Codable, ParameterConvertible, Hashab
         try container.encode(currencies, forKey: .currencies)
         try container.encode(oldestSnapshotDate, forKey: .oldestSnapshotDate)
         try container.encode(scope, forKey: .scope)
+        try container.encodeIfPresent(totalCurrency, forKey: .totalCurrency)
+        try container.encodeIfPresent(totalValue, forKey: .totalValue)
+        try container.encodeIfPresent(totalValueByCurrency, forKey: .totalValueByCurrency)
     }
 }
 

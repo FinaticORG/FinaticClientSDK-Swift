@@ -16,8 +16,7 @@ public struct CurrencyAllocation: Sendable, Codable, ParameterConvertible, Hasha
     public var byBroker: [AllocationBucket]
     public var bySymbol: [AllocationBucket]
     public var byUser: [AllocationBucket]?
-    /** Sum of cash. */
-    public var cash: Double
+    public var cash: Double?
     public var concentration: Concentration
     public var currency: String?
     /** Ids of the missing accounts. */
@@ -33,10 +32,9 @@ public struct CurrencyAllocation: Sendable, Codable, ParameterConvertible, Hasha
     /** Sum of valued positions. */
     public var positionsValue: Double
     public var totalValue: Double?
-    /** totalValue - cash - positionsValue. */
-    public var unattributedValue: Double
+    public var unattributedValue: Double?
 
-    public init(accounts: Int, byAccount: [AllocationBucket], byAssetClass: [AllocationBucket], byBroker: [AllocationBucket], bySymbol: [AllocationBucket], byUser: [AllocationBucket]?, cash: Double, concentration: Concentration, currency: String?, missingAccountIds: [String]? = nil, missingAccounts: Int? = 0, notionalExposure: [AllocationBucket], observedTotalValue: Double, partial: Bool? = false, positionsValue: Double, totalValue: Double?, unattributedValue: Double) {
+    public init(accounts: Int, byAccount: [AllocationBucket], byAssetClass: [AllocationBucket], byBroker: [AllocationBucket], bySymbol: [AllocationBucket], byUser: [AllocationBucket]?, cash: Double?, concentration: Concentration, currency: String?, missingAccountIds: [String]? = nil, missingAccounts: Int? = 0, notionalExposure: [AllocationBucket], observedTotalValue: Double, partial: Bool? = false, positionsValue: Double, totalValue: Double?, unattributedValue: Double?) {
         self.accounts = accounts
         self.byAccount = byAccount
         self.byAssetClass = byAssetClass

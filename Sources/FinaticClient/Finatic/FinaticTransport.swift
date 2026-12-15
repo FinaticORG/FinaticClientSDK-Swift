@@ -59,7 +59,6 @@ public enum FinaticRetryPolicy {
 final class FinaticRequestState: @unchecked Sendable {
     private let lock = NSLock()
     private var _sessionId: String?
-    private var _detected: FinaticClientEnvironment?
     let userAgent: String
     let explicitEnvironment: FinaticClientEnvironment?
     let maxRetries: Int
@@ -76,15 +75,9 @@ final class FinaticRequestState: @unchecked Sendable {
         self.maxRetries = max(0, maxRetries)
     }
 
-    /// Explicit option, else sandbox when the one-time token carried `fntc_sandbox_`, else live.
-    var environment: FinaticClientEnvironment {
-        explicitEnvironment ?? lock.locked { _detected } ?? .live
-    }
-
-    /// Sandbox one-time tokens start with `fntc_sandbox_`; an explicit option always wins.
-    func detect(oneTimeToken: String) {
-        if explicitEnvironment == nil, oneTimeToken.hasPrefix("fntc_sandbox_") { lock.locked { _detected = .sandbox } }
-    }
+    /// The `environment:` option, or nil when the session decides. One-time tokens are
+    /// opaque UUIDs, so the environment is never guessed from them.
+    var environment: FinaticClientEnvironment? { explicitEnvironment }
 
     var sessionId: String? {
         get { lock.locked { _sessionId } }
@@ -143,8 +136,8 @@ final class FinaticInterceptor: OpenAPIInterceptor, @unchecked Sendable {
         if let timeout = state.timeout { request.timeoutInterval = timeout }
         request.setValue(FinaticSDK.headerValue, forHTTPHeaderField: FinaticSDK.headerName)
         request.setValue(state.userAgent, forHTTPHeaderField: "User-Agent")
-        if request.value(forHTTPHeaderField: "X-Finatic-Environment") == nil {
-            request.setValue(state.environment.rawValue, forHTTPHeaderField: "X-Finatic-Environment")
+        if request.value(forHTTPHeaderField: "X-Finatic-Environment") == nil, let environment = state.environment {
+            request.setValue(environment.rawValue, forHTTPHeaderField: "X-Finatic-Environment")
         }
         // A blank key would silently turn a retry-safe write into a non-retried one.
         if let key = request.value(forHTTPHeaderField: "Idempotency-Key"),

@@ -32,6 +32,7 @@ public struct FDXBrokerPosition: Sendable, Codable, ParameterConvertible, Hashab
     public var positionCreatedAt: Date?
     public var positionGroupId: String?
     public var positionUpdatedAt: Date?
+    public var priceSource: String?
     public var quantity: Quantity1
     public var realizedProfitLoss: Realizedprofitloss?
     public var realizedProfitLossPercent: Realizedprofitlosspercent?
@@ -46,7 +47,7 @@ public struct FDXBrokerPosition: Sendable, Codable, ParameterConvertible, Hashab
     public var unrealizedProfitLoss: Unrealizedprofitloss?
     public var unrealizedProfitLossPercent: Unrealizedprofitlosspercent?
 
-    public init(accountId: String, assetType: Assettype, averageBuyPrice: Averagebuyprice? = nil, averageSellPrice: Averagesellprice? = nil, brokerPositionId: String? = nil, connectionId: String, costBasis: Costbasis? = nil, costBasisWithCommission: Costbasiswithcommission? = nil, currentPrice: Currentprice? = nil, id: String? = "", instrument: FDXInstrumentDescriptor? = nil, instrumentKey: String? = nil, internalAccountId: String? = nil, marketValue: Marketvalue? = nil, metadata: [String: JSONValue]? = nil, positionClosedAt: Date? = nil, positionCreatedAt: Date? = nil, positionGroupId: String? = nil, positionUpdatedAt: Date? = nil, quantity: Quantity1, realizedProfitLoss: Realizedprofitloss? = nil, realizedProfitLossPercent: Realizedprofitlosspercent? = nil, realizedProfitLossWithCommission: Realizedprofitlosswithcommission? = nil, securityId: String, securityIdType: Securityidtype, side: Side1? = nil, snapshotDate: Date? = nil, status: Status1? = nil, units: Units? = nil, unrealizedProfitLoss: Unrealizedprofitloss? = nil, unrealizedProfitLossPercent: Unrealizedprofitlosspercent? = nil) {
+    public init(accountId: String, assetType: Assettype, averageBuyPrice: Averagebuyprice? = nil, averageSellPrice: Averagesellprice? = nil, brokerPositionId: String? = nil, connectionId: String, costBasis: Costbasis? = nil, costBasisWithCommission: Costbasiswithcommission? = nil, currentPrice: Currentprice? = nil, id: String? = "", instrument: FDXInstrumentDescriptor? = nil, instrumentKey: String? = nil, internalAccountId: String? = nil, marketValue: Marketvalue? = nil, metadata: [String: JSONValue]? = nil, positionClosedAt: Date? = nil, positionCreatedAt: Date? = nil, positionGroupId: String? = nil, positionUpdatedAt: Date? = nil, priceSource: String? = nil, quantity: Quantity1, realizedProfitLoss: Realizedprofitloss? = nil, realizedProfitLossPercent: Realizedprofitlosspercent? = nil, realizedProfitLossWithCommission: Realizedprofitlosswithcommission? = nil, securityId: String, securityIdType: Securityidtype, side: Side1? = nil, snapshotDate: Date? = nil, status: Status1? = nil, units: Units? = nil, unrealizedProfitLoss: Unrealizedprofitloss? = nil, unrealizedProfitLossPercent: Unrealizedprofitlosspercent? = nil) {
         self.accountId = accountId
         self.assetType = assetType
         self.averageBuyPrice = averageBuyPrice
@@ -66,6 +67,7 @@ public struct FDXBrokerPosition: Sendable, Codable, ParameterConvertible, Hashab
         self.positionCreatedAt = positionCreatedAt
         self.positionGroupId = positionGroupId
         self.positionUpdatedAt = positionUpdatedAt
+        self.priceSource = priceSource
         self.quantity = quantity
         self.realizedProfitLoss = realizedProfitLoss
         self.realizedProfitLossPercent = realizedProfitLossPercent
@@ -100,6 +102,7 @@ public struct FDXBrokerPosition: Sendable, Codable, ParameterConvertible, Hashab
         case positionCreatedAt
         case positionGroupId
         case positionUpdatedAt
+        case priceSource
         case quantity
         case realizedProfitLoss
         case realizedProfitLossPercent
@@ -137,6 +140,7 @@ public struct FDXBrokerPosition: Sendable, Codable, ParameterConvertible, Hashab
         try container.encodeIfPresent(positionCreatedAt, forKey: .positionCreatedAt)
         try container.encodeIfPresent(positionGroupId, forKey: .positionGroupId)
         try container.encodeIfPresent(positionUpdatedAt, forKey: .positionUpdatedAt)
+        try container.encodeIfPresent(priceSource, forKey: .priceSource)
         try container.encode(quantity, forKey: .quantity)
         try container.encodeIfPresent(realizedProfitLoss, forKey: .realizedProfitLoss)
         try container.encodeIfPresent(realizedProfitLossPercent, forKey: .realizedProfitLossPercent)

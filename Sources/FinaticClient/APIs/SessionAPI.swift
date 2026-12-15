@@ -29,6 +29,9 @@ open class SessionAPI {
      - API Key:
        - type: apiKey x-session-id (HEADER)
        - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
      - parameter sessionId: (header) Session ID 
      - parameter xFinaticEnvironment: (header) Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted. (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -73,6 +76,9 @@ open class SessionAPI {
      - API Key:
        - type: apiKey x-session-id (HEADER)
        - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
      - parameter sessionId: (path) Session ID 
      - parameter xFinaticEnvironment: (header) Select the Finatic environment for account-first v1 calls. Defaults to the API-key environment when omitted. (optional)
      - parameter apiConfiguration: The configuration for the http request.

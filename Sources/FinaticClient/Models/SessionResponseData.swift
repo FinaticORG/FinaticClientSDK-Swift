@@ -14,6 +14,7 @@ public struct SessionResponseData: Sendable, Codable, ParameterConvertible, Hash
     public var companyId: String
     /** Session expiration time */
     public var expiresAt: Date
+    public var mtIngestOrigin: String?
     /** True when a valid provisional user_id was applied: trading/data may proceed, but portal connection-management still requires link-user / OTP step-up. */
     public var portalConnectionManagementPending: Bool? = false
     /** True when a provisional user_id was supplied on start but was not applied (invalid UUID or no broker connection with company access for this company). */
@@ -24,9 +25,10 @@ public struct SessionResponseData: Sendable, Codable, ParameterConvertible, Hash
     public var status: SessionStatus
     public var userId: String?
 
-    public init(companyId: String, expiresAt: Date, portalConnectionManagementPending: Bool? = false, providedUserIdRejected: Bool? = false, sessionId: String, status: SessionStatus, userId: String? = nil) {
+    public init(companyId: String, expiresAt: Date, mtIngestOrigin: String? = nil, portalConnectionManagementPending: Bool? = false, providedUserIdRejected: Bool? = false, sessionId: String, status: SessionStatus, userId: String? = nil) {
         self.companyId = companyId
         self.expiresAt = expiresAt
+        self.mtIngestOrigin = mtIngestOrigin
         self.portalConnectionManagementPending = portalConnectionManagementPending
         self.providedUserIdRejected = providedUserIdRejected
         self.sessionId = sessionId
@@ -37,6 +39,7 @@ public struct SessionResponseData: Sendable, Codable, ParameterConvertible, Hash
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case companyId = "company_id"
         case expiresAt = "expires_at"
+        case mtIngestOrigin = "mt_ingest_origin"
         case portalConnectionManagementPending = "portal_connection_management_pending"
         case providedUserIdRejected = "provided_user_id_rejected"
         case sessionId = "session_id"
@@ -50,6 +53,7 @@ public struct SessionResponseData: Sendable, Codable, ParameterConvertible, Hash
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(companyId, forKey: .companyId)
         try container.encode(expiresAt, forKey: .expiresAt)
+        try container.encodeIfPresent(mtIngestOrigin, forKey: .mtIngestOrigin)
         try container.encodeIfPresent(portalConnectionManagementPending, forKey: .portalConnectionManagementPending)
         try container.encodeIfPresent(providedUserIdRejected, forKey: .providedUserIdRejected)
         try container.encode(sessionId, forKey: .sessionId)

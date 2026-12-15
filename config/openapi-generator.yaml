@@ -1,6 +1,6 @@
 generatorName: swift6
 library: urlsession
-inputSpec: /work/spec/curated/client.json
+inputSpec: /work/spec/curated/client.swift.json
 outputDir: /work
 gitHost: github.com
 gitUserId: FinaticORG

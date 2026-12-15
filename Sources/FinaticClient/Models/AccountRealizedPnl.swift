@@ -10,6 +10,9 @@ import Foundation
 /** Realized P&amp;L and trade statistics, per currency. */
 public struct AccountRealizedPnl: Sendable, Codable, ParameterConvertible, Hashable {
 
+    public enum Basis: String, Sendable, Codable, CaseIterable {
+        case estimatedFromFills = "estimated_from_fills"
+    }
     public enum Method: String, Sendable, Codable, CaseIterable {
         case fifo = "fifo"
     }
@@ -19,41 +22,61 @@ public struct AccountRealizedPnl: Sendable, Codable, ParameterConvertible, Hasha
         case user = "user"
         case company = "company"
     }
+    /** Realized P&L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures. */
+    public var basis: Basis? = .estimatedFromFills
+    public var basisNotice: String? = "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments."
     /** True when every computed instrument reconciled. */
     public var complete: Bool
+    public var coverage: RealizedPnlCoverage?
     public var currencies: [CurrencyRealizedPnl]
     public var endDate: Date?
     public var fillsCoverageStart: Date?
     public var method: Method? = .fifo
     public var notComputed: [NotComputed]
+    public var realizedPnl: Double?
+    /** Estimated net realized P&L per currency (the key 'unknown' for no currency). Amounts are never converted or added across currencies. */
+    public var realizedPnlByCurrency: [String: TotalvaluebycurrencyValue]?
     public var reconciledInstruments: Int
     public var scope: Scope
     public var startDate: Date?
+    public var totalCurrency: String?
     public var unreconciledInstruments: Int
 
-    public init(complete: Bool, currencies: [CurrencyRealizedPnl], endDate: Date?, fillsCoverageStart: Date?, method: Method? = .fifo, notComputed: [NotComputed], reconciledInstruments: Int, scope: Scope, startDate: Date?, unreconciledInstruments: Int) {
+    public init(basis: Basis? = .estimatedFromFills, basisNotice: String? = "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.", complete: Bool, coverage: RealizedPnlCoverage? = nil, currencies: [CurrencyRealizedPnl], endDate: Date?, fillsCoverageStart: Date?, method: Method? = .fifo, notComputed: [NotComputed], realizedPnl: Double? = nil, realizedPnlByCurrency: [String: TotalvaluebycurrencyValue]? = nil, reconciledInstruments: Int, scope: Scope, startDate: Date?, totalCurrency: String? = nil, unreconciledInstruments: Int) {
+        self.basis = basis
+        self.basisNotice = basisNotice
         self.complete = complete
+        self.coverage = coverage
         self.currencies = currencies
         self.endDate = endDate
         self.fillsCoverageStart = fillsCoverageStart
         self.method = method
         self.notComputed = notComputed
+        self.realizedPnl = realizedPnl
+        self.realizedPnlByCurrency = realizedPnlByCurrency
         self.reconciledInstruments = reconciledInstruments
         self.scope = scope
         self.startDate = startDate
+        self.totalCurrency = totalCurrency
         self.unreconciledInstruments = unreconciledInstruments
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
+        case basis
+        case basisNotice
         case complete
+        case coverage
         case currencies
         case endDate
         case fillsCoverageStart
         case method
         case notComputed
+        case realizedPnl
+        case realizedPnlByCurrency
         case reconciledInstruments
         case scope
         case startDate
+        case totalCurrency
         case unreconciledInstruments
     }
 
@@ -61,15 +84,21 @@ public struct AccountRealizedPnl: Sendable, Codable, ParameterConvertible, Hasha
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(basis, forKey: .basis)
+        try container.encodeIfPresent(basisNotice, forKey: .basisNotice)
         try container.encode(complete, forKey: .complete)
+        try container.encodeIfPresent(coverage, forKey: .coverage)
         try container.encode(currencies, forKey: .currencies)
         try container.encode(endDate, forKey: .endDate)
         try container.encode(fillsCoverageStart, forKey: .fillsCoverageStart)
         try container.encodeIfPresent(method, forKey: .method)
         try container.encode(notComputed, forKey: .notComputed)
+        try container.encodeIfPresent(realizedPnl, forKey: .realizedPnl)
+        try container.encodeIfPresent(realizedPnlByCurrency, forKey: .realizedPnlByCurrency)
         try container.encode(reconciledInstruments, forKey: .reconciledInstruments)
         try container.encode(scope, forKey: .scope)
         try container.encode(startDate, forKey: .startDate)
+        try container.encodeIfPresent(totalCurrency, forKey: .totalCurrency)
         try container.encode(unreconciledInstruments, forKey: .unreconciledInstruments)
     }
 }

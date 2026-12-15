@@ -46,6 +46,7 @@ Sources/FinaticClient/Models/Contractmultiplier.swift
 Sources/FinaticClient/Models/Contractmultiplier1.swift
 Sources/FinaticClient/Models/Costbasis.swift
 Sources/FinaticClient/Models/Costbasiswithcommission.swift
+Sources/FinaticClient/Models/CoverageDateRange.swift
 Sources/FinaticClient/Models/CurrencyAllocation.swift
 Sources/FinaticClient/Models/CurrencyRealizedPnl.swift
 Sources/FinaticClient/Models/CurrencyValueHistory.swift
@@ -149,6 +150,7 @@ Sources/FinaticClient/Models/PublicTradeCapability.swift
 Sources/FinaticClient/Models/Quantity.swift
 Sources/FinaticClient/Models/Quantity1.swift
 Sources/FinaticClient/Models/Quantity2.swift
+Sources/FinaticClient/Models/RealizedPnlCoverage.swift
 Sources/FinaticClient/Models/RealizedTrade.swift
 Sources/FinaticClient/Models/Realizedprofitloss.swift
 Sources/FinaticClient/Models/Realizedprofitlosspercent.swift
@@ -191,10 +193,12 @@ Sources/FinaticClient/Models/Timeinforce1.swift
 Sources/FinaticClient/Models/TimingStatus.swift
 Sources/FinaticClient/Models/TimingTransport.swift
 Sources/FinaticClient/Models/TimingUnit.swift
+Sources/FinaticClient/Models/TotalvaluebycurrencyValue.swift
 Sources/FinaticClient/Models/TradeStats.swift
 Sources/FinaticClient/Models/Units.swift
 Sources/FinaticClient/Models/Unrealizedprofitloss.swift
 Sources/FinaticClient/Models/Unrealizedprofitlosspercent.swift
+Sources/FinaticClient/Models/UnreconciledInstrument.swift
 Sources/FinaticClient/Models/ValueHistoryGroup.swift
 Sources/FinaticClient/Models/ValueHistoryMetrics.swift
 Sources/FinaticClient/Models/ValueHistoryPoint.swift

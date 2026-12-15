@@ -25,17 +25,24 @@ public struct AccountValueHistory: Sendable, Codable, ParameterConvertible, Hash
     public var currencies: [CurrencyValueHistory]
     public var endDate: Date?
     public var groupBy: GroupBy?
+    public var latestValue: Double?
+    /** Total value on the last day of each currency's series (key 'unknown' when the broker gave no currency). Null when that day is a gap or partial (an account has no value): missing is never shown as zero. Currencies are never converted or added. */
+    public var latestValueByCurrency: [String: TotalvaluebycurrencyValue]?
     /** account: one account; accounts: every account the session can read; user/company: dashboard scopes. */
     public var scope: Scope
     public var startDate: Date?
+    public var totalCurrency: String?
 
-    public init(coverageStart: Date?, currencies: [CurrencyValueHistory], endDate: Date?, groupBy: GroupBy? = nil, scope: Scope, startDate: Date?) {
+    public init(coverageStart: Date?, currencies: [CurrencyValueHistory], endDate: Date?, groupBy: GroupBy? = nil, latestValue: Double? = nil, latestValueByCurrency: [String: TotalvaluebycurrencyValue]? = nil, scope: Scope, startDate: Date?, totalCurrency: String? = nil) {
         self.coverageStart = coverageStart
         self.currencies = currencies
         self.endDate = endDate
         self.groupBy = groupBy
+        self.latestValue = latestValue
+        self.latestValueByCurrency = latestValueByCurrency
         self.scope = scope
         self.startDate = startDate
+        self.totalCurrency = totalCurrency
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
@@ -43,8 +50,11 @@ public struct AccountValueHistory: Sendable, Codable, ParameterConvertible, Hash
         case currencies
         case endDate
         case groupBy
+        case latestValue
+        case latestValueByCurrency
         case scope
         case startDate
+        case totalCurrency
     }
 
     // Encodable protocol methods
@@ -55,8 +65,11 @@ public struct AccountValueHistory: Sendable, Codable, ParameterConvertible, Hash
         try container.encode(currencies, forKey: .currencies)
         try container.encode(endDate, forKey: .endDate)
         try container.encodeIfPresent(groupBy, forKey: .groupBy)
+        try container.encodeIfPresent(latestValue, forKey: .latestValue)
+        try container.encodeIfPresent(latestValueByCurrency, forKey: .latestValueByCurrency)
         try container.encode(scope, forKey: .scope)
         try container.encode(startDate, forKey: .startDate)
+        try container.encodeIfPresent(totalCurrency, forKey: .totalCurrency)
     }
 }
 

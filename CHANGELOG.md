@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.1
+
+### Fixes
+
+- **sdk:** stop forcing X-Finatic-Environment live; read field from details.errors
+
 ## 0.4.0
 
 ### Features

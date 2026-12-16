@@ -27,6 +27,10 @@ public struct CurrencyAllocation: Sendable, Codable, ParameterConvertible, Hasha
     public var notionalExposure: [AllocationBucket]
     /** Sum of the accounts with a recent snapshot; the base of every weight. Equals totalValue unless partial. */
     public var observedTotalValue: Double
+    /** Every open position (up to 500): valued ones first by absolute value, then the ones without a value. */
+    public var openPositions: [OpenPosition]?
+    /** Open positions before the row cap. */
+    public var openPositionsTotal: Int? = 0
     /** True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only. */
     public var partial: Bool? = false
     /** Sum of valued positions. */
@@ -34,7 +38,7 @@ public struct CurrencyAllocation: Sendable, Codable, ParameterConvertible, Hasha
     public var totalValue: Double?
     public var unattributedValue: Double?
 
-    public init(accounts: Int, byAccount: [AllocationBucket], byAssetClass: [AllocationBucket], byBroker: [AllocationBucket], bySymbol: [AllocationBucket], byUser: [AllocationBucket]?, cash: Double?, concentration: Concentration, currency: String?, missingAccountIds: [String]? = nil, missingAccounts: Int? = 0, notionalExposure: [AllocationBucket], observedTotalValue: Double, partial: Bool? = false, positionsValue: Double, totalValue: Double?, unattributedValue: Double?) {
+    public init(accounts: Int, byAccount: [AllocationBucket], byAssetClass: [AllocationBucket], byBroker: [AllocationBucket], bySymbol: [AllocationBucket], byUser: [AllocationBucket]?, cash: Double?, concentration: Concentration, currency: String?, missingAccountIds: [String]? = nil, missingAccounts: Int? = 0, notionalExposure: [AllocationBucket], observedTotalValue: Double, openPositions: [OpenPosition]? = nil, openPositionsTotal: Int? = 0, partial: Bool? = false, positionsValue: Double, totalValue: Double?, unattributedValue: Double?) {
         self.accounts = accounts
         self.byAccount = byAccount
         self.byAssetClass = byAssetClass
@@ -48,6 +52,8 @@ public struct CurrencyAllocation: Sendable, Codable, ParameterConvertible, Hasha
         self.missingAccounts = missingAccounts
         self.notionalExposure = notionalExposure
         self.observedTotalValue = observedTotalValue
+        self.openPositions = openPositions
+        self.openPositionsTotal = openPositionsTotal
         self.partial = partial
         self.positionsValue = positionsValue
         self.totalValue = totalValue
@@ -68,6 +74,8 @@ public struct CurrencyAllocation: Sendable, Codable, ParameterConvertible, Hasha
         case missingAccounts
         case notionalExposure
         case observedTotalValue
+        case openPositions
+        case openPositionsTotal
         case partial
         case positionsValue
         case totalValue
@@ -91,6 +99,8 @@ public struct CurrencyAllocation: Sendable, Codable, ParameterConvertible, Hasha
         try container.encodeIfPresent(missingAccounts, forKey: .missingAccounts)
         try container.encode(notionalExposure, forKey: .notionalExposure)
         try container.encode(observedTotalValue, forKey: .observedTotalValue)
+        try container.encodeIfPresent(openPositions, forKey: .openPositions)
+        try container.encodeIfPresent(openPositionsTotal, forKey: .openPositionsTotal)
         try container.encodeIfPresent(partial, forKey: .partial)
         try container.encode(positionsValue, forKey: .positionsValue)
         try container.encode(totalValue, forKey: .totalValue)

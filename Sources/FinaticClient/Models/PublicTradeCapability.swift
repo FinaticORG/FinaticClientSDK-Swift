@@ -12,19 +12,22 @@ public struct PublicTradeCapability: Sendable, Codable, ParameterConvertible, Ha
 
     /** Public provider-specific trading caveats. */
     public var caveats: [String]
+    public var orderFeatures: PublicOrderFeatures?
     /** Supported normalized order types. */
     public var orderTypes: [String]
     /** Whether trading is supported for this asset class. */
     public var supportsTrading: Bool
 
-    public init(caveats: [String], orderTypes: [String], supportsTrading: Bool) {
+    public init(caveats: [String], orderFeatures: PublicOrderFeatures? = nil, orderTypes: [String], supportsTrading: Bool) {
         self.caveats = caveats
+        self.orderFeatures = orderFeatures
         self.orderTypes = orderTypes
         self.supportsTrading = supportsTrading
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case caveats
+        case orderFeatures
         case orderTypes
         case supportsTrading
     }
@@ -34,6 +37,7 @@ public struct PublicTradeCapability: Sendable, Codable, ParameterConvertible, Ha
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(caveats, forKey: .caveats)
+        try container.encodeIfPresent(orderFeatures, forKey: .orderFeatures)
         try container.encode(orderTypes, forKey: .orderTypes)
         try container.encode(supportsTrading, forKey: .supportsTrading)
     }

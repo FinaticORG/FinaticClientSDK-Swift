@@ -9,20 +9,27 @@ import Foundation
 
 public struct NotComputed: Sendable, Codable, ParameterConvertible, Hashable {
 
+    public enum ReasonCode: String, Sendable, Codable, CaseIterable {
+        case assetTypeNotSupported = "asset_type_not_supported"
+        case sideNotBuyOrSell = "side_not_buy_or_sell"
+    }
     public var assetClass: String
     public var fills: Int
     public var reason: String
+    public var reasonCode: ReasonCode? = .assetTypeNotSupported
 
-    public init(assetClass: String, fills: Int, reason: String) {
+    public init(assetClass: String, fills: Int, reason: String, reasonCode: ReasonCode? = .assetTypeNotSupported) {
         self.assetClass = assetClass
         self.fills = fills
         self.reason = reason
+        self.reasonCode = reasonCode
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case assetClass
         case fills
         case reason
+        case reasonCode
     }
 
     // Encodable protocol methods
@@ -32,6 +39,7 @@ public struct NotComputed: Sendable, Codable, ParameterConvertible, Hashable {
         try container.encode(assetClass, forKey: .assetClass)
         try container.encode(fills, forKey: .fills)
         try container.encode(reason, forKey: .reason)
+        try container.encodeIfPresent(reasonCode, forKey: .reasonCode)
     }
 }
 

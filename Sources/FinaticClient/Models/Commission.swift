@@ -7,7 +7,7 @@
 
 import Foundation
 
-/** Total commission for this order (aggregated from fills) */
+/** Commission fee (can be negative for rebates) */
 public struct Commission: Sendable, Codable, ParameterConvertible, Hashable {
 
 

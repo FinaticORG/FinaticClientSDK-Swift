@@ -22,16 +22,19 @@ public struct AccountOrderSchemaResponse: Sendable, Codable, ParameterConvertibl
     public var brokerWireSchema: [String: JSONValue]?
     /** Account-scoped Event Contract capability axes. */
     public var eventContract: EventContractCapabilityResponse
+    /** Order features keyed by asset class: extendedHours, overnight24h, fractional, notional, shortSelling, tradingSessions, timeInForce (null = not verified). */
+    public var orderFeaturesByAssetClass: [String: [String: JSONValue]]
     /** Developer-facing normalized order JSON Schema. */
     public var orderSchema: [String: JSONValue]
     /** Supported order types keyed by normalized asset class. */
     public var supportedOrderTypesByAssetClass: [String: [String]]
 
-    public init(action: Action, brokerId: String, brokerWireSchema: [String: JSONValue]?, eventContract: EventContractCapabilityResponse, orderSchema: [String: JSONValue], supportedOrderTypesByAssetClass: [String: [String]]) {
+    public init(action: Action, brokerId: String, brokerWireSchema: [String: JSONValue]?, eventContract: EventContractCapabilityResponse, orderFeaturesByAssetClass: [String: [String: JSONValue]], orderSchema: [String: JSONValue], supportedOrderTypesByAssetClass: [String: [String]]) {
         self.action = action
         self.brokerId = brokerId
         self.brokerWireSchema = brokerWireSchema
         self.eventContract = eventContract
+        self.orderFeaturesByAssetClass = orderFeaturesByAssetClass
         self.orderSchema = orderSchema
         self.supportedOrderTypesByAssetClass = supportedOrderTypesByAssetClass
     }
@@ -41,6 +44,7 @@ public struct AccountOrderSchemaResponse: Sendable, Codable, ParameterConvertibl
         case brokerId
         case brokerWireSchema
         case eventContract
+        case orderFeaturesByAssetClass
         case orderSchema
         case supportedOrderTypesByAssetClass
     }
@@ -53,6 +57,7 @@ public struct AccountOrderSchemaResponse: Sendable, Codable, ParameterConvertibl
         try container.encode(brokerId, forKey: .brokerId)
         try container.encode(brokerWireSchema, forKey: .brokerWireSchema)
         try container.encode(eventContract, forKey: .eventContract)
+        try container.encode(orderFeaturesByAssetClass, forKey: .orderFeaturesByAssetClass)
         try container.encode(orderSchema, forKey: .orderSchema)
         try container.encode(supportedOrderTypesByAssetClass, forKey: .supportedOrderTypesByAssetClass)
     }

@@ -14,7 +14,7 @@ public struct FDXBrokerOrder: Sendable, Codable, ParameterConvertible, Hashable 
     public var accountId: String
     public var brokerOrderId: String?
     public var clientOrderId: String?
-    public var commission: Commission?
+    public var commission: Double?
     public var connectionId: String?
     public var internalAccountId: String?
     /** Multi-leg orders */
@@ -33,7 +33,7 @@ public struct FDXBrokerOrder: Sendable, Codable, ParameterConvertible, Hashable 
     public var status: Status
     public var timeInForce: Timeinforce1?
 
-    public init(accountId: String, brokerOrderId: String? = nil, clientOrderId: String? = nil, commission: Commission? = nil, connectionId: String? = nil, internalAccountId: String? = nil, legs: [FDXOrderLeg]? = nil, metadata: [String: JSONValue]? = nil, orderClass: Orderclass? = nil, orderCreatedAt: Date? = nil, orderGroupId: String? = nil, orderId: String, orderLiveAt: Date? = nil, orderTerminalAt: Date? = nil, orderType: Ordertype? = nil, orderUpdatedAt: Date? = nil, state: String? = nil, status: Status, timeInForce: Timeinforce1? = nil) {
+    public init(accountId: String, brokerOrderId: String? = nil, clientOrderId: String? = nil, commission: Double? = nil, connectionId: String? = nil, internalAccountId: String? = nil, legs: [FDXOrderLeg]? = nil, metadata: [String: JSONValue]? = nil, orderClass: Orderclass? = nil, orderCreatedAt: Date? = nil, orderGroupId: String? = nil, orderId: String, orderLiveAt: Date? = nil, orderTerminalAt: Date? = nil, orderType: Ordertype? = nil, orderUpdatedAt: Date? = nil, state: String? = nil, status: Status, timeInForce: Timeinforce1? = nil) {
         self.accountId = accountId
         self.brokerOrderId = brokerOrderId
         self.clientOrderId = clientOrderId

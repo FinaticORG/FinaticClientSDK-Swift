@@ -11,7 +11,7 @@ import Foundation
 public struct FDXBrokerOrderFill: Sendable, Codable, ParameterConvertible, Hashable {
 
     public var assetType: Assettype
-    public var commission: Commission1?
+    public var commission: Commission?
     public var contractMultiplier: Contractmultiplier?
     /** Broker execution timestamp */
     public var executedAt: Date
@@ -35,7 +35,7 @@ public struct FDXBrokerOrderFill: Sendable, Codable, ParameterConvertible, Hasha
     public var tradeId: String?
     public var venue: String?
 
-    public init(assetType: Assettype, commission: Commission1? = nil, contractMultiplier: Contractmultiplier? = nil, executedAt: Date, executionId: String? = nil, fillId: String, instrument: FDXInstrumentDescriptor? = nil, legId: String? = nil, metadata: [String: JSONValue]? = nil, orderId: String, price: Price, quantity: Quantity, quoteCurrency: String? = nil, securityId: String, securityIdType: Securityidtype, side: Side, tickSize: Ticksize? = nil, tickValue: Tickvalue? = nil, tradeId: String? = nil, venue: String? = nil) {
+    public init(assetType: Assettype, commission: Commission? = nil, contractMultiplier: Contractmultiplier? = nil, executedAt: Date, executionId: String? = nil, fillId: String, instrument: FDXInstrumentDescriptor? = nil, legId: String? = nil, metadata: [String: JSONValue]? = nil, orderId: String, price: Price, quantity: Quantity, quoteCurrency: String? = nil, securityId: String, securityIdType: Securityidtype, side: Side, tickSize: Ticksize? = nil, tickValue: Tickvalue? = nil, tradeId: String? = nil, venue: String? = nil) {
         self.assetType = assetType
         self.commission = commission
         self.contractMultiplier = contractMultiplier

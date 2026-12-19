@@ -47,3 +47,9 @@ Tags are plain semver (`0.2.0`, no `v`), which is what SwiftPM resolves.
 3. `release.yml` verifies the tag matches `Version.swift`, runs
    the tests, creates the GitHub release from the CHANGELOG entry (SwiftPM
    consumes the tag), and opens a version-sync PR to `develop`.
+
+## Sources of truth
+
+The API surface of this SDK has one owner: the published Finatic API contract (OpenAPI), pulled into `spec/` by `scripts/pull_spec.sh`. Files generated from it (`scripts/generate.sh`) must not be edited by hand; `scripts/check_drift.sh` (the CI gate) fails when the committed generated code is not reproducible from `spec/`. If an operation, field or enum value is wrong, fix the contract in the API and regenerate here.
+
+Webhook event names, signature verification rules and error codes also come from the API contract and documentation, not from this repository.

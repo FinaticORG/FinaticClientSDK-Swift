@@ -18,16 +18,16 @@ hand (generator template overrides live in `templates/swift6`). Everything in
 
 ```bash
 scripts/generate.sh      # curate spec/finaticapi-v1.json (client profile) and regenerate (Docker)
-scripts/check_drift.sh   # CI gate: the committed tree equals a fresh generation
+scripts/tooling.sh check_drift   # CI gate: the committed tree equals a fresh generation
 swift test               # or: scripts/swift.sh swift test
 mock/run.sh client && scripts/swift.sh -w examples/Smoke sh -c 'swift build && .build/debug/Smoke'
 ```
 
-`scripts/curate_spec.py` keeps only operations marked for SDKs, drops internal,
+`curate_spec.py` (shared FinaticORG/.github sdk-tooling) keeps only operations marked for SDKs, drops internal,
 portal, owner and MCP routes, and for this client profile also drops every
 operation that needs the company API key plus webhooks and user offboarding. It
 fails if an API-key or MCP surface survives, and a new FinaticAPI operation
-fails curation until it gets a `METHOD_NAMES` entry.
+fails curation until it gets a `METHOD_NAMES` entry in the shared `curate_spec.py` (one PR in FinaticORG/.github `sdk-tooling/`, then `sdk-tooling/repin.sh`).
 
 ## Spec updates
 

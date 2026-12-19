@@ -20,6 +20,7 @@ public struct AccountValueHistory: Sendable, Codable, ParameterConvertible, Hash
         case user = "user"
         case company = "company"
     }
+    public var converted: ConvertedTotal?
     public var coverageStart: Date?
     /** One entry per currency; totals are never converted. */
     public var currencies: [CurrencyValueHistory]
@@ -33,7 +34,8 @@ public struct AccountValueHistory: Sendable, Codable, ParameterConvertible, Hash
     public var startDate: Date?
     public var totalCurrency: String?
 
-    public init(coverageStart: Date?, currencies: [CurrencyValueHistory], endDate: Date?, groupBy: GroupBy? = nil, latestValue: Double? = nil, latestValueByCurrency: [String: TotalvaluebycurrencyValue]? = nil, scope: Scope, startDate: Date?, totalCurrency: String? = nil) {
+    public init(converted: ConvertedTotal? = nil, coverageStart: Date?, currencies: [CurrencyValueHistory], endDate: Date?, groupBy: GroupBy? = nil, latestValue: Double? = nil, latestValueByCurrency: [String: TotalvaluebycurrencyValue]? = nil, scope: Scope, startDate: Date?, totalCurrency: String? = nil) {
+        self.converted = converted
         self.coverageStart = coverageStart
         self.currencies = currencies
         self.endDate = endDate
@@ -46,6 +48,7 @@ public struct AccountValueHistory: Sendable, Codable, ParameterConvertible, Hash
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
+        case converted
         case coverageStart
         case currencies
         case endDate
@@ -61,6 +64,7 @@ public struct AccountValueHistory: Sendable, Codable, ParameterConvertible, Hash
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(converted, forKey: .converted)
         try container.encode(coverageStart, forKey: .coverageStart)
         try container.encode(currencies, forKey: .currencies)
         try container.encode(endDate, forKey: .endDate)

@@ -60,7 +60,7 @@ final class SessionTests: XCTestCase {
             try await makeClient().startSession(oneTimeToken: "wrong")
             XCTFail("expected an error")
         } catch let error as FinaticError {
-            XCTAssertEqual(error, .api(statusCode: 401, code: "unauthorized", message: "bad token", traceId: "tr"))
+            XCTAssertEqual(error, .api(statusCode: 401, code: "unauthorized", message: "bad token", traceId: "tr", category: "AUTHENTICATION"))
         } catch {
             XCTFail("untyped error \(error)")
         }

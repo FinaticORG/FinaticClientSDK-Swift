@@ -14,6 +14,8 @@ public struct FinaticPortalOptions: Sendable, Equatable {
     public var kind: String?
     /// Asset classes, AND-filtered (`asset_classes`).
     public var assetClasses: [String]
+    /// Alias of `assetClasses`; merged after it, de-duplicated.
+    public var assetTypes: [String]
     /// Functional capabilities, AND-filtered (`functional_capabilities`).
     public var capabilities: [String]
     /// Any of `production`, `beta`, `alpha`.
@@ -24,13 +26,14 @@ public struct FinaticPortalOptions: Sendable, Equatable {
     public var mode: String?
 
     public init(theme: String? = nil, customTheme: [String: JSONValue]? = nil, brokers: [String] = [],
-                kind: String? = nil, assetClasses: [String] = [], capabilities: [String] = [],
+                kind: String? = nil, assetClasses: [String] = [], assetTypes: [String] = [], capabilities: [String] = [],
                 stage: [String] = [], email: String? = nil, mode: String? = nil) {
         self.theme = theme
         self.customTheme = customTheme
         self.brokers = brokers
         self.kind = kind
         self.assetClasses = assetClasses
+        self.assetTypes = assetTypes
         self.capabilities = capabilities
         self.stage = stage
         self.email = email
@@ -60,7 +63,7 @@ public struct FinaticPortalOptions: Sendable, Equatable {
             set("brokers", ((try? encoder.encode(options.brokers)) ?? Data()).base64EncodedString())
         }
         if let kind = options.kind, !kind.isEmpty { set("type", kind) }
-        let classes = dedupe(options.assetClasses)
+        let classes = dedupe(options.assetClasses + options.assetTypes)
         if !classes.isEmpty { set("asset_classes", classes.joined(separator: ",")) }
         let caps = dedupe(options.capabilities)
         if !caps.isEmpty { set("functional_capabilities", caps.joined(separator: ",")) }

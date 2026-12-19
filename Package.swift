@@ -15,7 +15,7 @@ let package = Package(
     ],
     targets: [
         .target(name: "FinaticClient", path: "Sources/FinaticClient"),
-        .testTarget(name: "FinaticClientTests", dependencies: ["FinaticClient"], path: "Tests/FinaticClientTests"),
+        .testTarget(name: "FinaticClientTests", dependencies: ["FinaticClient"], path: "Tests/FinaticClientTests", exclude: ["conformance"]),
     ],
     swiftLanguageModes: [.v6]
 )

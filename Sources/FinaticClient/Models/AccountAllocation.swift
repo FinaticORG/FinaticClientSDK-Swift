@@ -18,6 +18,7 @@ public struct AccountAllocation: Sendable, Codable, ParameterConvertible, Hashab
     }
     /** Requested day; each account uses its latest snapshot day. */
     public var asOfDate: Date
+    public var converted: ConvertedTotal?
     public var currencies: [CurrencyAllocation]
     public var oldestSnapshotDate: Date?
     /** Accounts of connections that need a reconnect. They are not in any total, share or account count; their currency is partial. */
@@ -28,8 +29,9 @@ public struct AccountAllocation: Sendable, Codable, ParameterConvertible, Hashab
     /** Total value per currency (key 'unknown' when the broker gave none); null for a partial currency. Never converted or added across currencies. */
     public var totalValueByCurrency: [String: TotalvaluebycurrencyValue]?
 
-    public init(asOfDate: Date, currencies: [CurrencyAllocation], oldestSnapshotDate: Date?, outOfDateAccounts: [OutOfDateAccount]? = nil, scope: Scope, totalCurrency: String? = nil, totalValue: Double? = nil, totalValueByCurrency: [String: TotalvaluebycurrencyValue]? = nil) {
+    public init(asOfDate: Date, converted: ConvertedTotal? = nil, currencies: [CurrencyAllocation], oldestSnapshotDate: Date?, outOfDateAccounts: [OutOfDateAccount]? = nil, scope: Scope, totalCurrency: String? = nil, totalValue: Double? = nil, totalValueByCurrency: [String: TotalvaluebycurrencyValue]? = nil) {
         self.asOfDate = asOfDate
+        self.converted = converted
         self.currencies = currencies
         self.oldestSnapshotDate = oldestSnapshotDate
         self.outOfDateAccounts = outOfDateAccounts
@@ -41,6 +43,7 @@ public struct AccountAllocation: Sendable, Codable, ParameterConvertible, Hashab
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case asOfDate
+        case converted
         case currencies
         case oldestSnapshotDate
         case outOfDateAccounts
@@ -55,6 +58,7 @@ public struct AccountAllocation: Sendable, Codable, ParameterConvertible, Hashab
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(asOfDate, forKey: .asOfDate)
+        try container.encodeIfPresent(converted, forKey: .converted)
         try container.encode(currencies, forKey: .currencies)
         try container.encode(oldestSnapshotDate, forKey: .oldestSnapshotDate)
         try container.encodeIfPresent(outOfDateAccounts, forKey: .outOfDateAccounts)

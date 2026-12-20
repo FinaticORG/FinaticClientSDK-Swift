@@ -65,7 +65,11 @@ final class ConformancePortalTests: XCTestCase {
         let invalid = rows(vectors("portal-url"), "invalid_base_urls")
         XCTAssertFalse(invalid.isEmpty)
         for c in invalid {
-            XCTAssertThrowsError(try FinaticPortalOptions.buildURL(c["base_url"] as! String, options: FinaticPortalOptions()), c["name"] as! String)
+            XCTAssertThrowsError(try FinaticPortalOptions.buildURL(c["base_url"] as! String, options: FinaticPortalOptions()), c["name"] as! String) { error in
+                // The portal URL is a secret: it must not reach an error message or log.
+                let base = c["base_url"] as! String
+                if !base.isEmpty { XCTAssertFalse("\(error) \((error as? FinaticError)?.message ?? "")".contains(base), c["name"] as! String) }
+            }
         }
     }
 }

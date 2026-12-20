@@ -66,13 +66,17 @@ extension Finatic {
             let task = Task {
                 do {
                     var token: String?
+                    var seen = Set<String>()
                     while true {
                         try Task.checkCancellation()
                         let page = try await fetch(token)
                         for row in page.rows { continuation.yield(row) }
-                        guard case .bool(true)? = page.meta["has_more"],
-                              case let .string(next)? = page.meta["next_page_token"],
-                              !next.isEmpty, next != token else { break }
+                        guard case .bool(true)? = page.meta["has_more"] else { break }
+                        // has_more with no usable next token would end the listing early without a word.
+                        guard case let .string(next)? = page.meta["next_page_token"], !next.isEmpty, !seen.contains(next), next != token else {
+                            throw FinaticError.invalidResponse("pagination stalled: has_more is true but next_page_token is missing, empty or repeated")
+                        }
+                        seen.insert(next)
                         token = next
                     }
                     continuation.finish()
@@ -95,8 +99,10 @@ extension Finatic {
                         try Task.checkCancellation()
                         let page = try await fetch(offset)
                         for row in page.rows { continuation.yield(row) }
-                        guard case .bool(true)? = page.meta["has_more"],
-                              case let .int(next)? = page.meta["next_offset"], next > offset else { break }
+                        guard case .bool(true)? = page.meta["has_more"] else { break }
+                        guard case let .int(next)? = page.meta["next_offset"], next > offset else {
+                            throw FinaticError.invalidResponse("pagination stalled: has_more is true but next_offset is missing or does not advance")
+                        }
                         offset = next
                     }
                     continuation.finish()

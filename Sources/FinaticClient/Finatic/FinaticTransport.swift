@@ -36,10 +36,17 @@ public enum FinaticRetryPolicy {
         }
     }
 
+    /// Network failures worth another attempt.
+    static let transientURLErrors: Set<URLError.Code> = [
+        .timedOut, .cannotConnectToHost, .networkConnectionLost, .notConnectedToInternet,
+        .dnsLookupFailed, .cannotFindHost, .resourceUnavailable, .internationalRoamingOff, .dataNotAllowed,
+    ]
+
     /// Seconds a Retry-After value asks for (delta-seconds or HTTP-date); nil when unparseable.
     public static func parseRetryAfter(_ value: String?, now: Date = Date()) -> TimeInterval? {
         guard let text = value?.trimmingCharacters(in: .whitespaces), !text.isEmpty else { return nil }
-        if let seconds = Double(text) { return max(0, seconds) }
+        // delta-seconds are digits with an optional fraction: "nan", "inf" and "1e30" are not waits.
+        if text.allSatisfy({ $0.isASCII && ($0.isNumber || $0 == ".") }), let seconds = Double(text), seconds.isFinite { return max(0, seconds) }
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.timeZone = TimeZone(identifier: "GMT")
@@ -166,8 +173,8 @@ final class FinaticInterceptor: OpenAPIInterceptor, @unchecked Sendable {
                     delay = FinaticRetryPolicy.backoff(attempt: counter.finaticAttempts, random: state.random)
                 }
             }
-        } else if let urlError = error as? URLError, urlError.code != .cancelled {
-            // No response at all: connection refused/reset, DNS, timeout, offline.
+        } else if let urlError = error as? URLError, FinaticRetryPolicy.transientURLErrors.contains(urlError.code) {
+            // No response at all: connection refused/reset, DNS, timeout, offline. A bad URL or a TLS failure will not heal.
             delay = FinaticRetryPolicy.backoff(attempt: counter.finaticAttempts, random: state.random)
         }
         guard let delay else { return completion(.dontRetry) }

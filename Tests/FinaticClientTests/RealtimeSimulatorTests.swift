@@ -1,3 +1,4 @@
+#if os(macOS) || os(Linux)  // needs Process; iOS simulator builds skip it (macOS job covers URLSession)
 import Foundation
 #if canImport(FoundationNetworking)
 import FoundationNetworking
@@ -269,3 +270,4 @@ final class RealtimeSimulatorTests: XCTestCase {
         }
     }
 }
+#endif

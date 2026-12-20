@@ -60,7 +60,7 @@ final class PaginationTests: XCTestCase {
             for try await _ in finatic.positions(accountId: accountId) {}
             XCTFail("expected an error")
         } catch let error as FinaticError {
-            XCTAssertEqual(error, .api(statusCode: 403, code: "forbidden", message: "no grant", traceId: "t"))
+            XCTAssertEqual(error, .api(statusCode: 403, code: "forbidden", message: "no grant", traceId: "t", category: "AUTHORIZATION"))
         }
         var n = 0
         for try await _ in finatic.balances(accountId: accountId) { n += 1; break }

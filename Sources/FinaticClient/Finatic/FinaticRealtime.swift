@@ -95,7 +95,11 @@ final class FinaticURLSessionSocket: FinaticRealtimeSocket, @unchecked Sendable 
 
     func close(code: Int) async {
         task.cancel(with: URLSessionWebSocketTask.CloseCode(rawValue: code) ?? .normalClosure, reason: nil)
-        // Let the close frame go out, then release the session.
+        // The close frame is flushed asynchronously: wait (at most 1 s) for the close handshake to end
+        // before the session is released, or the server sees the TCP connection drop (1006).
+        for _ in 0..<20 where task.state != .completed {
+            try? await Task.sleep(nanoseconds: 50_000_000)
+        }
         session.finishTasksAndInvalidate()
     }
 }

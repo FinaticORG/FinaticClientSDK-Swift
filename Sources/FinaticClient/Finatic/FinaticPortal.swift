@@ -44,7 +44,7 @@ public struct FinaticPortalOptions: Sendable, Equatable {
     public static func buildURL(_ portalURL: String, options: FinaticPortalOptions) throws -> URL {
         guard var components = URLComponents(string: portalURL),
               components.scheme != nil, components.host?.isEmpty == false else {
-            throw FinaticError.invalidPortalURL(portalURL)
+            throw FinaticError.invalidPortalURL("(redacted: the portal URL is a secret)")
         }
         var items: [(String, String)] = (components.queryItems ?? []).map { ($0.name, $0.value ?? "") }
         func set(_ name: String, _ value: String) {
@@ -76,7 +76,7 @@ public struct FinaticPortalOptions: Sendable, Equatable {
         allowed.insert(charactersIn: "-._~")
         let encode = { (s: String) in s.addingPercentEncoding(withAllowedCharacters: allowed) ?? s }
         components.percentEncodedQuery = items.isEmpty ? nil : items.map { "\(encode($0.0))=\(encode($0.1))" }.joined(separator: "&")
-        guard let url = components.url else { throw FinaticError.invalidPortalURL(portalURL) }
+        guard let url = components.url else { throw FinaticError.invalidPortalURL("(redacted: the portal URL is a secret)") }
         return url
     }
 

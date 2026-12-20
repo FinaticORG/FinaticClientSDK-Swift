@@ -6,6 +6,9 @@
 - **BREAKING (models):** the empty union structs (`Quantity1`, `Price`, `Status`, `Assettype`, ...) are gone; their fields are `String`. Number fields are `Decimal` instead of `Double`.
 - **Fix (orders):** no longer sends the deprecated `paperTradeConfirmed: false` on every order command.
 - **Spec:** regenerated from FinaticAPI develop: removes `getAccountResource` and `Finatic.accountResource` (the API removed `GET /accounts/{accountId}/{resource}`). List `meta` is the typed `PageMeta`; `FinaticPage(rows:meta:)` accepts it.
+- **Fix (pagination):** `paginate` and the list helpers throw `FinaticError.invalidResponse` when `has_more` is true but the next token is missing, empty or repeated (also A-B-A-B), or `next_offset` does not advance. They used to stop silently with a truncated list.
+- **Fix (retry):** a `Retry-After` of `nan`, `inf` or `1e30` is ignored (backoff is used); only transient network errors (timeout, connection refused or lost, offline, DNS) are retried, not a bad URL or a TLS failure; a cancelled task surfaces as a transport error.
+- **Fix (portal):** the invalid-portal-URL error no longer repeats the URL (it is a secret).
 - **BREAKING (realtime):** `FinaticRealtimeResumeGap.earliestSequence` is now `Int?` (nil when the server holds no events): callers must unwrap it. Mark the next version as breaking.
 
 ## 0.4.1

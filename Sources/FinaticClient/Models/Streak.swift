@@ -16,10 +16,10 @@ public struct Streak: Sendable, Codable, ParameterConvertible, Hashable {
     public var end: Date
     public var kind: Kind
     public var length: Int
-    public var netPnl: Double
+    public var netPnl: Decimal
     public var start: Date
 
-    public init(end: Date, kind: Kind, length: Int, netPnl: Double, start: Date) {
+    public init(end: Date, kind: Kind, length: Int, netPnl: Decimal, start: Date) {
         self.end = end
         self.kind = kind
         self.length = length

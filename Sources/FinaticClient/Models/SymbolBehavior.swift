@@ -10,17 +10,17 @@ import Foundation
 public struct SymbolBehavior: Sendable, Codable, ParameterConvertible, Hashable {
 
     public var assetClass: String
-    public var averageHoldingHours: Double?
-    public var fees: Double
-    public var grossPnl: Double
+    public var averageHoldingHours: Decimal?
+    public var fees: Decimal
+    public var grossPnl: Decimal
     public var losses: Int
-    public var netPnl: Double
+    public var netPnl: Decimal
     public var symbol: String
     public var trades: Int
-    public var winRate: Double?
+    public var winRate: Decimal?
     public var wins: Int
 
-    public init(assetClass: String, averageHoldingHours: Double?, fees: Double, grossPnl: Double, losses: Int, netPnl: Double, symbol: String, trades: Int, winRate: Double?, wins: Int) {
+    public init(assetClass: String, averageHoldingHours: Decimal?, fees: Decimal, grossPnl: Decimal, losses: Int, netPnl: Decimal, symbol: String, trades: Int, winRate: Decimal?, wins: Int) {
         self.assetClass = assetClass
         self.averageHoldingHours = averageHoldingHours
         self.fees = fees

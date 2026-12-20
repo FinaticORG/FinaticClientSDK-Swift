@@ -10,15 +10,15 @@ import Foundation
 /** Risk on the time-weighted index (flows never count as losses). */
 public struct ValueHistoryRisk: Sendable, Codable, ParameterConvertible, Hashable {
 
-    public var currentDrawdown: Double?
-    public var maxDrawdown: Double?
+    public var currentDrawdown: Decimal?
+    public var maxDrawdown: Decimal?
     public var maxDrawdownPeak: Date?
     public var maxDrawdownTrough: Date?
-    public var volatility: Double?
+    public var volatility: Decimal?
     /** Returns between observed days behind the volatility. */
     public var volatilityObservations: Int
 
-    public init(currentDrawdown: Double?, maxDrawdown: Double?, maxDrawdownPeak: Date?, maxDrawdownTrough: Date?, volatility: Double?, volatilityObservations: Int) {
+    public init(currentDrawdown: Decimal?, maxDrawdown: Decimal?, maxDrawdownPeak: Date?, maxDrawdownTrough: Date?, volatility: Decimal?, volatilityObservations: Int) {
         self.currentDrawdown = currentDrawdown
         self.maxDrawdown = maxDrawdown
         self.maxDrawdownPeak = maxDrawdownPeak

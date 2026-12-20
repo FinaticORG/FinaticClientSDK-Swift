@@ -12,42 +12,45 @@ public struct FDXBrokerPosition: Sendable, Codable, ParameterConvertible, Hashab
 
     /** Broker account identifier */
     public var accountId: String
-    public var assetType: Assettype
-    public var averageBuyPrice: Averagebuyprice?
-    public var averageSellPrice: Averagesellprice?
+    /** Asset type Known values: EQUITY, OPTION, CRYPTO, FOREX, FUTURE, FUTURE_OPTION, BOND, CFD, EVENT_CONTRACT. */
+    public var assetType: String
+    public var averageBuyPrice: String?
+    public var averageSellPrice: String?
     public var brokerPositionId: String?
     /** User-broker connection identifier */
     public var connectionId: String
-    public var costBasis: Costbasis?
-    public var costBasisWithCommission: Costbasiswithcommission?
-    public var currentPrice: Currentprice?
+    public var costBasis: String?
+    public var costBasisWithCommission: String?
+    public var currentPrice: String?
     /** Position UUID in Finatic database */
     public var id: String? = ""
     public var instrument: FDXInstrumentDescriptor?
     public var instrumentKey: String?
     public var internalAccountId: String?
-    public var marketValue: Marketvalue?
+    public var marketValue: String?
     public var metadata: [String: JSONValue]?
     public var positionClosedAt: Date?
     public var positionCreatedAt: Date?
     public var positionGroupId: String?
     public var positionUpdatedAt: Date?
     public var priceSource: String?
-    public var quantity: Quantity1
-    public var realizedProfitLoss: Realizedprofitloss?
-    public var realizedProfitLossPercent: Realizedprofitlosspercent?
-    public var realizedProfitLossWithCommission: Realizedprofitlosswithcommission?
+    /** Current position quantity (can be negative for short) */
+    public var quantity: String
+    public var realizedProfitLoss: String?
+    public var realizedProfitLossPercent: String?
+    public var realizedProfitLossWithCommission: String?
     /** Symbol or instrument */
     public var securityId: String
-    public var securityIdType: Securityidtype
-    public var side: Side1?
+    /** Security ID type (SYMBOL, CUSIP, ISIN, etc.) Known values: SYMBOL, CUSIP, ISIN, CONTRACT_CODE. */
+    public var securityIdType: String
+    public var side: String?
     public var snapshotDate: Date?
-    public var status: Status1?
-    public var units: Units?
-    public var unrealizedProfitLoss: Unrealizedprofitloss?
-    public var unrealizedProfitLossPercent: Unrealizedprofitlosspercent?
+    public var status: String?
+    public var units: String?
+    public var unrealizedProfitLoss: String?
+    public var unrealizedProfitLossPercent: String?
 
-    public init(accountId: String, assetType: Assettype, averageBuyPrice: Averagebuyprice? = nil, averageSellPrice: Averagesellprice? = nil, brokerPositionId: String? = nil, connectionId: String, costBasis: Costbasis? = nil, costBasisWithCommission: Costbasiswithcommission? = nil, currentPrice: Currentprice? = nil, id: String? = "", instrument: FDXInstrumentDescriptor? = nil, instrumentKey: String? = nil, internalAccountId: String? = nil, marketValue: Marketvalue? = nil, metadata: [String: JSONValue]? = nil, positionClosedAt: Date? = nil, positionCreatedAt: Date? = nil, positionGroupId: String? = nil, positionUpdatedAt: Date? = nil, priceSource: String? = nil, quantity: Quantity1, realizedProfitLoss: Realizedprofitloss? = nil, realizedProfitLossPercent: Realizedprofitlosspercent? = nil, realizedProfitLossWithCommission: Realizedprofitlosswithcommission? = nil, securityId: String, securityIdType: Securityidtype, side: Side1? = nil, snapshotDate: Date? = nil, status: Status1? = nil, units: Units? = nil, unrealizedProfitLoss: Unrealizedprofitloss? = nil, unrealizedProfitLossPercent: Unrealizedprofitlosspercent? = nil) {
+    public init(accountId: String, assetType: String, averageBuyPrice: String? = nil, averageSellPrice: String? = nil, brokerPositionId: String? = nil, connectionId: String, costBasis: String? = nil, costBasisWithCommission: String? = nil, currentPrice: String? = nil, id: String? = "", instrument: FDXInstrumentDescriptor? = nil, instrumentKey: String? = nil, internalAccountId: String? = nil, marketValue: String? = nil, metadata: [String: JSONValue]? = nil, positionClosedAt: Date? = nil, positionCreatedAt: Date? = nil, positionGroupId: String? = nil, positionUpdatedAt: Date? = nil, priceSource: String? = nil, quantity: String, realizedProfitLoss: String? = nil, realizedProfitLossPercent: String? = nil, realizedProfitLossWithCommission: String? = nil, securityId: String, securityIdType: String, side: String? = nil, snapshotDate: Date? = nil, status: String? = nil, units: String? = nil, unrealizedProfitLoss: String? = nil, unrealizedProfitLossPercent: String? = nil) {
         self.accountId = accountId
         self.assetType = assetType
         self.averageBuyPrice = averageBuyPrice

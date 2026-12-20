@@ -19,11 +19,11 @@ public struct FeeSummary: Sendable, Codable, ParameterConvertible, Hashable {
     public var ledgerFeesOtherCurrency: Int
     /** Linked FEE rows with an ambiguous sign; not applied. */
     public var ledgerFeesUnclassified: Int
-    public var perTrade: Double?
-    public var percentOfGrossPnl: Double?
-    public var total: Double?
+    public var perTrade: Decimal?
+    public var percentOfGrossPnl: Decimal?
+    public var total: Decimal?
 
-    public init(feesComplete: Bool, ledgerFeesApplied: Int, ledgerFeesAvailable: Bool, ledgerFeesOtherCurrency: Int, ledgerFeesUnclassified: Int, perTrade: Double?, percentOfGrossPnl: Double?, total: Double?) {
+    public init(feesComplete: Bool, ledgerFeesApplied: Int, ledgerFeesAvailable: Bool, ledgerFeesOtherCurrency: Int, ledgerFeesUnclassified: Int, perTrade: Decimal?, percentOfGrossPnl: Decimal?, total: Decimal?) {
         self.feesComplete = feesComplete
         self.ledgerFeesApplied = ledgerFeesApplied
         self.ledgerFeesAvailable = ledgerFeesAvailable

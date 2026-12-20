@@ -23,11 +23,11 @@ public struct BrokerRealizedCheck: Sendable, Codable, ParameterConvertible, Hash
     /** When the broker reported the figure. */
     public var asOf: Date
     /** Realized P&L reported by the broker, net of commissions. */
-    public var brokerRealizedPnl: Double
+    public var brokerRealizedPnl: Decimal
     /** Our fills' P&L for the same window, net of known fees. */
-    public var computedRealizedPnl: Double
+    public var computedRealizedPnl: Decimal
     /** computedRealizedPnl minus brokerRealizedPnl. */
-    public var difference: Double
+    public var difference: Decimal
     /** Fills in the window whose commission we do not hold; their P&L is before fees. */
     public var fillsWithoutFee: Int
     /** agrees: within 1 or 1%. agrees_before_missing_fees: ours is higher by no more than the fees of the fills without a stored commission. differs: fills are likely missing (or extra); the totals are not sufficient. */
@@ -35,7 +35,7 @@ public struct BrokerRealizedCheck: Sendable, Codable, ParameterConvertible, Hash
     /** day: current trading day (rolls 17:00 New York). week: since Sunday 17:00 New York. */
     public var window: Window
 
-    public init(accountId: String, asOf: Date, brokerRealizedPnl: Double, computedRealizedPnl: Double, difference: Double, fillsWithoutFee: Int, status: Status, window: Window) {
+    public init(accountId: String, asOf: Date, brokerRealizedPnl: Decimal, computedRealizedPnl: Decimal, difference: Decimal, fillsWithoutFee: Int, status: Status, window: Window) {
         self.accountId = accountId
         self.asOf = asOf
         self.brokerRealizedPnl = brokerRealizedPnl

@@ -10,13 +10,13 @@ import Foundation
 public struct ConcentrationBlock: Sendable, Codable, ParameterConvertible, Hashable {
 
     public var accountId: String?
-    public var accountValue: Double?
+    public var accountValue: Decimal?
     public var broker: String?
-    public var effectiveNumberOfPositions: Double?
-    public var grossPositionValue: Double?
-    public var herfindahl: Double?
-    public var herfindahlNormalized: Double?
-    public var largestPositionShare: Double?
+    public var effectiveNumberOfPositions: Decimal?
+    public var grossPositionValue: Decimal?
+    public var herfindahl: Decimal?
+    public var herfindahlNormalized: Decimal?
+    public var largestPositionShare: Decimal?
     /** Futures, forex and CFD positions; excluded (notional). */
     public var notionalPositionsExcluded: Int
     /** Position rows without a broker value or price; excluded. */
@@ -24,10 +24,10 @@ public struct ConcentrationBlock: Sendable, Codable, ParameterConvertible, Hasha
     /** Symbols with a value. */
     public var positionsValued: Int
     public var topN: Int
-    public var topNShare: Double?
+    public var topNShare: Decimal?
     public var topPositions: [ConcentrationPosition]
 
-    public init(accountId: String?, accountValue: Double?, broker: String?, effectiveNumberOfPositions: Double?, grossPositionValue: Double?, herfindahl: Double?, herfindahlNormalized: Double?, largestPositionShare: Double?, notionalPositionsExcluded: Int, positionsUnvalued: Int, positionsValued: Int, topN: Int, topNShare: Double?, topPositions: [ConcentrationPosition]) {
+    public init(accountId: String?, accountValue: Decimal?, broker: String?, effectiveNumberOfPositions: Decimal?, grossPositionValue: Decimal?, herfindahl: Decimal?, herfindahlNormalized: Decimal?, largestPositionShare: Decimal?, notionalPositionsExcluded: Int, positionsUnvalued: Int, positionsValued: Int, topN: Int, topNShare: Decimal?, topPositions: [ConcentrationPosition]) {
         self.accountId = accountId
         self.accountValue = accountValue
         self.broker = broker

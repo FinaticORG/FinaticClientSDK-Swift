@@ -99,9 +99,10 @@ order["symbol"] = .string("AAPL")
 order["assetType"] = .string("equity")
 order["orderType"] = .string("limit")
 order["action"] = .string("buy")
-order["orderQty"] = .int(1)
+order["orderQty"] = .string("1")
 order["timeInForce"] = .string("day")
-order["limitPrice"] = .double(187.25)
+order["price"] = .string("187.25")    // send decimals as strings, never .double
+
 order["routing"] = .string("SMART")   // provider-specific, passed through
 
 let idempotencyKey = Finatic.newIdempotencyKey()   // or your own order reference
@@ -166,7 +167,7 @@ for try await order in finatic.orders(accountId: accountId) {
 }
 ```
 
-`orders`, `positions`, `balances`, `transactions` and `accountResource` follow
+`orders`, `positions`, `balances` and `transactions` follow
 `meta.next_page_token`; `orderFills` follows `meta.next_offset`. Streams stop on
 a repeated token or non-advancing offset, and cancel the underlying request when
 you break out of the loop.
@@ -179,7 +180,7 @@ let rows = Finatic.paginate { (token: String?) in
     let r = try await AccountsAPI.listOrders(accountId: accountId, pageToken: token,
                                              apiConfiguration: finatic.configuration)
     try FinaticError.throwIfFailed(r.error, traceId: r.traceId)
-    return FinaticPage(rows: r.success?.data ?? [], meta: r.success?.meta ?? [:])
+    return FinaticPage(rows: r.success?.data ?? [], meta: r.success?.meta)
 }
 for try await order in rows { print(order.orderId) }
 ```

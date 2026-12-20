@@ -16,10 +16,10 @@ public struct ValueHistoryGroup: Sendable, Codable, ParameterConvertible, Hashab
     public var coverageStart: Date
     /** Account id or user id, by groupBy. */
     public var key: String
-    public var latestValue: Double?
+    public var latestValue: Decimal?
     public var metrics: ValueHistoryMetrics
 
-    public init(accountIds: [String], coverageEnd: Date, coverageStart: Date, key: String, latestValue: Double?, metrics: ValueHistoryMetrics) {
+    public init(accountIds: [String], coverageEnd: Date, coverageStart: Date, key: String, latestValue: Decimal?, metrics: ValueHistoryMetrics) {
         self.accountIds = accountIds
         self.coverageEnd = coverageEnd
         self.coverageStart = coverageStart

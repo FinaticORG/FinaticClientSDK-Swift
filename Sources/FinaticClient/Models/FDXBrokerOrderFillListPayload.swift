@@ -10,9 +10,9 @@ import Foundation
 public struct FDXBrokerOrderFillListPayload: Sendable, Codable, ParameterConvertible, Hashable {
 
     public var data: [FDXBrokerOrderFill]?
-    public var meta: [String: JSONValue]?
+    public var meta: PageMeta?
 
-    public init(data: [FDXBrokerOrderFill]? = nil, meta: [String: JSONValue]? = nil) {
+    public init(data: [FDXBrokerOrderFill]? = nil, meta: PageMeta? = nil) {
         self.data = data
         self.meta = meta
     }

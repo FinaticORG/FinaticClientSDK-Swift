@@ -10,16 +10,16 @@ import Foundation
 /** How concentrated the positions are (by symbol, gross values). */
 public struct Concentration: Sendable, Codable, ParameterConvertible, Hashable {
 
-    public var herfindahl: Double?
+    public var herfindahl: Decimal?
     public var largestPositionSymbol: String?
-    public var largestPositionWeight: Double?
+    public var largestPositionWeight: Decimal?
     /** Valued positions (by symbol). */
     public var positions: Int
-    public var top5Weight: Double?
+    public var top5Weight: Decimal?
     /** Positions without a broker value or price; excluded. */
     public var unvaluedPositions: Int
 
-    public init(herfindahl: Double?, largestPositionSymbol: String?, largestPositionWeight: Double?, positions: Int, top5Weight: Double?, unvaluedPositions: Int) {
+    public init(herfindahl: Decimal?, largestPositionSymbol: String?, largestPositionWeight: Decimal?, positions: Int, top5Weight: Decimal?, unvaluedPositions: Int) {
         self.herfindahl = herfindahl
         self.largestPositionSymbol = largestPositionSymbol
         self.largestPositionWeight = largestPositionWeight

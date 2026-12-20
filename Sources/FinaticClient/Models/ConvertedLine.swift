@@ -16,15 +16,15 @@ public struct ConvertedLine: Sendable, Codable, ParameterConvertible, Hashable {
         case noRate = "no_rate"
         case noAmount = "no_amount"
     }
-    public var amount: Double?
-    public var convertedAmount: Double?
+    public var amount: Decimal?
+    public var convertedAmount: Decimal?
     public var currency: String
-    public var rate: Double?
+    public var rate: Decimal?
     public var rateDate: Date?
     /** same_currency: already in the base currency; converted: rate applied; no_rate: no ECB rate for this currency on or before the day (not converted); no_amount: the per-currency amount is null. */
     public var status: Status
 
-    public init(amount: Double?, convertedAmount: Double? = nil, currency: String, rate: Double? = nil, rateDate: Date? = nil, status: Status) {
+    public init(amount: Decimal?, convertedAmount: Decimal? = nil, currency: String, rate: Decimal? = nil, rateDate: Date? = nil, status: Status) {
         self.amount = amount
         self.convertedAmount = convertedAmount
         self.currency = currency

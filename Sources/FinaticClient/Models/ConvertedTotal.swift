@@ -24,9 +24,9 @@ public struct ConvertedTotal: Sendable, Codable, ParameterConvertible, Hashable 
     public var rateDate: Date?
     public var rateType: RateType? = .reference
     public var source: String? = "vendor:ecb"
-    public var total: Double?
+    public var total: Decimal?
 
-    public init(asOfDate: Date?, attribution: String? = "Source: European Central Bank (euro foreign exchange reference rates).", baseCurrency: String, complete: Bool, lines: [ConvertedLine], missingCurrencies: [String]? = nil, notice: String? = nil, rateDate: Date?, rateType: RateType? = .reference, source: String? = "vendor:ecb", total: Double?) {
+    public init(asOfDate: Date?, attribution: String? = "Source: European Central Bank (euro foreign exchange reference rates).", baseCurrency: String, complete: Bool, lines: [ConvertedLine], missingCurrencies: [String]? = nil, notice: String? = nil, rateDate: Date?, rateType: RateType? = .reference, source: String? = "vendor:ecb", total: Decimal?) {
         self.asOfDate = asOfDate
         self.attribution = attribution
         self.baseCurrency = baseCurrency

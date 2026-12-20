@@ -10,16 +10,16 @@ import Foundation
 /** Finatic service health over the connections Finatic serves.  Sync outcomes, data freshness and broker errors on serviced connections (active, with a non-closed account under an active read grant). Customers who still need to reconnect are not part of it and are never published. */
 public struct PublicServiceHealth: Sendable, Codable, ParameterConvertible, Hashable {
 
-    public static let freshConnectionShareRule = NumericRule<Double>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
+    public static let freshConnectionShareRule = NumericRule<Decimal>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
     public static let freshnessLimitSecondsRule = NumericRule<Int>(minimum: 0, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
     public static let freshnessWindowSecondsRule = NumericRule<Int>(minimum: 1, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
-    public static let healthyConnectionShareRule = NumericRule<Double>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
-    public static let syncSuccessRate1hRule = NumericRule<Double>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
-    public static let syncSuccessRate24hRule = NumericRule<Double>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
-    public var freshConnectionShare: Double?
+    public static let healthyConnectionShareRule = NumericRule<Decimal>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
+    public static let syncSuccessRate1hRule = NumericRule<Decimal>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
+    public static let syncSuccessRate24hRule = NumericRule<Decimal>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
+    public var freshConnectionShare: Decimal?
     public var freshnessLimitSeconds: Int?
     public var freshnessWindowSeconds: Int?
-    public var healthyConnectionShare: Double?
+    public var healthyConnectionShare: Decimal?
     public var measuredAt: Date?
     /** Empty unless degraded: sync_failures, sync_error_rate, stale_data, broker_errors, stream_disconnects. */
     public var reasons: [ServiceReason]?
@@ -27,10 +27,10 @@ public struct PublicServiceHealth: Sendable, Codable, ParameterConvertible, Hash
     public var status: HealthStatus?
     /** Shared human health label. */
     public var statusLabel: String? = "No recent signal"
-    public var syncSuccessRate1h: Double?
-    public var syncSuccessRate24h: Double?
+    public var syncSuccessRate1h: Decimal?
+    public var syncSuccessRate24h: Decimal?
 
-    public init(freshConnectionShare: Double? = nil, freshnessLimitSeconds: Int? = nil, freshnessWindowSeconds: Int? = nil, healthyConnectionShare: Double? = nil, measuredAt: Date? = nil, reasons: [ServiceReason]? = nil, status: HealthStatus? = nil, statusLabel: String? = "No recent signal", syncSuccessRate1h: Double? = nil, syncSuccessRate24h: Double? = nil) {
+    public init(freshConnectionShare: Decimal? = nil, freshnessLimitSeconds: Int? = nil, freshnessWindowSeconds: Int? = nil, healthyConnectionShare: Decimal? = nil, measuredAt: Date? = nil, reasons: [ServiceReason]? = nil, status: HealthStatus? = nil, statusLabel: String? = "No recent signal", syncSuccessRate1h: Decimal? = nil, syncSuccessRate24h: Decimal? = nil) {
         self.freshConnectionShare = freshConnectionShare
         self.freshnessLimitSeconds = freshnessLimitSeconds
         self.freshnessWindowSeconds = freshnessWindowSeconds

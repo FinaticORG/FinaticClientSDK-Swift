@@ -10,29 +10,30 @@ import Foundation
 /** FDX-style order event schema for lifecycle tracking.  Represents order lifecycle events and state changes. */
 public struct FDXBrokerOrderEvent: Sendable, Codable, ParameterConvertible, Hashable {
 
-    public static let confidenceRule = NumericRule<Double>(minimum: 0.0, exclusiveMinimum: false, maximum: 1.0, exclusiveMaximum: false, multipleOf: nil)
+    public static let confidenceRule = NumericRule<Decimal>(minimum: 0.0, exclusiveMinimum: false, maximum: 1.0, exclusiveMaximum: false, multipleOf: nil)
     public var affectedInstruments: [FDXInstrumentDescriptor]?
     public var affectedLegs: [Int]?
-    public var confidence: Double?
+    public var confidence: Decimal?
     public var eventCategory: String?
     /** Event identifier (for idempotency) */
     public var eventId: String
     /** Broker-reported event time */
     public var eventTime: Date
-    public var eventType: Eventtype
+    /** Event type Known values: CREATED, SUBMITTED, RECEIVED, LIVE, PARTIAL_FILL, FILLED, CANCEL_REQUESTED, CANCELLED, REJECTED, EXPIRED, REPLACE_REQUESTED, REPLACED_BY, OCO_LINK, OTO_CHILD_CREATED, TRIGGER_FIRED, TRAILING_ADJUST, CONDITION_TRIGGERED, STRATEGY_COMPLETED. */
+    public var eventType: String
     public var inferred: Bool?
     public var metadata: [String: JSONValue]?
     public var orderGroupId: String?
     /** Associated order identifier */
     public var orderId: String
-    public var orderStatus: Orderstatus?
-    public var previousStatus: Previousstatus?
+    public var orderStatus: String?
+    public var previousStatus: String?
     public var reasonCode: String?
     public var recordedAt: Date?
     public var relatedEventId: String?
     public var relatedOrderId: String?
 
-    public init(affectedInstruments: [FDXInstrumentDescriptor]? = nil, affectedLegs: [Int]? = nil, confidence: Double? = nil, eventCategory: String? = nil, eventId: String, eventTime: Date, eventType: Eventtype, inferred: Bool? = nil, metadata: [String: JSONValue]? = nil, orderGroupId: String? = nil, orderId: String, orderStatus: Orderstatus? = nil, previousStatus: Previousstatus? = nil, reasonCode: String? = nil, recordedAt: Date? = nil, relatedEventId: String? = nil, relatedOrderId: String? = nil) {
+    public init(affectedInstruments: [FDXInstrumentDescriptor]? = nil, affectedLegs: [Int]? = nil, confidence: Decimal? = nil, eventCategory: String? = nil, eventId: String, eventTime: Date, eventType: String, inferred: Bool? = nil, metadata: [String: JSONValue]? = nil, orderGroupId: String? = nil, orderId: String, orderStatus: String? = nil, previousStatus: String? = nil, reasonCode: String? = nil, recordedAt: Date? = nil, relatedEventId: String? = nil, relatedOrderId: String? = nil) {
         self.affectedInstruments = affectedInstruments
         self.affectedLegs = affectedLegs
         self.confidence = confidence

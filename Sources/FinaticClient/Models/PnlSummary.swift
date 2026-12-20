@@ -9,22 +9,22 @@ import Foundation
 
 public struct PnlSummary: Sendable, Codable, ParameterConvertible, Hashable {
 
-    public var averageLoss: Double?
-    public var averageWin: Double?
+    public var averageLoss: Decimal?
+    public var averageWin: Decimal?
     public var breakeven: Int
-    public var expectancy: Double?
-    public var grossPnl: Double?
-    public var largestLoss: Double?
-    public var largestWin: Double?
+    public var expectancy: Decimal?
+    public var grossPnl: Decimal?
+    public var largestLoss: Decimal?
+    public var largestWin: Decimal?
     public var losses: Int
-    public var netPnl: Double?
-    public var payoffRatio: Double?
-    public var profitFactor: Double?
+    public var netPnl: Decimal?
+    public var payoffRatio: Decimal?
+    public var profitFactor: Decimal?
     public var trades: Int
-    public var winRate: Double?
+    public var winRate: Decimal?
     public var wins: Int
 
-    public init(averageLoss: Double?, averageWin: Double?, breakeven: Int, expectancy: Double?, grossPnl: Double?, largestLoss: Double?, largestWin: Double?, losses: Int, netPnl: Double?, payoffRatio: Double?, profitFactor: Double?, trades: Int, winRate: Double?, wins: Int) {
+    public init(averageLoss: Decimal?, averageWin: Decimal?, breakeven: Int, expectancy: Decimal?, grossPnl: Decimal?, largestLoss: Decimal?, largestWin: Decimal?, losses: Int, netPnl: Decimal?, payoffRatio: Decimal?, profitFactor: Decimal?, trades: Int, winRate: Decimal?, wins: Int) {
         self.averageLoss = averageLoss
         self.averageWin = averageWin
         self.breakeven = breakeven

@@ -12,9 +12,9 @@ public struct RealtimeTicketResponse: Sendable, Codable, ParameterConvertible, H
 
     /** When the ticket stops being accepted (UTC). */
     public var expiresAt: Date
-    /** Signed one-time ticket. Valid for 30 seconds and for one connection. Pass it as the `ticket` query parameter of `url`. */
+    /** Signed one-time ticket. Valid for 30 seconds and for one connection. Send it as an `Authorization: Bearer <ticket>` header when opening `url`, or, where headers cannot be set (browsers), as the first message `{\"type\": \"auth\", \"ticket\": \"<ticket>\"}`. The `?ticket=` query parameter still works for one more release and is logged as deprecated. */
     public var ticket: String
-    /** WebSocket URL to open with `?ticket=<ticket>`. */
+    /** WebSocket URL to open. Do not put the ticket in the URL. */
     public var url: String
 
     public init(expiresAt: Date, ticket: String, url: String) {

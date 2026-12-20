@@ -30,6 +30,7 @@ final class OrderPayloadTests: XCTestCase {
         XCTAssertEqual(header(request, "Idempotency-Key"), key)
         let json = try body(request)
         XCTAssertEqual(json["broker"] as? String, "alpaca")
+        XCTAssertNil(json["paperTradeConfirmed"], "deprecated field must not be sent")
         let order = try XCTUnwrap(json["order"] as? [String: Any])
         XCTAssertEqual(order["finaticInstrumentId"] as? String, "finatic:equity:AAPL")
         XCTAssertEqual(order["symbol"] as? String, "AAPL")

@@ -11,13 +11,13 @@ public struct ConcentrationPosition: Sendable, Codable, ParameterConvertible, Ha
 
     public var assetClass: String?
     public var rank: Int
-    public var shareOfAccountValue: Double?
-    public var shareOfPositions: Double?
+    public var shareOfAccountValue: Decimal?
+    public var shareOfPositions: Decimal?
     public var symbol: String
     /** Signed value (shorts negative). */
-    public var value: Double
+    public var value: Decimal
 
-    public init(assetClass: String?, rank: Int, shareOfAccountValue: Double?, shareOfPositions: Double?, symbol: String, value: Double) {
+    public init(assetClass: String?, rank: Int, shareOfAccountValue: Decimal?, shareOfPositions: Decimal?, symbol: String, value: Decimal) {
         self.assetClass = assetClass
         self.rank = rank
         self.shareOfAccountValue = shareOfAccountValue

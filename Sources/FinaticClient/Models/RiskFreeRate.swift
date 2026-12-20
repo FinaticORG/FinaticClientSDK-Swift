@@ -14,11 +14,11 @@ public struct RiskFreeRate: Sendable, Codable, ParameterConvertible, Hashable {
         case configuredConstant = "configured_constant"
     }
     /** Annual rate as a fraction (0.04 = 4%). */
-    public var annual: Double
+    public var annual: Decimal
     /** request: the riskFreeRate query value; configured_constant: the platform setting (not a daily Treasury series yet). */
     public var source: Source
 
-    public init(annual: Double, source: Source) {
+    public init(annual: Decimal, source: Source) {
         self.annual = annual
         self.source = source
     }

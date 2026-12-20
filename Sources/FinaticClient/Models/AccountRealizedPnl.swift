@@ -34,7 +34,7 @@ public struct AccountRealizedPnl: Sendable, Codable, ParameterConvertible, Hasha
     public var fillsCoverageStart: Date?
     public var method: Method? = .fifo
     public var notComputed: [NotComputed]
-    public var realizedPnl: Double?
+    public var realizedPnl: Decimal?
     /** Estimated net realized P&L per currency (the key 'unknown' for no currency). Amounts are never converted or added across currencies. */
     public var realizedPnlByCurrency: [String: TotalvaluebycurrencyValue]?
     public var reconciledInstruments: Int
@@ -43,7 +43,7 @@ public struct AccountRealizedPnl: Sendable, Codable, ParameterConvertible, Hasha
     public var totalCurrency: String?
     public var unreconciledInstruments: Int
 
-    public init(basis: Basis? = .estimatedFromFills, basisNotice: String? = "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.", complete: Bool, converted: ConvertedTotal? = nil, coverage: RealizedPnlCoverage? = nil, currencies: [CurrencyRealizedPnl], endDate: Date?, fillsCoverageStart: Date?, method: Method? = .fifo, notComputed: [NotComputed], realizedPnl: Double? = nil, realizedPnlByCurrency: [String: TotalvaluebycurrencyValue]? = nil, reconciledInstruments: Int, scope: Scope, startDate: Date?, totalCurrency: String? = nil, unreconciledInstruments: Int) {
+    public init(basis: Basis? = .estimatedFromFills, basisNotice: String? = "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.", complete: Bool, converted: ConvertedTotal? = nil, coverage: RealizedPnlCoverage? = nil, currencies: [CurrencyRealizedPnl], endDate: Date?, fillsCoverageStart: Date?, method: Method? = .fifo, notComputed: [NotComputed], realizedPnl: Decimal? = nil, realizedPnlByCurrency: [String: TotalvaluebycurrencyValue]? = nil, reconciledInstruments: Int, scope: Scope, startDate: Date?, totalCurrency: String? = nil, unreconciledInstruments: Int) {
         self.basis = basis
         self.basisNotice = basisNotice
         self.complete = complete

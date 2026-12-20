@@ -15,9 +15,9 @@ public struct AccountOrderCommandRequest: Sendable, Codable, ParameterConvertibl
     public var order: AccountOrderPayload
     /** Deprecated and ignored. Paper and live orders run the same way; no per-operation confirmation is required. Accepted so existing clients keep working. */
     @available(*, deprecated, message: "This property is deprecated.")
-    public var paperTradeConfirmed: Bool? = false
+    public var paperTradeConfirmed: Bool? = nil
 
-    public init(broker: String? = nil, order: AccountOrderPayload, paperTradeConfirmed: Bool? = false) {
+    public init(broker: String? = nil, order: AccountOrderPayload, paperTradeConfirmed: Bool? = nil) {
         self.broker = broker
         self.order = order
         self.paperTradeConfirmed = paperTradeConfirmed

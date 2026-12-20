@@ -12,16 +12,16 @@ public struct SymbolRealizedPnl: Sendable, Codable, ParameterConvertible, Hashab
     public var assetClass: String
     /** Options priced with the standard 100 multiplier. */
     public var assumedMultiplier: Bool
-    public var closedQuantity: Double
-    public var fees: Double
+    public var closedQuantity: Decimal
+    public var fees: Decimal
     public var instrumentId: String?
-    public var realizedPnl: Double
+    public var realizedPnl: Decimal
     /** False when, in some account, the quantity the fills leave open differs from the quantity held now: history is incomplete. */
     public var reconciled: Bool
     public var symbol: String
     public var trades: Int
 
-    public init(assetClass: String, assumedMultiplier: Bool, closedQuantity: Double, fees: Double, instrumentId: String?, realizedPnl: Double, reconciled: Bool, symbol: String, trades: Int) {
+    public init(assetClass: String, assumedMultiplier: Bool, closedQuantity: Decimal, fees: Decimal, instrumentId: String?, realizedPnl: Decimal, reconciled: Bool, symbol: String, trades: Int) {
         self.assetClass = assetClass
         self.assumedMultiplier = assumedMultiplier
         self.closedQuantity = closedQuantity

@@ -56,6 +56,7 @@ async def read_frame(reader):
     """One client frame -> (opcode, payload). Raises WsClosed on EOF."""
     try:
         head = await reader.readexactly(2)
+        print(f"SIMDBG head={head.hex()}", file=sys.stderr, flush=True)
         opcode = head[0] & 0x0F
         length = head[1] & 0x7F
         if length == 126:
@@ -64,7 +65,8 @@ async def read_frame(reader):
             length = struct.unpack(">Q", await reader.readexactly(8))[0]
         mask = await reader.readexactly(4) if head[1] & 0x80 else b"\0\0\0\0"
         data = bytearray(await reader.readexactly(length))
-    except (asyncio.IncompleteReadError, ConnectionError):
+    except (asyncio.IncompleteReadError, ConnectionError) as error:
+        print(f"SIMDBG read error {type(error).__name__} {error!r}", file=sys.stderr, flush=True)
         raise WsClosed(1006)
     for i in range(length):
         data[i] ^= mask[i % 4]

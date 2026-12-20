@@ -68,10 +68,13 @@ public typealias FinaticRealtimeSocketFactory = @Sendable (URL) async throws -> 
 
 /// Default socket: `URLSessionWebSocketTask`.
 final class FinaticURLSessionSocket: FinaticRealtimeSocket, @unchecked Sendable {
+    // The session must outlive the task: if it is released first, URLSession drops the TCP
+    // connection without the close handshake and the server sees 1006 instead of our 1000.
+    private let session = URLSession(configuration: .ephemeral)
     private let task: URLSessionWebSocketTask
 
     init(url: URL) {
-        task = URLSession(configuration: .ephemeral).webSocketTask(with: url)
+        task = session.webSocketTask(with: url)
         task.resume()
     }
 
@@ -92,6 +95,8 @@ final class FinaticURLSessionSocket: FinaticRealtimeSocket, @unchecked Sendable 
 
     func close(code: Int) async {
         task.cancel(with: URLSessionWebSocketTask.CloseCode(rawValue: code) ?? .normalClosure, reason: nil)
+        // Let the close frame go out, then release the session.
+        session.finishTasksAndInvalidate()
     }
 }
 

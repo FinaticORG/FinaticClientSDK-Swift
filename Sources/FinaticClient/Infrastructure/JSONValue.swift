@@ -10,7 +10,9 @@ import Foundation
 public enum JSONValue: Sendable, Codable, Hashable {
     case string(String)
     case int(Int)
-    case double(Double)
+    /// A JSON number with a fractional part or beyond `Int`. Money, price and quantity never pass through a
+    /// binary float (COV15-04): the digits are kept as a `Decimal`.
+    case decimal(Decimal)
     case bool(Bool)
     case array([JSONValue])
     case dictionary([String: JSONValue])
@@ -22,10 +24,11 @@ public enum JSONValue: Sendable, Codable, Hashable {
 
         if let stringValue = try? container.decode(String.self) {
             self = .string(stringValue)
-        } else if let intValue = try? container.decode(Int.self) {
-            self = .int(intValue)
-        } else if let doubleValue = try? container.decode(Double.self) {
-            self = .double(doubleValue)
+        } else if let number = try? container.decode(Decimal.self) {
+            // Decoding `Int` first would truncate `12345678901234567.89` to an integer: read the digits as a
+            // Decimal, and call it an Int only when it is exactly one.
+            let whole = NSDecimalNumber(decimal: number).intValue
+            self = Decimal(whole) == number ? .int(whole) : .decimal(number)
         } else if let boolValue = try? container.decode(Bool.self) {
             self = .bool(boolValue)
         } else if let arrayValue = try? container.decode([JSONValue].self) {
@@ -48,7 +51,7 @@ public enum JSONValue: Sendable, Codable, Hashable {
             try container.encode(value)
         case .int(let value):
             try container.encode(value)
-        case .double(let value):
+        case .decimal(let value):
             try container.encode(value)
         case .bool(let value):
             try container.encode(value)
@@ -71,8 +74,14 @@ extension JSONValue {
         self = .int(value)
     }
     
-    public init(_ value: Double) {
-        self = .double(value)
+    public init(_ value: Decimal) {
+        self = .decimal(value)
+    }
+
+    /// A decimal from its exact text (`"187.25"`); nil when the text is not a decimal number.
+    public init?(decimalString: String) {
+        guard let value = Decimal(string: decimalString, locale: Locale(identifier: "en_US_POSIX")) else { return nil }
+        self = .decimal(value)
     }
     
     public init(_ value: Bool) {
@@ -108,8 +117,8 @@ extension JSONValue {
         return false
     }
 
-    public var isDouble: Bool {
-        if case .double = self { return true }
+    public var isDecimal: Bool {
+        if case .decimal = self { return true }
         return false
     }
 
@@ -153,9 +162,9 @@ extension JSONValue {
         }
     }
 
-    public var doubleValue: Double? {
+    public var decimalValue: Decimal? {
         switch self {
-        case .double(let value):
+        case .decimal(let value):
             return value
         default:
             return nil
@@ -211,11 +220,8 @@ extension JSONValue: ExpressibleByIntegerLiteral {
     }
 }
 
-extension JSONValue: ExpressibleByFloatLiteral {
-    public init(floatLiteral value: FloatLiteralType) {
-        self = .double(value)
-    }
-}
+// No ExpressibleByFloatLiteral on purpose: a literal such as 187.25 would be a binary Double before it
+// reached us. Use `.decimal(Decimal(string: "187.25")!)`, `JSONValue(decimalString:)` or `.string("187.25")`.
 
 
 extension JSONValue: ExpressibleByBooleanLiteral {

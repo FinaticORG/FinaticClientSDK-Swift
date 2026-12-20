@@ -148,6 +148,54 @@ final class DecimalConformanceTests: XCTestCase {
         }
     }
 
+    func testDecimalStringsAndFloatsAreWrittenAsNumberLiterals() async throws {
+        let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("conformance")
+        let object = try JSONSerialization.jsonObject(with: Data(contentsOf: dir.appendingPathComponent("decimal.json"))) as! [String: Any]
+        let floats = object["serialize_float"] as! [[String: Any]]
+        XCTAssertGreaterThan(floats.count, 10)
+        for c in floats {
+            let double = Double(c["double"] as! String)!
+            let wire = c["expect_wire_number"] as! String
+            var order = AccountOrderPayload()
+            order["symbol"] = .string("AAPL")
+            order["price"] = try JSONValue.amount(double)
+            order["orderQty"] = try JSONValue.amount(double)
+            StubProtocol.reset { _ in Stub(body: envelope(["action": "PLACE", "accepted": true, "order": ["orderId": "o", "accountId": "a", "status": "new"]])) }
+            let finatic = makeClient()
+            finatic.useSession("sess_1")
+            _ = try await finatic.placeOrder(accountId: accountId, order: order, idempotencyKey: "k")
+            let request = try XCTUnwrap(StubProtocol.recorded.first)
+            let data = try XCTUnwrap(request.httpBody ?? request.httpBodyStream.map(readStream))
+            let text = String(decoding: data, as: UTF8.self).filter { !$0.isWhitespace }
+            XCTAssertTrue(text.contains("\"price\":\(wire)"), "\(c["name"]!): \(text)")
+            XCTAssertTrue(text.contains("\"orderQty\":\(wire)"), "\(c["name"]!): \(text)")
+        }
+        for text in object["serialize_float_reject"] as! [String] {
+            XCTAssertThrowsError(try JSONValue.amount(Double(text)!), text)
+        }
+        // a decimal string under a decimal field name is a number on the wire; other strings stay strings
+        var order = AccountOrderPayload()
+        order["price"] = .string("12345678901234567.89")
+        order["clientOrderId"] = .string("187.25")
+        order["legs"] = .array([.dictionary(["quantity": .string("0.1000000000000000055511")])])
+        StubProtocol.reset { _ in Stub(body: envelope(["action": "PLACE", "accepted": true, "order": ["orderId": "o", "accountId": "a", "status": "new"]])) }
+        let finatic = makeClient()
+        finatic.useSession("sess_1")
+        _ = try await finatic.placeOrder(accountId: accountId, order: order, idempotencyKey: "k")
+        let request = try XCTUnwrap(StubProtocol.recorded.first)
+        let data = try XCTUnwrap(request.httpBody ?? request.httpBodyStream.map(readStream))
+        let text = String(decoding: data, as: UTF8.self).filter { !$0.isWhitespace }
+        XCTAssertTrue(text.contains("\"price\":12345678901234567.89"), text)
+        XCTAssertTrue(text.contains("\"clientOrderId\":\"187.25\""), text)
+        XCTAssertTrue(text.contains("\"quantity\":0.1000000000000000055511"), text)
+    }
+
+    func testDecimalFieldListIsGeneratedFromTheSharedVectors() throws {
+        let dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("conformance")
+        let object = try JSONSerialization.jsonObject(with: Data(contentsOf: dir.appendingPathComponent("decimal.json"))) as! [String: Any]
+        XCTAssertEqual(object["fields"] as! [String], DecimalFields.names)
+    }
+
     func testJSONValueShapesAndNoFloatPath() throws {
         let root = try JSONDecoder().decode(JSONValue.self, from: Data(#"{"b":true,"i":5,"n":null,"s":"x","a":[1,2.5],"big":9007199254740993,"d":0.1000000000000000055511}"#.utf8))
         XCTAssertEqual(root["b"], .bool(true))

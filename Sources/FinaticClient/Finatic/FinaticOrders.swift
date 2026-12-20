@@ -26,7 +26,7 @@ public enum FinaticOrders {
     /// value, and an Event Contract order must carry `positionEffect` (`open` or `close`, any case) or
     /// `FinaticError.invalidRequest` is thrown before anything is sent. Other orders pass through unchanged.
     public static func prepare(_ order: AccountOrderPayload) throws -> AccountOrderPayload {
-        var out = order
+        var out = try exactAmounts(order)
         for key in ["assetType", "asset_type"] {
             if case let .string(text)? = out[key], let wire = assetTypeWire(text), wire != text {
                 out[key] = .string(wire)
@@ -44,6 +44,66 @@ public enum FinaticOrders {
         out[assetKey] = .string(eventContractAssetType)
         out[effectKey] = .string(effect)
         return out
+    }
+}
+
+extension FinaticOrders {
+    private static let decimalKeys: Set<String> = Set(DecimalFields.names.map { $0.replacingOccurrences(of: "_", with: "").lowercased() })
+
+    static func isDecimalField(_ key: String) -> Bool {
+        decimalKeys.contains(key.replacingOccurrences(of: "_", with: "").lowercased())
+    }
+
+    /// A decimal string under a decimal field name (the shared list) becomes a JSON number with the same digits
+    /// (the order schema types amounts as numbers); it is never converted through a `Double`. Nested objects
+    /// and arrays are walked.
+    static func exactAmounts(_ order: AccountOrderPayload) throws -> AccountOrderPayload {
+        var out = order
+        for (key, value) in order.additionalProperties { out.additionalProperties[key] = try exactAmount(value, field: key) }
+        return out
+    }
+
+    private static func exactAmount(_ value: JSONValue, field: String?) throws -> JSONValue {
+        switch value {
+        case let .string(text):
+            let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+            if let field, isDecimalField(field), let number = JSONValue(decimalString: trimmed),
+               trimmed.range(of: #"^-?(0|[1-9][0-9]*)(\.[0-9]+)?([eE][+-]?[0-9]+)?$"#, options: .regularExpression) != nil {
+                return number
+            }
+            return value
+        case let .array(items):
+            return .array(try items.map { try exactAmount($0, field: field) })
+        case let .dictionary(fields):
+            var out = fields
+            for (key, inner) in fields { out[key] = try exactAmount(inner, field: key) }
+            return .dictionary(out)
+        default:
+            return value
+        }
+    }
+}
+
+extension JSONValue {
+    /// A native `Double` as a decimal amount, for compatibility (decimal rule, Floats): its shortest round-trip
+    /// digits (`0.1` is `0.1`, never `0.1000000000000000055511`), sent as an exact JSON number. `NaN` and infinity
+    /// throw `FinaticError.invalidRequest`.
+    public static func amount(_ value: Double) throws -> JSONValue {
+        guard value.isFinite else { throw FinaticError.invalidRequest("\(value) is not a finite decimal amount") }
+        // `Double.description` is the shortest round-trip text; Decimal(string:) reads exponent forms exactly.
+        guard let decimal = Decimal(string: "\(value)", locale: Locale(identifier: "en_US_POSIX")) else {
+            throw FinaticError.invalidRequest("\(value) is not a decimal amount")
+        }
+        return .decimal(decimal)
+    }
+
+    /// A native `Float` as a decimal amount (its own shortest digits); see ``amount(_:)-(Double)``.
+    public static func amount(_ value: Float) throws -> JSONValue {
+        guard value.isFinite else { throw FinaticError.invalidRequest("\(value) is not a finite decimal amount") }
+        guard let decimal = Decimal(string: "\(value)", locale: Locale(identifier: "en_US_POSIX")) else {
+            throw FinaticError.invalidRequest("\(value) is not a decimal amount")
+        }
+        return .decimal(decimal)
     }
 }
 

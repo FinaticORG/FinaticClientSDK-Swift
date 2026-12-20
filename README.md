@@ -125,7 +125,9 @@ as its lowercase wire value (`EQUITY` -> `equity`), and throw
 (decimal and open-enum fields typed as unions are `String`); a number in an
 untyped `JSONValue` is `.decimal(Decimal)`, and `JSONValue` has no float literal on
 purpose. Write prices as `.string("187.25")` or `JSONValue(decimalString: "187.25")`,
-never `0.1 + 0.2` through a `Double`.
+never `0.1 + 0.2` through a `Double`. Amounts go out as exact JSON numbers (a decimal string under a decimal field
+name is unquoted on the wire). A native float is accepted through `try JSONValue.amount(0.1)` and sent as its shortest
+round-trip digits (`0.1`); `NaN`/infinity throw.
 
 Fetch the
 broker's accepted fields (camelCase, per account) with `AccountsAPI.getOrderSchemas` first.

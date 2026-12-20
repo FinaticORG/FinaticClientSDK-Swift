@@ -457,7 +457,7 @@ public actor FinaticRealtimeClient {
     private static func number(_ value: JSONValue?) -> Double? {
         switch value {
         case let .int(n)?: return Double(n)
-        case let .double(n)?: return n
+        case let .decimal(n)?: return NSDecimalNumber(decimal: n).doubleValue
         default: return nil
         }
     }
@@ -466,7 +466,7 @@ public actor FinaticRealtimeClient {
     private static func sequence(_ value: JSONValue?) -> Int? {
         switch value {
         case let .int(n)? where n >= 0: return n
-        case let .double(n)? where n >= 0 && n == n.rounded(.towardZero) && n < 9_007_199_254_740_992: return Int(n)
+        case let .decimal(n)? where n >= 0 && n < 9_007_199_254_740_992 && Decimal(NSDecimalNumber(decimal: n).intValue) == n: return NSDecimalNumber(decimal: n).intValue
         default: return nil
         }
     }

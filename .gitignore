@@ -5,3 +5,6 @@
 *.xcodeproj
 Package.resolved
 .build/
+
+# sdk-tooling checkout (scripts/tooling.sh)
+.sdk-tooling/

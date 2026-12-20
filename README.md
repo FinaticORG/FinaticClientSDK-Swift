@@ -229,7 +229,7 @@ can tell which SDK versions are in use. It carries no user data.
 | `Sources/FinaticClient/Finatic/` | Hand-written `Finatic` client, retries, pagination, realtime, portal URL, errors |
 | `Sources/FinaticClient/{APIs,Models,Infrastructure}` | Generated from the FinaticAPI contract (openapi-generator 7.18.0, swift6 + `templates/`) |
 | `spec/` | Pinned FinaticAPI artifact (+ sha256 provenance) and the curated client spec |
-| `scripts/` | `generate.sh`, `check_drift.sh`, `pull_spec.sh`, release helpers |
+| `scripts/` | `generate.sh`, `tooling.sh` (shared sdk-tooling: curate, drift, pull, version, changelog) |
 
 ## Common commands
 
@@ -238,7 +238,7 @@ can tell which SDK versions are in use. It carries no user data.
 | Test | `swift test` (or `scripts/swift.sh swift test` in Docker) |
 | iOS build | `xcodebuild -scheme FinaticClient -destination 'generic/platform=iOS Simulator' build` |
 | Regenerate | `scripts/generate.sh` (needs Docker) |
-| Drift check | `scripts/check_drift.sh` |
+| Drift check | `scripts/tooling.sh check_drift` |
 | Smoke vs mock | `mock/run.sh client && scripts/swift.sh -w examples/Smoke sh -c 'swift build && .build/debug/Smoke'` |
 
 ## Documentation

@@ -349,7 +349,7 @@ final class ConformanceRealtimeTests: XCTestCase {
         await eventually("gap") { gaps.value.count == 1 }
         XCTAssertEqual(gap["action"] as? String, "refresh_via_rest")
         XCTAssertEqual(gaps.value[0], FinaticRealtimeResumeGap(
-            fromSequence: gap["fromSequence"] as! Int, earliestSequence: gap["earliestSequence"] as! Int,
+            fromSequence: gap["fromSequence"] as! Int, earliestSequence: gap["earliestSequence"] as? Int,
             latestSequence: gap["latestSequence"] as! Int))
         h.socket(0).drop(code: 1006)
         await eventually("second socket") { h.sleeper.release(); return h.socketCount == 2 }

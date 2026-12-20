@@ -329,9 +329,8 @@ public actor FinaticRealtimeClient {
             return
         }
         guard gen == generation else { return }
-        let base = ticket.url
-        let encoded = ticket.ticket.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-._~"))) ?? ticket.ticket
-        guard let url = URL(string: "\(base)\(base.contains("?") ? "&" : "?")ticket=\(encoded)") else {
+        // The ticket goes in the first message, never in the URL (proxy and access logs).
+        guard let url = URL(string: ticket.url) else {
             return fail(.realtime(code: nil, message: "Realtime ticket URL is invalid", subscriptionId: nil))
         }
         let opened: any FinaticRealtimeSocket
@@ -349,6 +348,7 @@ public actor FinaticRealtimeClient {
         let (stream, continuation) = AsyncStream<String>.makeStream()
         outbox = continuation
         messagesPerSecond = Self.defaultMessagesPerSecond
+        send(["type": "auth", "ticket": ticket.ticket])
         pumpTask = Task { await self.pump(stream, to: opened) }
         tasks.append(Task { [weak self] in
             var code = 1006

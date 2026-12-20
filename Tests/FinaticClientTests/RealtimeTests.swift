@@ -11,6 +11,7 @@ final class FakeSocket: FinaticRealtimeSocket, @unchecked Sendable {
     enum Item { case text(String), closed(Int) }
     private let lock = NSLock()
     private var _sent: [[String: Any]] = []
+    private var _auth: [[String: Any]] = []
     private var _closedWith: Int?
     private let stream: AsyncStream<Item>
     private let continuation: AsyncStream<Item>.Continuation
@@ -18,12 +19,14 @@ final class FakeSocket: FinaticRealtimeSocket, @unchecked Sendable {
     init() { (stream, continuation) = AsyncStream<Item>.makeStream() }
 
     var sent: [[String: Any]] { lock.locked { _sent } }
+    /// The first-message auth frames, kept apart from the protocol frames.
+    var auth: [[String: Any]] { lock.locked { _auth } }
     var closedWith: Int? { lock.locked { _closedWith } }
     func sent(type: String) -> [[String: Any]] { sent.filter { $0["type"] as? String == type } }
 
     func send(_ text: String) async throws {
         let object = try JSONSerialization.jsonObject(with: Data(text.utf8)) as! [String: Any]
-        lock.locked { _sent.append(object) }
+        lock.locked { if object["type"] as? String == "auth" { _auth.append(object) } else { _sent.append(object) } }
     }
 
     func receive() async throws -> String {
@@ -141,7 +144,9 @@ final class RealtimeTests: XCTestCase {
         let rt = h.client()
         let got = Box<[String]>([])
         let socket = await open(h, rt, events: ["order.filled"]) { got.value.append($0.eventId ?? "") }
-        XCTAssertEqual(h.urls[0].absoluteString, "wss://rt.test/ws?ticket=tk1")
+        XCTAssertEqual(h.urls[0].absoluteString, "wss://rt.test/ws")
+        await eventually("auth frame") { socket.auth.count == 1 }
+        XCTAssertEqual(socket.auth[0]["ticket"] as? String, "tk1")
         await eventually("subscribe frame") { socket.sent(type: "subscribe").count == 1 }
         let frame = socket.sent(type: "subscribe")[0]
         XCTAssertEqual(frame["subscriptionId"] as? String, "s1")
@@ -182,7 +187,7 @@ final class RealtimeTests: XCTestCase {
         h.sleeper.release()
         await eventually("second socket") { h.socketCount == 2 }
         XCTAssertEqual(h.calls, 2)
-        XCTAssertEqual(h.urls[1].absoluteString, "wss://rt.test/ws?ticket=tk2")
+        XCTAssertEqual(h.urls[1].absoluteString, "wss://rt.test/ws")
         let second = h.socket(1)
         second.push(ready(latest: 20))
         await eventually("resume") { second.sent(type: "resume").count == 1 }

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Fix (models):** decimal and open-enum fields of orders, fills and positions (`quantity`, `price`, `commission`, `marketValue`, `costBasis`, `status`, `assetType`...) were generated as empty structs and lost their values or failed to decode. They are now `String` (a JSON number is read as its decimal text), and every other JSON number is `Decimal` instead of `Double`, so money never passes through binary float. Decimals are sent as plain JSON numbers (the generator default sent `"1,234.5"`).
+- **BREAKING (models):** the empty union structs (`Quantity1`, `Price`, `Status`, `Assettype`, ...) are gone; their fields are `String`. Number fields are `Decimal` instead of `Double`.
+- **Fix (orders):** no longer sends the deprecated `paperTradeConfirmed: false` on every order command.
+- **Spec:** regenerated from FinaticAPI develop: removes `getAccountResource` and `Finatic.accountResource` (the API removed `GET /accounts/{accountId}/{resource}`). List `meta` is the typed `PageMeta`; `FinaticPage(rows:meta:)` accepts it.
 - **BREAKING (realtime):** `FinaticRealtimeResumeGap.earliestSequence` is now `Int?` (nil when the server holds no events): callers must unwrap it. Mark the next version as breaking.
 
 ## 0.4.1

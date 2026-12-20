@@ -11,9 +11,9 @@ import Foundation
 public struct AccountOrderPayload: Sendable, Codable, ParameterConvertible, Hashable {
 
     public var finaticInstrumentId: String?
-    public var instrumentId: Instrumentid?
+    public var instrumentId: String?
 
-    public init(finaticInstrumentId: String? = nil, instrumentId: Instrumentid? = nil) {
+    public init(finaticInstrumentId: String? = nil, instrumentId: String? = nil) {
         self.finaticInstrumentId = finaticInstrumentId
         self.instrumentId = instrumentId
     }
@@ -54,7 +54,7 @@ public struct AccountOrderPayload: Sendable, Codable, ParameterConvertible, Hash
         let container = try decoder.container(keyedBy: CodingKeys.self)
 
         finaticInstrumentId = try container.decodeIfPresent(String.self, forKey: .finaticInstrumentId)
-        instrumentId = try container.decodeIfPresent(Instrumentid.self, forKey: .instrumentId)
+        instrumentId = try container.decodeIfPresent(String.self, forKey: .instrumentId)
         var nonAdditionalPropertyKeys = Set<String>()
         nonAdditionalPropertyKeys.insert("finaticInstrumentId")
         nonAdditionalPropertyKeys.insert("instrumentId")

@@ -28,16 +28,16 @@ public struct OpenPosition: Sendable, Codable, ParameterConvertible, Hashable {
     public var assetClass: String?
     /** Futures, forex and CFDs: value is exposure, not invested money. */
     public var notional: Bool
-    public var price: Double?
-    public var quantity: Double?
+    public var price: Decimal?
+    public var quantity: Decimal?
     public var side: String?
     public var symbol: String
-    public var unrealizedPl: Double?
+    public var unrealizedPl: Decimal?
     public var unrealizedPlSource: UnrealizedPlSource?
-    public var value: Double?
+    public var value: Decimal?
     public var valueSource: ValueSource?
 
-    public init(accountId: String, accountMode: AccountMode, assetClass: String?, notional: Bool, price: Double?, quantity: Double?, side: String?, symbol: String, unrealizedPl: Double?, unrealizedPlSource: UnrealizedPlSource?, value: Double?, valueSource: ValueSource?) {
+    public init(accountId: String, accountMode: AccountMode, assetClass: String?, notional: Bool, price: Decimal?, quantity: Decimal?, side: String?, symbol: String, unrealizedPl: Decimal?, unrealizedPlSource: UnrealizedPlSource?, value: Decimal?, valueSource: ValueSource?) {
         self.accountId = accountId
         self.accountMode = accountMode
         self.assetClass = assetClass

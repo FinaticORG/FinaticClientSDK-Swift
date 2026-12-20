@@ -14,26 +14,27 @@ public struct FDXBrokerOrder: Sendable, Codable, ParameterConvertible, Hashable 
     public var accountId: String
     public var brokerOrderId: String?
     public var clientOrderId: String?
-    public var commission: Double?
+    public var commission: Decimal?
     public var connectionId: String?
     public var internalAccountId: String?
     /** Multi-leg orders */
     public var legs: [FDXOrderLeg]?
     public var metadata: [String: JSONValue]?
-    public var orderClass: Orderclass?
+    public var orderClass: String?
     public var orderCreatedAt: Date?
     public var orderGroupId: String?
     /** Finatic canonical order ID */
     public var orderId: String
     public var orderLiveAt: Date?
     public var orderTerminalAt: Date?
-    public var orderType: Ordertype?
+    public var orderType: String?
     public var orderUpdatedAt: Date?
     public var state: String?
-    public var status: Status
-    public var timeInForce: Timeinforce1?
+    /** Order status Known values: CREATED, SUBMITTED, RECEIVED, NEW, PARTIALLY_FILLED, FILLED, PENDING_CANCEL, PENDING_REPLACE, CANCELLED, REPLACED, REJECTED, EXPIRED, ASSIGNED, EXERCISED, CORRECTED. */
+    public var status: String
+    public var timeInForce: String?
 
-    public init(accountId: String, brokerOrderId: String? = nil, clientOrderId: String? = nil, commission: Double? = nil, connectionId: String? = nil, internalAccountId: String? = nil, legs: [FDXOrderLeg]? = nil, metadata: [String: JSONValue]? = nil, orderClass: Orderclass? = nil, orderCreatedAt: Date? = nil, orderGroupId: String? = nil, orderId: String, orderLiveAt: Date? = nil, orderTerminalAt: Date? = nil, orderType: Ordertype? = nil, orderUpdatedAt: Date? = nil, state: String? = nil, status: Status, timeInForce: Timeinforce1? = nil) {
+    public init(accountId: String, brokerOrderId: String? = nil, clientOrderId: String? = nil, commission: Decimal? = nil, connectionId: String? = nil, internalAccountId: String? = nil, legs: [FDXOrderLeg]? = nil, metadata: [String: JSONValue]? = nil, orderClass: String? = nil, orderCreatedAt: Date? = nil, orderGroupId: String? = nil, orderId: String, orderLiveAt: Date? = nil, orderTerminalAt: Date? = nil, orderType: String? = nil, orderUpdatedAt: Date? = nil, state: String? = nil, status: String, timeInForce: String? = nil) {
         self.accountId = accountId
         self.brokerOrderId = brokerOrderId
         self.clientOrderId = clientOrderId

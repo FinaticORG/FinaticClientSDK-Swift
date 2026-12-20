@@ -25,11 +25,11 @@ public struct AccountAllocation: Sendable, Codable, ParameterConvertible, Hashab
     public var outOfDateAccounts: [OutOfDateAccount]?
     public var scope: Scope
     public var totalCurrency: String?
-    public var totalValue: Double?
+    public var totalValue: Decimal?
     /** Total value per currency (key 'unknown' when the broker gave none); null for a partial currency. Never converted or added across currencies. */
     public var totalValueByCurrency: [String: TotalvaluebycurrencyValue]?
 
-    public init(asOfDate: Date, converted: ConvertedTotal? = nil, currencies: [CurrencyAllocation], oldestSnapshotDate: Date?, outOfDateAccounts: [OutOfDateAccount]? = nil, scope: Scope, totalCurrency: String? = nil, totalValue: Double? = nil, totalValueByCurrency: [String: TotalvaluebycurrencyValue]? = nil) {
+    public init(asOfDate: Date, converted: ConvertedTotal? = nil, currencies: [CurrencyAllocation], oldestSnapshotDate: Date?, outOfDateAccounts: [OutOfDateAccount]? = nil, scope: Scope, totalCurrency: String? = nil, totalValue: Decimal? = nil, totalValueByCurrency: [String: TotalvaluebycurrencyValue]? = nil) {
         self.asOfDate = asOfDate
         self.converted = converted
         self.currencies = currencies

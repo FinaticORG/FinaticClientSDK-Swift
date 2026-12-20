@@ -17,30 +17,30 @@ public struct ValueHistoryPoint: Sendable, Codable, ParameterConvertible, Hashab
     }
     /** Accounts observed that day. */
     public var accounts: Int
-    public var buyingPower: Double?
+    public var buyingPower: Decimal?
     /** Accounts not observed that day whose last value (at most 7 days old) is included in the totals, so a missed sync does not read as a drop. Days with no observed account stay gaps. */
     public var carriedAccounts: Int? = 0
-    public var cash: Double?
+    public var cash: Decimal?
     /** Day (America/New_York). */
     public var date: Date
     /** Ids of the missing accounts (all are in the caller's scope). */
     public var missingAccountIds: [String]?
     /** Expected accounts without a value that day. */
     public var missingAccounts: Int? = 0
-    public var netExternalFlows: Double?
-    public var observedTotalValue: Double?
+    public var netExternalFlows: Decimal?
+    public var observedTotalValue: Decimal?
     /** True when an expected account (one that contributed before and was not removed) has no value that day, observed or carried. totalValue is then null and returns, drawdown and volatility skip the day. Charts should show a gap or a marked partial segment, never a drop. */
     public var partial: Bool? = false
     /** True when the point includes reconstructed values (source is reconstructed or mixed). Charts should mark these days. */
     public var reconstructed: Bool? = false
     /** Accounts removed that day (connection revoked or being deleted, or account closed). They leave the expected set. */
     public var removedAccounts: Int? = 0
-    public var removedValue: Double?
+    public var removedValue: Decimal?
     public var source: Source?
     public var sourceSyncedAt: Date?
-    public var totalValue: Double?
+    public var totalValue: Decimal?
 
-    public init(accounts: Int, buyingPower: Double?, carriedAccounts: Int? = 0, cash: Double?, date: Date, missingAccountIds: [String]? = nil, missingAccounts: Int? = 0, netExternalFlows: Double?, observedTotalValue: Double? = nil, partial: Bool? = false, reconstructed: Bool? = false, removedAccounts: Int? = 0, removedValue: Double? = nil, source: Source?, sourceSyncedAt: Date?, totalValue: Double?) {
+    public init(accounts: Int, buyingPower: Decimal?, carriedAccounts: Int? = 0, cash: Decimal?, date: Date, missingAccountIds: [String]? = nil, missingAccounts: Int? = 0, netExternalFlows: Decimal?, observedTotalValue: Decimal? = nil, partial: Bool? = false, reconstructed: Bool? = false, removedAccounts: Int? = 0, removedValue: Decimal? = nil, source: Source?, sourceSyncedAt: Date?, totalValue: Decimal?) {
         self.accounts = accounts
         self.buyingPower = buyingPower
         self.carriedAccounts = carriedAccounts

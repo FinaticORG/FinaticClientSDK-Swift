@@ -15,20 +15,20 @@ public struct CurrencyRiskAdjusted: Sendable, Codable, ParameterConvertible, Has
         case noDownside = "no_downside"
     }
     public var accountIds: [String]
-    public var annualizedReturn: Double?
-    public var annualizedVolatility: Double?
+    public var annualizedReturn: Decimal?
+    public var annualizedVolatility: Decimal?
     public var consistency: Consistency
     public var coverage: RiskAdjustedCoverage
     public var currency: String?
     /** Daily value series the metrics use, with its basis. */
     public var dailyValues: [DailyValue]
     public var drawdown: DrawdownRecovery
-    public var observationsPerYear: Double?
+    public var observationsPerYear: Decimal?
     public var reason: Reason?
-    public var sharpe: Double?
-    public var sortino: Double?
+    public var sharpe: Decimal?
+    public var sortino: Decimal?
 
-    public init(accountIds: [String], annualizedReturn: Double?, annualizedVolatility: Double?, consistency: Consistency, coverage: RiskAdjustedCoverage, currency: String?, dailyValues: [DailyValue], drawdown: DrawdownRecovery, observationsPerYear: Double?, reason: Reason?, sharpe: Double?, sortino: Double?) {
+    public init(accountIds: [String], annualizedReturn: Decimal?, annualizedVolatility: Decimal?, consistency: Consistency, coverage: RiskAdjustedCoverage, currency: String?, dailyValues: [DailyValue], drawdown: DrawdownRecovery, observationsPerYear: Decimal?, reason: Reason?, sharpe: Decimal?, sortino: Decimal?) {
         self.accountIds = accountIds
         self.annualizedReturn = annualizedReturn
         self.annualizedVolatility = annualizedVolatility

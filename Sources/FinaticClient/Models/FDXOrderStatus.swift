@@ -21,4 +21,7 @@ public enum FDXOrderStatus: String, Sendable, Codable, CaseIterable {
     case replaced = "REPLACED"
     case rejected = "REJECTED"
     case expired = "EXPIRED"
+    case assigned = "ASSIGNED"
+    case exercised = "EXERCISED"
+    case corrected = "CORRECTED"
 }

@@ -12,6 +12,21 @@ public struct FinaticPage<Row: Sendable>: Sendable {
         self.rows = rows
         self.meta = meta
     }
+
+    /// A page from a list call whose `success.meta` is the typed `PageMeta`.
+    public init(rows: [Row], meta: PageMeta?) {
+        var map: [String: JSONValue] = [:]
+        if let meta {
+            map["has_more"] = .bool(meta.hasMore)
+            map["limit"] = .int(meta.limit)
+            if let v = meta.nextPageToken { map["next_page_token"] = .string(v) }
+            if let v = meta.nextOffset { map["next_offset"] = .int(v) }
+            if let v = meta.offset { map["offset"] = .int(v) }
+            if let v = meta.cursor { map["cursor"] = .string(v) }
+            if let v = meta.syncBatchId { map["sync_batch_id"] = .string(v) }
+        }
+        self.init(rows: rows, meta: map)
+    }
 }
 
 extension Finatic {
@@ -27,7 +42,7 @@ extension Finatic {
     /// for try await row in Finatic.paginate({ token in
     ///     let r = try await AccountsAPI.listOrders(accountId: id, pageToken: token, apiConfiguration: finatic.configuration)
     ///     try FinaticError.throwIfFailed(r.error, traceId: r.traceId)
-    ///     return FinaticPage(rows: r.success?.data ?? [], meta: r.success?.meta ?? [:])
+    ///     return FinaticPage(rows: r.success?.data ?? [], meta: r.success?.meta)
     /// }) { print(row) }
     /// ```
     public static func paginate<Row: Sendable>(
@@ -107,7 +122,7 @@ extension Finatic {
         return Self.tokenStream { token in
             let r = try await AccountsAPI.listOrders(accountId: accountId, limit: limit, pageToken: token, apiConfiguration: config)
             try Self.check(r.error, r.traceId)
-            return Page(rows: r.success?.data ?? [], meta: r.success?.meta ?? [:])
+            return Page(rows: r.success?.data ?? [], meta: r.success?.meta)
         }
     }
 
@@ -117,7 +132,7 @@ extension Finatic {
         return Self.tokenStream { token in
             let r = try await AccountsAPI.listPositions(accountId: accountId, limit: limit, pageToken: token, apiConfiguration: config)
             try Self.check(r.error, r.traceId)
-            return Page(rows: r.success?.data ?? [], meta: r.success?.meta ?? [:])
+            return Page(rows: r.success?.data ?? [], meta: r.success?.meta)
         }
     }
 
@@ -127,7 +142,7 @@ extension Finatic {
         return Self.tokenStream { token in
             let r = try await AccountsAPI.listBalances(accountId: accountId, limit: limit, pageToken: token, apiConfiguration: config)
             try Self.check(r.error, r.traceId)
-            return Page(rows: r.success?.data ?? [], meta: r.success?.meta ?? [:])
+            return Page(rows: r.success?.data ?? [], meta: r.success?.meta)
         }
     }
 
@@ -137,17 +152,7 @@ extension Finatic {
         return Self.tokenStream { token in
             let r = try await AccountsAPI.listTransactions(accountId: accountId, limit: limit, pageToken: token, apiConfiguration: config)
             try Self.check(r.error, r.traceId)
-            return Page(rows: r.success?.data ?? [], meta: r.success?.meta ?? [:])
-        }
-    }
-
-    /// Every row of `GET /api/v1/accounts/{accountId}/{resource}`.
-    public func accountResource(accountId: UUID, resource: String, limit: Int? = nil) -> AsyncThrowingStream<[String: JSONValue], Error> {
-        let config = configuration
-        return Self.tokenStream { token in
-            let r = try await AccountsAPI.getAccountResource(accountId: accountId, resource: resource, limit: limit, pageToken: token, apiConfiguration: config)
-            try Self.check(r.error, r.traceId)
-            return Page(rows: r.success?.data ?? [], meta: r.success?.meta ?? [:])
+            return Page(rows: r.success?.data ?? [], meta: r.success?.meta)
         }
     }
 
@@ -158,7 +163,7 @@ extension Finatic {
             let r = try await AccountsAPI.listOrderFills(accountId: accountId, orderId: orderId, limit: limit,
                                                           offset: offset > 0 ? offset : nil, apiConfiguration: config)
             try Self.check(r.error, r.traceId)
-            return Page(rows: r.success?.data ?? [], meta: r.success?.meta ?? [:])
+            return Page(rows: r.success?.data ?? [], meta: r.success?.meta)
         }
     }
 }

@@ -22,11 +22,11 @@ public struct AllocationBucket: Sendable, Codable, ParameterConvertible, Hashabl
     /** Positions in the slice. */
     public var positions: Int
     /** Broker-reported value of the slice. */
-    public var value: Double
+    public var value: Decimal
     public var valueSource: ValueSource?
-    public var weight: Double?
+    public var weight: Decimal?
 
-    public init(assetClass: String? = nil, broker: String? = nil, instrumentId: String? = nil, key: String, positions: Int, value: Double, valueSource: ValueSource? = nil, weight: Double?) {
+    public init(assetClass: String? = nil, broker: String? = nil, instrumentId: String? = nil, key: String, positions: Int, value: Decimal, valueSource: ValueSource? = nil, weight: Decimal?) {
         self.assetClass = assetClass
         self.broker = broker
         self.instrumentId = instrumentId

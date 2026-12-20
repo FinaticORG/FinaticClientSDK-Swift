@@ -9,18 +9,18 @@ import Foundation
 
 public struct DrawdownRecovery: Sendable, Codable, ParameterConvertible, Hashable {
 
-    public var currentDrawdown: Double?
+    public var currentDrawdown: Decimal?
     public var daysInCurrentDrawdown: Int?
     public var daysPeakToTrough: Int?
     public var daysTroughToRecovery: Int?
     public var daysUnderwater: Int?
     public var isRecovered: Bool?
-    public var maxDrawdown: Double?
+    public var maxDrawdown: Decimal?
     public var peak: Date?
     public var recovered: Date?
     public var trough: Date?
 
-    public init(currentDrawdown: Double?, daysInCurrentDrawdown: Int?, daysPeakToTrough: Int?, daysTroughToRecovery: Int?, daysUnderwater: Int?, isRecovered: Bool?, maxDrawdown: Double?, peak: Date?, recovered: Date?, trough: Date?) {
+    public init(currentDrawdown: Decimal?, daysInCurrentDrawdown: Int?, daysPeakToTrough: Int?, daysTroughToRecovery: Int?, daysUnderwater: Int?, isRecovered: Bool?, maxDrawdown: Decimal?, peak: Date?, recovered: Date?, trough: Date?) {
         self.currentDrawdown = currentDrawdown
         self.daysInCurrentDrawdown = daysInCurrentDrawdown
         self.daysPeakToTrough = daysPeakToTrough

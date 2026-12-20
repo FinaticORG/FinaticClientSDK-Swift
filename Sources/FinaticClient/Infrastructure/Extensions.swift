@@ -148,21 +148,6 @@ extension KeyedEncodingContainerProtocol {
             try encodeMap(pairs)
         }
     }
-
-    public mutating func encode(_ value: Decimal, forKey key: Self.Key) throws {
-        let decimalNumber = NSDecimalNumber(decimal: value)
-        let numberFormatter = NumberFormatter()
-        numberFormatter.numberStyle = .decimal
-        numberFormatter.locale = Locale(identifier: "en_US")
-        let formattedString = numberFormatter.string(from: decimalNumber) ?? "\(value)"
-        try encode(formattedString, forKey: key)
-    }
-
-    public mutating func encodeIfPresent(_ value: Decimal?, forKey key: Self.Key) throws {
-        if let value = value {
-            try encode(value, forKey: key)
-        }
-    }
 }
 
 extension KeyedDecodingContainerProtocol {
@@ -202,26 +187,32 @@ extension KeyedDecodingContainerProtocol {
         return map
     }
 
+    // Finatic: a decimal arrives as a JSON number or a decimal string; neither passes through Double.
     public func decode(_ type: Decimal.Type, forKey key: Self.Key) throws -> Decimal {
-        let stringValue = try decode(String.self, forKey: key)
-        guard let decimalValue = Decimal(string: stringValue) else {
-            let context = DecodingError.Context(codingPath: [key], debugDescription: "The key \(key) couldn't be converted to a Decimal value")
-            throw DecodingError.typeMismatch(type, context)
+        if let stringValue = try? decode(String.self, forKey: key) {
+            guard let decimalValue = Decimal(string: stringValue) else {
+                let context = DecodingError.Context(codingPath: codingPath + [key], debugDescription: "The key \(key) couldn't be converted to a Decimal value")
+                throw DecodingError.typeMismatch(type, context)
+            }
+            return decimalValue
         }
-
-        return decimalValue
+        return try decode(JSONDecimalNumber.self, forKey: key).value
     }
 
     public func decodeIfPresent(_ type: Decimal.Type, forKey key: Self.Key) throws -> Decimal? {
-        guard let stringValue = try decodeIfPresent(String.self, forKey: key) else {
+        guard contains(key), try !decodeNil(forKey: key) else {
             return nil
         }
-        guard let decimalValue = Decimal(string: stringValue) else {
-            let context = DecodingError.Context(codingPath: [key], debugDescription: "The key \(key) couldn't be converted to a Decimal value")
-            throw DecodingError.typeMismatch(type, context)
-        }
-
-        return decimalValue
+        return try decode(Decimal.self, forKey: key)
     }
 
+}
+
+/// A JSON number decoded by Foundation as a `Decimal` (digits kept, no Double round trip).
+private struct JSONDecimalNumber: Decodable {
+    let value: Decimal
+
+    init(from decoder: Decoder) throws {
+        value = try decoder.singleValueContainer().decode(Decimal.self)
+    }
 }

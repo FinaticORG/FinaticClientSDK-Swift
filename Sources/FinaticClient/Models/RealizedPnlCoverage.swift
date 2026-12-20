@@ -12,7 +12,7 @@ public struct RealizedPnlCoverage: Sendable, Codable, ParameterConvertible, Hash
 
     /** Our P&L for the day and week the broker reports its own realized P&L for (Tradovate, NinjaTrader), next to the broker's figure. A status of differs means fills are likely missing and makes sufficient false. */
     public var brokerChecks: [BrokerRealizedCheck]?
-    public var coverageRatio: Double?
+    public var coverageRatio: Decimal?
     /** First and last fill of the included instruments. */
     public var dateRange: CoverageDateRange
     /** Every fill left out of the totals, grouped by reason, so a client can say why instead of implying a position mismatch. */
@@ -28,13 +28,13 @@ public struct RealizedPnlCoverage: Sendable, Codable, ParameterConvertible, Hash
     public var instrumentsExcluded: Int
     public var instrumentsIncluded: Int
     /** Ratio below which the headline figure is not shown. */
-    public var minCoverageRatio: Double
+    public var minCoverageRatio: Decimal
     /** True when coverageRatio reaches minCoverageRatio, the expired unsettled share is small and no brokerChecks entry differs. When false, clients should not show realized P&L or win rate as a headline (the fills and the breakdown stay available). */
     public var sufficient: Bool
     /** Instruments excluded from the headline totals because our fills-derived position or cost basis does not reconcile with the broker's. Reported here, never netted into totals. */
     public var unreconciledInstruments: [UnreconciledInstrument]
 
-    public init(brokerChecks: [BrokerRealizedCheck]? = nil, coverageRatio: Double?, dateRange: CoverageDateRange, exclusions: [CoverageExclusion]? = nil, fillsExcluded: Int, fillsExpiredUnsettled: Int? = 0, fillsIncluded: Int, fillsNotComputed: Int, fillsWithoutFee: Int? = 0, instrumentsExcluded: Int, instrumentsIncluded: Int, minCoverageRatio: Double, sufficient: Bool, unreconciledInstruments: [UnreconciledInstrument]) {
+    public init(brokerChecks: [BrokerRealizedCheck]? = nil, coverageRatio: Decimal?, dateRange: CoverageDateRange, exclusions: [CoverageExclusion]? = nil, fillsExcluded: Int, fillsExpiredUnsettled: Int? = 0, fillsIncluded: Int, fillsNotComputed: Int, fillsWithoutFee: Int? = 0, instrumentsExcluded: Int, instrumentsIncluded: Int, minCoverageRatio: Decimal, sufficient: Bool, unreconciledInstruments: [UnreconciledInstrument]) {
         self.brokerChecks = brokerChecks
         self.coverageRatio = coverageRatio
         self.dateRange = dateRange

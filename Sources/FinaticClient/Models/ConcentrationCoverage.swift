@@ -12,14 +12,14 @@ public struct ConcentrationCoverage: Sendable, Codable, ParameterConvertible, Ha
     public var accountsIncluded: Int
     /** Accounts with no recent snapshot (stopped syncing). */
     public var accountsMissing: Int
-    public var minValuedShare: Double? = 0.8
+    public var minValuedShare: Decimal? = 0.8
     public var missingAccountIds: [String]
     public var positionsUnvalued: Int
     public var positionsValued: Int
     public var sufficient: Bool
-    public var valuedShare: Double?
+    public var valuedShare: Decimal?
 
-    public init(accountsIncluded: Int, accountsMissing: Int, minValuedShare: Double? = 0.8, missingAccountIds: [String], positionsUnvalued: Int, positionsValued: Int, sufficient: Bool, valuedShare: Double?) {
+    public init(accountsIncluded: Int, accountsMissing: Int, minValuedShare: Decimal? = 0.8, missingAccountIds: [String], positionsUnvalued: Int, positionsValued: Int, sufficient: Bool, valuedShare: Decimal?) {
         self.accountsIncluded = accountsIncluded
         self.accountsMissing = accountsMissing
         self.minValuedShare = minValuedShare

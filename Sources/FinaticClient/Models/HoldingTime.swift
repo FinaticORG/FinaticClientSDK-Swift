@@ -10,13 +10,13 @@ import Foundation
 /** Distribution of how long the closed lots were held (per trade). */
 public struct HoldingTime: Sendable, Codable, ParameterConvertible, Hashable {
 
-    public var averageHours: Double?
-    public var averageLossHours: Double?
-    public var averageWinHours: Double?
+    public var averageHours: Decimal?
+    public var averageLossHours: Decimal?
+    public var averageWinHours: Decimal?
     public var buckets: [HoldingBucket]
-    public var medianHours: Double?
+    public var medianHours: Decimal?
 
-    public init(averageHours: Double?, averageLossHours: Double?, averageWinHours: Double?, buckets: [HoldingBucket], medianHours: Double?) {
+    public init(averageHours: Decimal?, averageLossHours: Decimal?, averageWinHours: Decimal?, buckets: [HoldingBucket], medianHours: Decimal?) {
         self.averageHours = averageHours
         self.averageLossHours = averageLossHours
         self.averageWinHours = averageWinHours

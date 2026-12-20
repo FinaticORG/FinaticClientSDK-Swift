@@ -10,17 +10,17 @@ import Foundation
 /** Trades closed in one hour of day or on one weekday (New York). */
 public struct BehaviorBucket: Sendable, Codable, ParameterConvertible, Hashable {
 
-    public var averagePnl: Double?
+    public var averagePnl: Decimal?
     public var breakeven: Int
     /** Hour '00'..'23', or the weekday name. */
     public var key: String
     public var losses: Int
-    public var netPnl: Double?
+    public var netPnl: Decimal?
     public var trades: Int
-    public var winRate: Double?
+    public var winRate: Decimal?
     public var wins: Int
 
-    public init(averagePnl: Double?, breakeven: Int, key: String, losses: Int, netPnl: Double?, trades: Int, winRate: Double?, wins: Int) {
+    public init(averagePnl: Decimal?, breakeven: Int, key: String, losses: Int, netPnl: Decimal?, trades: Int, winRate: Decimal?, wins: Int) {
         self.averagePnl = averagePnl
         self.breakeven = breakeven
         self.key = key

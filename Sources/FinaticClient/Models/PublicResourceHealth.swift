@@ -11,9 +11,9 @@ import Foundation
 public struct PublicResourceHealth: Sendable, Codable, ParameterConvertible, Hashable {
 
     public static let freshnessLimitSecondsRule = NumericRule<Int>(minimum: 0, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
-    public static let p50LatencyMsRule = NumericRule<Double>(minimum: 0, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
-    public static let successRateRule = NumericRule<Double>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
-    public static let successRate24hRule = NumericRule<Double>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
+    public static let p50LatencyMsRule = NumericRule<Decimal>(minimum: 0, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
+    public static let successRateRule = NumericRule<Decimal>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
+    public static let successRate24hRule = NumericRule<Decimal>(minimum: 0, exclusiveMinimum: false, maximum: 1, exclusiveMaximum: false, multipleOf: nil)
     /** fresh, stale, or unavailable measurement state. */
     public var freshness: HealthFreshness?
     public var freshnessLimitSeconds: Int?
@@ -22,15 +22,15 @@ public struct PublicResourceHealth: Sendable, Codable, ParameterConvertible, Has
     public var measuredAt: Date?
     public var observationWindowEnd: Date?
     public var observationWindowStart: Date?
-    public var p50LatencyMs: Double?
+    public var p50LatencyMs: Decimal?
     /** healthy, degraded, or unknown derived health. */
     public var status: HealthStatus?
     /** Shared human health label; unknown is No recent signal. */
     public var statusLabel: String? = "No recent signal"
-    public var successRate: Double?
-    public var successRate24h: Double?
+    public var successRate: Decimal?
+    public var successRate24h: Decimal?
 
-    public init(freshness: HealthFreshness? = nil, freshnessLimitSeconds: Int? = nil, lastFailureAt: Date? = nil, lastSuccessAt: Date? = nil, measuredAt: Date? = nil, observationWindowEnd: Date? = nil, observationWindowStart: Date? = nil, p50LatencyMs: Double? = nil, status: HealthStatus? = nil, statusLabel: String? = "No recent signal", successRate: Double? = nil, successRate24h: Double? = nil) {
+    public init(freshness: HealthFreshness? = nil, freshnessLimitSeconds: Int? = nil, lastFailureAt: Date? = nil, lastSuccessAt: Date? = nil, measuredAt: Date? = nil, observationWindowEnd: Date? = nil, observationWindowStart: Date? = nil, p50LatencyMs: Decimal? = nil, status: HealthStatus? = nil, statusLabel: String? = "No recent signal", successRate: Decimal? = nil, successRate24h: Decimal? = nil) {
         self.freshness = freshness
         self.freshnessLimitSeconds = freshnessLimitSeconds
         self.lastFailureAt = lastFailureAt

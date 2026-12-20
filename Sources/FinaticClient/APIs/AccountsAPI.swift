@@ -350,71 +350,6 @@ open class AccountsAPI {
     }
 
     /**
-     List Account Resource
-     
-     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
-     - parameter resource: (path)  
-     - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
-     - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
-     - parameter xFinaticEnvironment: (header)  (optional)
-     - parameter apiConfiguration: The configuration for the http request.
-     - returns: ObjectListEnvelope
-     */
-    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func getAccountResource(accountId: UUID, resource: String, limit: Int? = nil, offset: Int? = nil, pageToken: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> ObjectListEnvelope {
-        return try await getAccountResourceWithRequestBuilder(accountId: accountId, resource: resource, limit: limit, offset: offset, pageToken: pageToken, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
-    }
-
-    /**
-     List Account Resource
-     - GET /api/v1/accounts/{accountId}/{resource}
-     - List account-scoped balances, positions, transactions, or orders.
-     - API Key:
-       - type: apiKey x-session-id (HEADER)
-       - name: FinaticSession
-     - Bearer Token:
-       - type: http
-       - name: FinaticSessionBearer
-     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
-     - parameter resource: (path)  
-     - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
-     - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
-     - parameter xFinaticEnvironment: (header)  (optional)
-     - parameter apiConfiguration: The configuration for the http request.
-     - returns: RequestBuilder<ObjectListEnvelope> 
-     */
-    open class func getAccountResourceWithRequestBuilder(accountId: UUID, resource: String, limit: Int? = nil, offset: Int? = nil, pageToken: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<ObjectListEnvelope> {
-        var localVariablePath = "/api/v1/accounts/{accountId}/{resource}"
-        let accountIdPreEscape = "\(APIHelper.mapValueToPathItem(accountId))"
-        let accountIdPostEscape = accountIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
-        localVariablePath = localVariablePath.replacingOccurrences(of: "{accountId}", with: accountIdPostEscape, options: .literal, range: nil)
-        let resourcePreEscape = "\(APIHelper.mapValueToPathItem(resource))"
-        let resourcePostEscape = resourcePreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
-        localVariablePath = localVariablePath.replacingOccurrences(of: "{resource}", with: resourcePostEscape, options: .literal, range: nil)
-        let localVariableURLString = apiConfiguration.basePath + localVariablePath
-        let localVariableParameters: [String: any Sendable]? = nil
-
-        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
-        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
-            "limit": (wrappedValue: limit?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
-            "offset": (wrappedValue: offset?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
-            "pageToken": (wrappedValue: pageToken?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
-        ])
-
-        let localVariableNillableHeaders: [String: (any Sendable)?] = [
-            "X-Finatic-Environment": xFinaticEnvironment?.asParameter(codableHelper: apiConfiguration.codableHelper),
-        ]
-
-        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
-
-        let localVariableRequestBuilder: RequestBuilder<ObjectListEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
-
-        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
-    }
-
-    /**
      Get Account Risk Adjusted Returns
      
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
@@ -426,7 +361,7 @@ open class AccountsAPI {
      - returns: RiskAdjustedReturnsEnvelope
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func getAccountRiskAdjustedAnalytics(accountId: UUID, startDate: Date? = nil, endDate: Date? = nil, riskFreeRate: Double? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> RiskAdjustedReturnsEnvelope {
+    open class func getAccountRiskAdjustedAnalytics(accountId: UUID, startDate: Date? = nil, endDate: Date? = nil, riskFreeRate: Decimal? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> RiskAdjustedReturnsEnvelope {
         return try await getAccountRiskAdjustedAnalyticsWithRequestBuilder(accountId: accountId, startDate: startDate, endDate: endDate, riskFreeRate: riskFreeRate, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
     }
 
@@ -447,7 +382,7 @@ open class AccountsAPI {
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<RiskAdjustedReturnsEnvelope> 
      */
-    open class func getAccountRiskAdjustedAnalyticsWithRequestBuilder(accountId: UUID, startDate: Date? = nil, endDate: Date? = nil, riskFreeRate: Double? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<RiskAdjustedReturnsEnvelope> {
+    open class func getAccountRiskAdjustedAnalyticsWithRequestBuilder(accountId: UUID, startDate: Date? = nil, endDate: Date? = nil, riskFreeRate: Decimal? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<RiskAdjustedReturnsEnvelope> {
         var localVariablePath = "/api/v1/accounts/{accountId}/analytics/risk-adjusted"
         let accountIdPreEscape = "\(APIHelper.mapValueToPathItem(accountId))"
         let accountIdPostEscape = accountIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
@@ -917,7 +852,7 @@ open class AccountsAPI {
      - returns: RiskAdjustedReturnsEnvelope
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func getRiskAdjustedAnalytics(startDate: Date? = nil, endDate: Date? = nil, riskFreeRate: Double? = nil, accountMode: AccountMode_getRiskAdjustedAnalytics? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> RiskAdjustedReturnsEnvelope {
+    open class func getRiskAdjustedAnalytics(startDate: Date? = nil, endDate: Date? = nil, riskFreeRate: Decimal? = nil, accountMode: AccountMode_getRiskAdjustedAnalytics? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> RiskAdjustedReturnsEnvelope {
         return try await getRiskAdjustedAnalyticsWithRequestBuilder(startDate: startDate, endDate: endDate, riskFreeRate: riskFreeRate, accountMode: accountMode, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
     }
 
@@ -938,7 +873,7 @@ open class AccountsAPI {
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<RiskAdjustedReturnsEnvelope> 
      */
-    open class func getRiskAdjustedAnalyticsWithRequestBuilder(startDate: Date? = nil, endDate: Date? = nil, riskFreeRate: Double? = nil, accountMode: AccountMode_getRiskAdjustedAnalytics? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<RiskAdjustedReturnsEnvelope> {
+    open class func getRiskAdjustedAnalyticsWithRequestBuilder(startDate: Date? = nil, endDate: Date? = nil, riskFreeRate: Decimal? = nil, accountMode: AccountMode_getRiskAdjustedAnalytics? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<RiskAdjustedReturnsEnvelope> {
         let localVariablePath = "/api/v1/accounts/analytics/risk-adjusted"
         let localVariableURLString = apiConfiguration.basePath + localVariablePath
         let localVariableParameters: [String: any Sendable]? = nil
@@ -1248,7 +1183,7 @@ open class AccountsAPI {
      
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -1271,7 +1206,7 @@ open class AccountsAPI {
        - name: FinaticSessionBearer
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -1426,7 +1361,7 @@ open class AccountsAPI {
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter orderId: (path)  
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: FDXBrokerOrderFillListEnvelope
@@ -1449,7 +1384,7 @@ open class AccountsAPI {
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter orderId: (path)  
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<FDXBrokerOrderFillListEnvelope> 
@@ -1487,9 +1422,9 @@ open class AccountsAPI {
      
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter syncBatchId: (query)  (optional)
-     - parameter cursor: (query)  (optional)
+     - parameter cursor: (query) Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)
      - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      - parameter clientOrderId: (query) Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
@@ -1513,9 +1448,9 @@ open class AccountsAPI {
        - name: FinaticSessionBearer
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter syncBatchId: (query)  (optional)
-     - parameter cursor: (query)  (optional)
+     - parameter cursor: (query) Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)
      - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      - parameter clientOrderId: (query) Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
@@ -1556,7 +1491,7 @@ open class AccountsAPI {
      
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -1579,7 +1514,7 @@ open class AccountsAPI {
        - name: FinaticSessionBearer
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -1616,9 +1551,9 @@ open class AccountsAPI {
      
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter syncBatchId: (query)  (optional)
-     - parameter cursor: (query)  (optional)
+     - parameter cursor: (query) Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)
      - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -1641,9 +1576,9 @@ open class AccountsAPI {
        - name: FinaticSessionBearer
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter syncBatchId: (query)  (optional)
-     - parameter cursor: (query)  (optional)
+     - parameter cursor: (query) Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)
      - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.

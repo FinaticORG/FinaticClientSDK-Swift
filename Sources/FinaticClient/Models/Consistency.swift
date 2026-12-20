@@ -15,12 +15,12 @@ public struct Consistency: Sendable, Codable, ParameterConvertible, Hashable {
     public var negativeDays: Int
     public var negativeWeeks: Int
     public var positiveDays: Int
-    public var positiveDaysShare: Double?
+    public var positiveDaysShare: Decimal?
     public var positiveWeeks: Int
-    public var positiveWeeksShare: Double?
+    public var positiveWeeksShare: Decimal?
     public var weeksObserved: Int
 
-    public init(daysObserved: Int, flatDays: Int, flatWeeks: Int, negativeDays: Int, negativeWeeks: Int, positiveDays: Int, positiveDaysShare: Double?, positiveWeeks: Int, positiveWeeksShare: Double?, weeksObserved: Int) {
+    public init(daysObserved: Int, flatDays: Int, flatWeeks: Int, negativeDays: Int, negativeWeeks: Int, positiveDays: Int, positiveDaysShare: Decimal?, positiveWeeks: Int, positiveWeeksShare: Decimal?, weeksObserved: Int) {
         self.daysObserved = daysObserved
         self.flatDays = flatDays
         self.flatWeeks = flatWeeks

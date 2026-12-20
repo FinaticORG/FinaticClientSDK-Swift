@@ -11,12 +11,12 @@ public struct HoldingBucket: Sendable, Codable, ParameterConvertible, Hashable {
 
     public var key: String
     public var label: String
-    public var netPnl: Double?
-    public var share: Double?
+    public var netPnl: Decimal?
+    public var share: Decimal?
     public var trades: Int
     public var wins: Int
 
-    public init(key: String, label: String, netPnl: Double?, share: Double?, trades: Int, wins: Int) {
+    public init(key: String, label: String, netPnl: Decimal?, share: Decimal?, trades: Int, wins: Int) {
         self.key = key
         self.label = label
         self.netPnl = netPnl

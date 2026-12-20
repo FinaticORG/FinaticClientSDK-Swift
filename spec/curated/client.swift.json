@@ -245,9 +245,6 @@
                 "type": "string"
               },
               {
-                "type": "integer"
-              },
-              {
                 "type": "null"
               }
             ],
@@ -3516,16 +3513,13 @@
           "orderClass": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/FDXOrderClass"
-              },
-              {
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Order class (SINGLE, OCO, OTO, BRACKET, etc.)",
+            "description": "Order class (SINGLE, OCO, OTO, BRACKET, etc.) Known values: SINGLE, OCO, OTO, BRACKET, OCO_CHILD, OTO_CHILD.",
             "title": "Orderclass"
           },
           "orderCreatedAt": {
@@ -3587,16 +3581,13 @@
           "orderType": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/FDXOrderType"
-              },
-              {
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Order type (MARKET, LIMIT, STOP, etc.)",
+            "description": "Order type (MARKET, LIMIT, STOP, etc.) Known values: MARKET, LIMIT, STOP, STOP_LIMIT, TRAILING_STOP, MARKET_IF_TOUCHED.",
             "title": "Ordertype"
           },
           "orderUpdatedAt": {
@@ -3625,22 +3616,12 @@
             "title": "State"
           },
           "status": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXOrderStatus"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Order status",
-            "title": "Status"
+            "description": "Order status Known values: CREATED, SUBMITTED, RECEIVED, NEW, PARTIALLY_FILLED, FILLED, PENDING_CANCEL, PENDING_REPLACE, CANCELLED, REPLACED, REJECTED, EXPIRED, ASSIGNED, EXERCISED, CORRECTED.",
+            "title": "Status",
+            "type": "string"
           },
           "timeInForce": {
             "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXTimeInForce"
-              },
               {
                 "type": "string"
               },
@@ -3648,7 +3629,7 @@
                 "type": "null"
               }
             ],
-            "description": "Time in force (DAY, GTC, GTD, IOC, FOK)",
+            "description": "Time in force (DAY, GTC, GTD, IOC, FOK) Known values: DAY, GTC, GTD, IOC, FOK.",
             "title": "Timeinforce"
           }
         },
@@ -3951,16 +3932,9 @@
             "type": "string"
           },
           "eventType": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXOrderEventType"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Event type",
-            "title": "Eventtype"
+            "description": "Event type Known values: CREATED, SUBMITTED, RECEIVED, LIVE, PARTIAL_FILL, FILLED, CANCEL_REQUESTED, CANCELLED, REJECTED, EXPIRED, REPLACE_REQUESTED, REPLACED_BY, OCO_LINK, OTO_CHILD_CREATED, TRIGGER_FIRED, TRAILING_ADJUST, CONDITION_TRIGGERED, STRATEGY_COMPLETED.",
+            "title": "Eventtype",
+            "type": "string"
           },
           "inferred": {
             "anyOf": [
@@ -4007,31 +3981,25 @@
           "orderStatus": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/FDXOrderStatus"
-              },
-              {
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Order status at time of event",
+            "description": "Order status at time of event Known values: CREATED, SUBMITTED, RECEIVED, NEW, PARTIALLY_FILLED, FILLED, PENDING_CANCEL, PENDING_REPLACE, CANCELLED, REPLACED, REJECTED, EXPIRED, ASSIGNED, EXERCISED, CORRECTED.",
             "title": "Orderstatus"
           },
           "previousStatus": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/FDXOrderStatus"
-              },
-              {
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Previous status (for transitions)",
+            "description": "Previous status (for transitions) Known values: CREATED, SUBMITTED, RECEIVED, NEW, PARTIALLY_FILLED, FILLED, PENDING_CANCEL, PENDING_REPLACE, CANCELLED, REPLACED, REJECTED, EXPIRED, ASSIGNED, EXERCISED, CORRECTED.",
             "title": "Previousstatus"
           },
           "reasonCode": {
@@ -4184,25 +4152,14 @@
         "description": "FDX-style order fill/execution schema.\n\nRepresents individual order executions/fills.",
         "properties": {
           "assetType": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXAssetType"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Asset type",
-            "title": "Assettype"
+            "description": "Asset type Known values: EQUITY, OPTION, CRYPTO, FOREX, FUTURE, FUTURE_OPTION, BOND, CFD, EVENT_CONTRACT.",
+            "title": "Assettype",
+            "type": "string"
           },
           "commission": {
             "anyOf": [
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "type": "null"
@@ -4214,11 +4171,7 @@
           "contractMultiplier": {
             "anyOf": [
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "type": "null"
@@ -4292,30 +4245,14 @@
             "type": "string"
           },
           "price": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Execution price",
-            "title": "Price"
+            "title": "Price",
+            "type": "string"
           },
           "quantity": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Filled quantity",
-            "title": "Quantity"
+            "title": "Quantity",
+            "type": "string"
           },
           "quoteCurrency": {
             "anyOf": [
@@ -4335,37 +4272,19 @@
             "type": "string"
           },
           "securityIdType": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXSecurityIdType"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Security ID type (SYMBOL, CUSIP, ISIN, etc.)",
-            "title": "Securityidtype"
+            "description": "Security ID type (SYMBOL, CUSIP, ISIN, etc.) Known values: SYMBOL, CUSIP, ISIN, CONTRACT_CODE.",
+            "title": "Securityidtype",
+            "type": "string"
           },
           "side": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXOrderSide"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Execution side (BUY, SELL)",
-            "title": "Side"
+            "description": "Execution side (BUY, SELL) Known values: BUY, SELL, UNKNOWN.",
+            "title": "Side",
+            "type": "string"
           },
           "tickSize": {
             "anyOf": [
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "type": "null"
@@ -4377,11 +4296,7 @@
           "tickValue": {
             "anyOf": [
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "type": "null"
@@ -4502,15 +4417,13 @@
           "meta": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/PageMeta"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
+            "description": "Optional metadata (pagination, etc.)"
           }
         },
         "title": "SuccessPayload[list[FDXBrokerOrderFill]]",
@@ -4588,15 +4501,13 @@
           "meta": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/PageMeta"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
+            "description": "Optional metadata (pagination, etc.)"
           }
         },
         "title": "SuccessPayload[list[FDXBrokerOrder]]",
@@ -4641,25 +4552,14 @@
             "type": "string"
           },
           "assetType": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXAssetType"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Asset type",
-            "title": "Assettype"
+            "description": "Asset type Known values: EQUITY, OPTION, CRYPTO, FOREX, FUTURE, FUTURE_OPTION, BOND, CFD, EVENT_CONTRACT.",
+            "title": "Assettype",
+            "type": "string"
           },
           "averageBuyPrice": {
             "anyOf": [
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "type": "null"
@@ -4671,11 +4571,7 @@
           "averageSellPrice": {
             "anyOf": [
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "type": "null"
@@ -4704,11 +4600,7 @@
           "costBasis": {
             "anyOf": [
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "type": "null"
@@ -4720,11 +4612,7 @@
           "costBasisWithCommission": {
             "anyOf": [
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "type": "null"
@@ -4736,11 +4624,7 @@
           "currentPrice": {
             "anyOf": [
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "type": "null"
@@ -4793,11 +4677,7 @@
           "marketValue": {
             "anyOf": [
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "type": "null"
@@ -4883,26 +4763,14 @@
             "title": "Pricesource"
           },
           "quantity": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
             "description": "Current position quantity (can be negative for short)",
-            "title": "Quantity"
+            "title": "Quantity",
+            "type": "string"
           },
           "realizedProfitLoss": {
             "anyOf": [
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "type": "null"
@@ -4914,11 +4782,7 @@
           "realizedProfitLossPercent": {
             "anyOf": [
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "type": "null"
@@ -4930,11 +4794,7 @@
           "realizedProfitLossWithCommission": {
             "anyOf": [
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "type": "null"
@@ -4949,22 +4809,12 @@
             "type": "string"
           },
           "securityIdType": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXSecurityIdType"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Security ID type (SYMBOL, CUSIP, ISIN, etc.)",
-            "title": "Securityidtype"
+            "description": "Security ID type (SYMBOL, CUSIP, ISIN, etc.) Known values: SYMBOL, CUSIP, ISIN, CONTRACT_CODE.",
+            "title": "Securityidtype",
+            "type": "string"
           },
           "side": {
             "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXPositionSide"
-              },
               {
                 "type": "string"
               },
@@ -4972,7 +4822,7 @@
                 "type": "null"
               }
             ],
-            "description": "Position side (LONG, SHORT)",
+            "description": "Position side (LONG, SHORT) Known values: LONG, SHORT, UNKNOWN.",
             "title": "Side"
           },
           "snapshotDate": {
@@ -4991,26 +4841,19 @@
           "status": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/FDXPositionStatus"
-              },
-              {
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Position status (OPEN, CLOSED)",
+            "description": "Position status (OPEN, CLOSED) Known values: OPEN, CLOSED.",
             "title": "Status"
           },
           "units": {
             "anyOf": [
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "type": "null"
@@ -5022,11 +4865,7 @@
           "unrealizedProfitLoss": {
             "anyOf": [
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "type": "null"
@@ -5038,11 +4877,7 @@
           "unrealizedProfitLossPercent": {
             "anyOf": [
               {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
                 "type": "string"
-              },
-              {
-                "type": "number"
               },
               {
                 "type": "null"
@@ -5136,15 +4971,13 @@
           "meta": {
             "anyOf": [
               {
-                "additionalProperties": true,
-                "type": "object"
+                "$ref": "#/components/schemas/PageMeta"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
+            "description": "Optional metadata (pagination, etc.)"
           }
         },
         "title": "SuccessPayload[list[FDXBrokerPosition]]",
@@ -5355,16 +5188,8 @@
             "type": "string"
           },
           "strikePrice": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
-            "title": "Strikeprice"
+            "title": "Strikeprice",
+            "type": "string"
           },
           "underlyingFinaticInstrumentId": {
             "title": "Underlyingfinaticinstrumentid",
@@ -5428,16 +5253,9 @@
         "description": "FDX-style order leg schema for multi-leg orders.",
         "properties": {
           "assetType": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXAssetType"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Asset type",
-            "title": "Assettype"
+            "description": "Asset type Known values: EQUITY, OPTION, CRYPTO, FOREX, FUTURE, FUTURE_OPTION, BOND, CFD, EVENT_CONTRACT.",
+            "title": "Assettype",
+            "type": "string"
           },
           "averageFillPrice": {
             "anyOf": [
@@ -5539,16 +5357,13 @@
           "futureUnderlyingAssetType": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/FDXAssetType"
-              },
-              {
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Future underlying asset type",
+            "description": "Future underlying asset type Known values: EQUITY, OPTION, CRYPTO, FOREX, FUTURE, FUTURE_OPTION, BOND, CFD, EVENT_CONTRACT.",
             "title": "Futureunderlyingassettype"
           },
           "instrument": {
@@ -5606,16 +5421,13 @@
           "positionIntent": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/FDXOrderPositionIntent"
-              },
-              {
                 "type": "string"
               },
               {
                 "type": "null"
               }
             ],
-            "description": "Order lifecycle direction (for example SELL_TO_OPEN)",
+            "description": "Order lifecycle direction (for example SELL_TO_OPEN) Known values: BUY_TO_OPEN, BUY_TO_CLOSE, SELL_TO_OPEN, SELL_TO_CLOSE.",
             "title": "Positionintent"
           },
           "quantity": {
@@ -5653,28 +5465,14 @@
             "type": "string"
           },
           "securityIdType": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXSecurityIdType"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Security ID type (SYMBOL, CUSIP, ISIN, etc.)",
-            "title": "Securityidtype"
+            "description": "Security ID type (SYMBOL, CUSIP, ISIN, etc.) Known values: SYMBOL, CUSIP, ISIN, CONTRACT_CODE.",
+            "title": "Securityidtype",
+            "type": "string"
           },
           "side": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/FDXOrderSide"
-              },
-              {
-                "type": "string"
-              }
-            ],
-            "description": "Order side (BUY, SELL)",
-            "title": "Side"
+            "description": "Order side (BUY, SELL) Known values: BUY, SELL, UNKNOWN.",
+            "title": "Side",
+            "type": "string"
           },
           "stopPrice": {
             "anyOf": [
@@ -5783,7 +5581,10 @@
           "CANCELLED",
           "REPLACED",
           "REJECTED",
-          "EXPIRED"
+          "EXPIRED",
+          "ASSIGNED",
+          "EXERCISED",
+          "CORRECTED"
         ],
         "title": "FDXOrderStatus",
         "type": "string"
@@ -5822,16 +5623,8 @@
             "type": "string"
           },
           "strikePrice": {
-            "anyOf": [
-              {
-                "pattern": "^(?!^[-+.]*$)[+-]?0*\\d*\\.?\\d*$",
-                "type": "string"
-              },
-              {
-                "type": "number"
-              }
-            ],
-            "title": "Strikeprice"
+            "title": "Strikeprice",
+            "type": "string"
           }
         },
         "required": [
@@ -6085,15 +5878,13 @@
                   "meta": {
                     "anyOf": [
                       {
-                        "additionalProperties": true,
-                        "type": "object"
+                        "$ref": "#/components/schemas/PageMeta"
                       },
                       {
                         "type": "null"
                       }
                     ],
-                    "description": "Optional metadata (pagination, etc.)",
-                    "title": "Meta"
+                    "description": "Optional metadata (pagination, etc.)"
                   }
                 },
                 "title": "SuccessPayload[list[dict[str, Any]]]",
@@ -6168,15 +5959,13 @@
                   "meta": {
                     "anyOf": [
                       {
-                        "additionalProperties": true,
-                        "type": "object"
+                        "$ref": "#/components/schemas/PageMeta"
                       },
                       {
                         "type": "null"
                       }
                     ],
-                    "description": "Optional metadata (pagination, etc.)",
-                    "title": "Meta"
+                    "description": "Optional metadata (pagination, etc.)"
                   }
                 },
                 "title": "SuccessPayload[list[dict[str, Any]]]",
@@ -7277,93 +7066,6 @@
         "title": "FinaticResponse[dict[str, Any]]",
         "type": "object"
       },
-      "ObjectListEnvelope": {
-        "properties": {
-          "error": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional error object with message, code, status, and details",
-            "title": "Error"
-          },
-          "success": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/ObjectListPayload"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Success payload containing data and optional meta. None when error is present."
-          },
-          "trace_id": {
-            "default": "",
-            "description": "Request trace identifier for tracking and debugging. Auto-generated if not provided.",
-            "title": "Trace Id",
-            "type": "string"
-          },
-          "warning": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional array of warning objects",
-            "title": "Warning"
-          }
-        },
-        "title": "FinaticResponse[list[dict[str, Any]]]",
-        "type": "object"
-      },
-      "ObjectListPayload": {
-        "properties": {
-          "data": {
-            "anyOf": [
-              {
-                "items": {
-                  "additionalProperties": true,
-                  "type": "object"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "The response data (None when error is present)",
-            "title": "Data"
-          },
-          "meta": {
-            "anyOf": [
-              {
-                "additionalProperties": true,
-                "type": "object"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Optional metadata (pagination, etc.)",
-            "title": "Meta"
-          }
-        },
-        "title": "SuccessPayload[list[dict[str, Any]]]",
-        "type": "object"
-      },
       "ObjectPayload": {
         "properties": {
           "data": {
@@ -7621,6 +7323,91 @@
           "lastUpdatedAt"
         ],
         "title": "OutOfDateAccount",
+        "type": "object"
+      },
+      "PageMeta": {
+        "additionalProperties": true,
+        "description": "Paging block (``meta``) of every paged account list.\n\n``next_page_token`` is the only forward cursor: pass it back as\n``pageToken``. ``offset``, ``next_offset`` and ``cursor`` are kept for existing\nclients and are deprecated. Fields a route does not\nuse are left out of the response.",
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "deprecated": true,
+            "description": "Deprecated: echo of the cursor filter.",
+            "title": "Cursor"
+          },
+          "has_more": {
+            "description": "True when another page can be fetched.",
+            "title": "Has More",
+            "type": "boolean"
+          },
+          "limit": {
+            "description": "Page size used for this response.",
+            "title": "Limit",
+            "type": "integer"
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "deprecated": true,
+            "description": "Deprecated: use next_page_token.",
+            "title": "Next Offset"
+          },
+          "next_page_token": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Pass as pageToken to fetch the next page; null on the last page.",
+            "title": "Next Page Token"
+          },
+          "offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "deprecated": true,
+            "description": "Deprecated: use pageToken.",
+            "title": "Offset"
+          },
+          "sync_batch_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Echo of the syncBatchId filter, when one was used.",
+            "title": "Sync Batch Id"
+          }
+        },
+        "required": [
+          "has_more",
+          "limit"
+        ],
+        "title": "PageMeta",
         "type": "object"
       },
       "PeriodRealizedPnl": {
@@ -9473,12 +9260,12 @@
             "type": "string"
           },
           "ticket": {
-            "description": "Signed one-time ticket. Valid for 30 seconds and for one connection. Pass it as the `ticket` query parameter of `url`.",
+            "description": "Signed one-time ticket. Valid for 30 seconds and for one connection. Send it as an `Authorization: Bearer <ticket>` header when opening `url`, or, where headers cannot be set (browsers), as the first message `{\"type\": \"auth\", \"ticket\": \"<ticket>\"}`. The `?ticket=` query parameter still works for one more release and is logged as deprecated.",
             "title": "Ticket",
             "type": "string"
           },
           "url": {
-            "description": "WebSocket URL to open with `?ticket=<ticket>`.",
+            "description": "WebSocket URL to open. Do not put the ticket in the URL.",
             "examples": [
               "wss://realtime.finatic.dev/v1/stream"
             ],
@@ -14879,11 +14666,15 @@
             }
           },
           {
+            "deprecated": true,
+            "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
             "in": "query",
             "name": "offset",
             "required": false,
             "schema": {
               "default": 0,
+              "deprecated": true,
+              "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
@@ -16177,11 +15968,15 @@
             }
           },
           {
+            "deprecated": true,
+            "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
             "in": "query",
             "name": "offset",
             "required": false,
             "schema": {
               "default": 0,
+              "deprecated": true,
+              "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
@@ -16205,6 +16000,8 @@
             }
           },
           {
+            "deprecated": true,
+            "description": "Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.",
             "in": "query",
             "name": "cursor",
             "required": false,
@@ -16218,6 +16015,8 @@
                   "type": "null"
                 }
               ],
+              "deprecated": true,
+              "description": "Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.",
               "title": "Cursor"
             }
           },
@@ -17428,11 +17227,15 @@
             }
           },
           {
+            "deprecated": true,
+            "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
             "in": "query",
             "name": "offset",
             "required": false,
             "schema": {
               "default": 0,
+              "deprecated": true,
+              "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
@@ -17626,11 +17429,15 @@
             }
           },
           {
+            "deprecated": true,
+            "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
             "in": "query",
             "name": "offset",
             "required": false,
             "schema": {
               "default": 0,
+              "deprecated": true,
+              "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
@@ -18250,11 +18057,15 @@
             }
           },
           {
+            "deprecated": true,
+            "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
             "in": "query",
             "name": "offset",
             "required": false,
             "schema": {
               "default": 0,
+              "deprecated": true,
+              "description": "Deprecated: use pageToken (meta.next_page_token). Still accepted.",
               "minimum": 0,
               "title": "Offset",
               "type": "integer"
@@ -18278,6 +18089,8 @@
             }
           },
           {
+            "deprecated": true,
+            "description": "Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.",
             "in": "query",
             "name": "cursor",
             "required": false,
@@ -18291,6 +18104,8 @@
                   "type": "null"
                 }
               ],
+              "deprecated": true,
+              "description": "Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken.",
               "title": "Cursor"
             }
           },
@@ -18463,233 +18278,6 @@
         ],
         "x-finatic-extension": "fdx-account-first",
         "x-finatic-operation-id": "finaticV1GetAccountsAccountIdTransactions",
-        "x-finatic-response-envelope": {
-          "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
-        },
-        "x-mcp-export": true,
-        "x-sdk-audiences": [
-          "sdk"
-        ]
-      }
-    },
-    "/api/v1/accounts/{accountId}/{resource}": {
-      "get": {
-        "description": "List account-scoped balances, positions, transactions, or orders.",
-        "operationId": "getAccountResource",
-        "parameters": [
-          {
-            "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
-            "in": "path",
-            "name": "accountId",
-            "required": true,
-            "schema": {
-              "description": "Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId.",
-              "format": "uuid",
-              "title": "Account Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "path",
-            "name": "resource",
-            "required": true,
-            "schema": {
-              "title": "Resource",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 100,
-              "maximum": 1000,
-              "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "offset",
-            "required": false,
-            "schema": {
-              "default": 0,
-              "minimum": 0,
-              "title": "Offset",
-              "type": "integer"
-            }
-          },
-          {
-            "description": "Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.",
-            "in": "query",
-            "name": "pageToken",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "maxLength": 1024,
-                  "minLength": 1,
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "description": "Opaque keyset pagination token: pass the previous response's meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor.",
-              "title": "Pagetoken"
-            }
-          },
-          {
-            "in": "header",
-            "name": "X-Finatic-Environment",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "X-Finatic-Environment"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ObjectListEnvelope"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "400": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Bad Request - Domain error (e.g., BROKER_MISMATCH, CONNECTION_EXISTS, INVALID_CONNECTION_STATUS). See error.code for specific domain code."
-          },
-          "401": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Unauthorized - Authentication error (e.g., AUTH_ERROR, INVALID_API_KEY, INVALID_TOKEN, SESSION_NOT_FOUND). See error.code for specific auth code."
-          },
-          "403": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Forbidden - Access denied (e.g., ACCESS_DENIED, TRADE_ACCESS_DENIED, READ_ACCESS_DENIED). See error.code for specific access code."
-          },
-          "404": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Not Found - Resource not found (e.g., ORDER_NOT_FOUND, ACCOUNT_NOT_FOUND, CONNECTION_NOT_FOUND). See error.code for specific resource code."
-          },
-          "409": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Conflict - Resource conflict (e.g., CONNECTION_EXISTS). See error.code for specific conflict code."
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Validation Error - Request validation failed (e.g., VALIDATION_ERROR, MISSING_REQUIRED, MISSING_PERMISSIONS). See error.code for specific validation code."
-          },
-          "429": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Rate Limit Exceeded - Too many requests (RATE_LIMIT_EXCEEDED). See error.code for specific rate limit code."
-          },
-          "500": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Internal Server Error - Server error (e.g., INTERNAL_ERROR, ORDER_PLACEMENT_ERROR, MISSING_CONNECTION_ID). See error.code for specific internal error code."
-          },
-          "502": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FinaticAPIErrorResponse"
-                }
-              }
-            },
-            "description": "Broker Error - Broker API error (BROKER_ERROR). See error.code and error.details for broker-specific error information."
-          }
-        },
-        "security": [
-          {
-            "FinaticSession": []
-          },
-          {
-            "FinaticSessionBearer": []
-          }
-        ],
-        "summary": "List Account Resource",
-        "tags": [
-          "accounts"
-        ],
-        "x-finatic-environment-header": "X-Finatic-Environment",
-        "x-finatic-environments": [
-          "live",
-          "sandbox"
-        ],
-        "x-finatic-error-taxonomy": [
-          "AUTHENTICATION",
-          "AUTHORIZATION",
-          "VALIDATION",
-          "RATE_LIMITED",
-          "REAUTH_REQUIRED",
-          "PROVIDER_ERROR",
-          "CONFLICT",
-          "NOT_FOUND",
-          "INTERNAL"
-        ],
-        "x-finatic-extension": "fdx-account-first",
-        "x-finatic-operation-id": "finaticV1GetAccountsAccountIdResource",
         "x-finatic-response-envelope": {
           "$ref": "#/components/schemas/FinaticV1ResponseEnvelope"
         },

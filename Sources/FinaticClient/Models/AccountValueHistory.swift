@@ -26,7 +26,7 @@ public struct AccountValueHistory: Sendable, Codable, ParameterConvertible, Hash
     public var currencies: [CurrencyValueHistory]
     public var endDate: Date?
     public var groupBy: GroupBy?
-    public var latestValue: Double?
+    public var latestValue: Decimal?
     /** Total value on the last day of each currency's series (key 'unknown' when the broker gave no currency). Null when that day is a gap or partial (an account has no value): missing is never shown as zero. Currencies are never converted or added. */
     public var latestValueByCurrency: [String: TotalvaluebycurrencyValue]?
     /** account: one account; accounts: every account the session can read; user/company: dashboard scopes. */
@@ -34,7 +34,7 @@ public struct AccountValueHistory: Sendable, Codable, ParameterConvertible, Hash
     public var startDate: Date?
     public var totalCurrency: String?
 
-    public init(converted: ConvertedTotal? = nil, coverageStart: Date?, currencies: [CurrencyValueHistory], endDate: Date?, groupBy: GroupBy? = nil, latestValue: Double? = nil, latestValueByCurrency: [String: TotalvaluebycurrencyValue]? = nil, scope: Scope, startDate: Date?, totalCurrency: String? = nil) {
+    public init(converted: ConvertedTotal? = nil, coverageStart: Date?, currencies: [CurrencyValueHistory], endDate: Date?, groupBy: GroupBy? = nil, latestValue: Decimal? = nil, latestValueByCurrency: [String: TotalvaluebycurrencyValue]? = nil, scope: Scope, startDate: Date?, totalCurrency: String? = nil) {
         self.converted = converted
         self.coverageStart = coverageStart
         self.currencies = currencies

@@ -10,38 +10,41 @@ import Foundation
 /** FDX-style order leg schema for multi-leg orders. */
 public struct FDXOrderLeg: Sendable, Codable, ParameterConvertible, Hashable {
 
-    public var assetType: Assettype
-    public var averageFillPrice: Double?
+    /** Asset type Known values: EQUITY, OPTION, CRYPTO, FOREX, FUTURE, FUTURE_OPTION, BOND, CFD, EVENT_CONTRACT. */
+    public var assetType: String
+    public var averageFillPrice: Decimal?
     public var brokerProvidedSymbol: String?
     public var contractCode: String?
-    public var contractMultiplier: Double?
+    public var contractMultiplier: Decimal?
     public var cryptoBaseSymbol: String?
     public var cryptoQuoteSymbol: String?
     public var expirationDate: Date?
-    public var filledQuantity: Double?
-    public var futureUnderlyingAssetType: Futureunderlyingassettype?
+    public var filledQuantity: Decimal?
+    public var futureUnderlyingAssetType: String?
     public var instrument: FDXInstrumentDescriptor?
     /** Leg index (0 for single-leg) */
     public var legIndex: Int
-    public var limitPrice: Double?
-    public var notional: Double?
+    public var limitPrice: Decimal?
+    public var notional: Decimal?
     public var optionType: String?
-    public var positionIntent: Positionintent?
+    public var positionIntent: String?
     /** Requested quantity */
-    public var quantity: Double
+    public var quantity: Decimal
     public var quoteCurrency: String?
-    public var remainingQuantity: Double?
+    public var remainingQuantity: Decimal?
     /** Symbol or instrument identifier */
     public var securityId: String
-    public var securityIdType: Securityidtype
-    public var side: Side2
-    public var stopPrice: Double?
-    public var strikePrice: Double?
-    public var tickSize: Double?
-    public var tickValue: Double?
+    /** Security ID type (SYMBOL, CUSIP, ISIN, etc.) Known values: SYMBOL, CUSIP, ISIN, CONTRACT_CODE. */
+    public var securityIdType: String
+    /** Order side (BUY, SELL) Known values: BUY, SELL, UNKNOWN. */
+    public var side: String
+    public var stopPrice: Decimal?
+    public var strikePrice: Decimal?
+    public var tickSize: Decimal?
+    public var tickValue: Decimal?
     public var underlyingSymbol: String?
 
-    public init(assetType: Assettype, averageFillPrice: Double? = nil, brokerProvidedSymbol: String? = nil, contractCode: String? = nil, contractMultiplier: Double? = nil, cryptoBaseSymbol: String? = nil, cryptoQuoteSymbol: String? = nil, expirationDate: Date? = nil, filledQuantity: Double? = nil, futureUnderlyingAssetType: Futureunderlyingassettype? = nil, instrument: FDXInstrumentDescriptor? = nil, legIndex: Int, limitPrice: Double? = nil, notional: Double? = nil, optionType: String? = nil, positionIntent: Positionintent? = nil, quantity: Double, quoteCurrency: String? = nil, remainingQuantity: Double? = nil, securityId: String, securityIdType: Securityidtype, side: Side2, stopPrice: Double? = nil, strikePrice: Double? = nil, tickSize: Double? = nil, tickValue: Double? = nil, underlyingSymbol: String? = nil) {
+    public init(assetType: String, averageFillPrice: Decimal? = nil, brokerProvidedSymbol: String? = nil, contractCode: String? = nil, contractMultiplier: Decimal? = nil, cryptoBaseSymbol: String? = nil, cryptoQuoteSymbol: String? = nil, expirationDate: Date? = nil, filledQuantity: Decimal? = nil, futureUnderlyingAssetType: String? = nil, instrument: FDXInstrumentDescriptor? = nil, legIndex: Int, limitPrice: Decimal? = nil, notional: Decimal? = nil, optionType: String? = nil, positionIntent: String? = nil, quantity: Decimal, quoteCurrency: String? = nil, remainingQuantity: Decimal? = nil, securityId: String, securityIdType: String, side: String, stopPrice: Decimal? = nil, strikePrice: Decimal? = nil, tickSize: Decimal? = nil, tickValue: Decimal? = nil, underlyingSymbol: String? = nil) {
         self.assetType = assetType
         self.averageFillPrice = averageFillPrice
         self.brokerProvidedSymbol = brokerProvidedSymbol

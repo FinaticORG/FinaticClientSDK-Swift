@@ -11,19 +11,19 @@ import Foundation
 public struct PublicTimingMetric: Sendable, Codable, ParameterConvertible, Hashable {
 
     public static let minSamplesRule = NumericRule<Int>(minimum: 1, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
-    public static let p50Rule = NumericRule<Double>(minimum: 0, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
-    public static let p95Rule = NumericRule<Double>(minimum: 0, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
+    public static let p50Rule = NumericRule<Decimal>(minimum: 0, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
+    public static let p95Rule = NumericRule<Decimal>(minimum: 0, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
     public static let sampleCountRule = NumericRule<Int>(minimum: 0, exclusiveMinimum: false, maximum: nil, exclusiveMaximum: false, multipleOf: nil)
     public var minSamples: Int?
-    public var p50: Double?
-    public var p95: Double?
+    public var p50: Decimal?
+    public var p95: Decimal?
     /** Samples in the window, across all companies. */
     public var sampleCount: Int? = 0
     /** measured (enough recent samples), insufficient_samples, stale, or unknown when not published. */
     public var status: TimingStatus?
     public var unit: TimingUnit?
 
-    public init(minSamples: Int? = nil, p50: Double? = nil, p95: Double? = nil, sampleCount: Int? = 0, status: TimingStatus? = nil, unit: TimingUnit? = nil) {
+    public init(minSamples: Int? = nil, p50: Decimal? = nil, p95: Decimal? = nil, sampleCount: Int? = 0, status: TimingStatus? = nil, unit: TimingUnit? = nil) {
         self.minSamples = minSamples
         self.p50 = p50
         self.p95 = p95

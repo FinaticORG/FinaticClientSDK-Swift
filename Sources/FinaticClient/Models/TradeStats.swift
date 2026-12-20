@@ -10,20 +10,20 @@ import Foundation
 /** Statistics over reconciled closing trades in the period. */
 public struct TradeStats: Sendable, Codable, ParameterConvertible, Hashable {
 
-    public var averageHoldingHours: Double?
-    public var averageLoss: Double?
-    public var averageWin: Double?
-    public var fees: Double
+    public var averageHoldingHours: Decimal?
+    public var averageLoss: Decimal?
+    public var averageWin: Decimal?
+    public var fees: Decimal
     public var feesComplete: Bool
     public var losses: Int
-    public var profitFactor: Double?
+    public var profitFactor: Decimal?
     public var trades: Int
     /** Notional of all computed fills (buys and sells) in the period. */
-    public var turnover: Double
-    public var winRate: Double?
+    public var turnover: Decimal
+    public var winRate: Decimal?
     public var wins: Int
 
-    public init(averageHoldingHours: Double?, averageLoss: Double?, averageWin: Double?, fees: Double, feesComplete: Bool, losses: Int, profitFactor: Double?, trades: Int, turnover: Double, winRate: Double?, wins: Int) {
+    public init(averageHoldingHours: Decimal?, averageLoss: Decimal?, averageWin: Decimal?, fees: Decimal, feesComplete: Bool, losses: Int, profitFactor: Decimal?, trades: Int, turnover: Decimal, winRate: Decimal?, wins: Int) {
         self.averageHoldingHours = averageHoldingHours
         self.averageLoss = averageLoss
         self.averageWin = averageWin

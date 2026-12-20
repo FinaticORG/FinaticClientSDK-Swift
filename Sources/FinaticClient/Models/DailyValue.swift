@@ -17,9 +17,9 @@ public struct DailyValue: Sendable, Codable, ParameterConvertible, Hashable {
     public var basis: Basis
     public var date: Date
     /** Account value in the currency. */
-    public var value: Double
+    public var value: Decimal
 
-    public init(basis: Basis, date: Date, value: Double) {
+    public init(basis: Basis, date: Date, value: Decimal) {
         self.basis = basis
         self.date = date
         self.value = value

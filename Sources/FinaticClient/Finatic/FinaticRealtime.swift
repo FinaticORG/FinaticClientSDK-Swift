@@ -289,7 +289,10 @@ public actor FinaticRealtimeClient {
     private func teardown(flush: Bool = false) {
         generation += 1
         ready = false
-        for task in tasks { task.cancel() }
+        // The read loop is parked in URLSessionWebSocketTask.receive(), which is cancellation-aware:
+        // cancelling its Task cancels the socket task without a close frame (the server sees 1006).
+        // So the read loop is cancelled only after the socket has been closed with its code.
+        let readers = tasks
         tasks = []
         pingTask?.cancel()
         pingTask = nil
@@ -303,7 +306,10 @@ public actor FinaticRealtimeClient {
             Task {
                 if flush { await sender?.value }
                 await socket.close(code: 1000)
+                for task in readers { task.cancel() }
             }
+        } else {
+            for task in readers { task.cancel() }
         }
     }
 

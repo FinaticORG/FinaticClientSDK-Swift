@@ -313,6 +313,94 @@ final class RealtimeTests: XCTestCase {
         await eventually("closed") { await rt.status == .closed }
     }
 
+    func testResumeGapWithNothingBufferedHasNilEarliest() async {
+        let h = RealtimeHarness()
+        let rt = h.client()
+        let gaps = Box<[FinaticRealtimeResumeGap]>([])
+        _ = await rt.onResumeGap { gaps.value.append($0) }
+        let socket = await open(h, rt, latest: 3)
+        socket.push(#"{"type":"resume_gap","fromSequence":7,"earliestSequence":null,"latestSequence":3,"action":"refresh_via_rest"}"#)
+        await eventually("gap") { gaps.value.count == 1 }
+        XCTAssertEqual(gaps.value[0], FinaticRealtimeResumeGap(fromSequence: 7, earliestSequence: nil, latestSequence: 3))
+        await rt.close()
+    }
+
+    func testMalformedFramesAreIgnoredWhole() async {
+        let h = RealtimeHarness()
+        let rt = h.client()
+        let delivered = Box<[Int]>([])
+        let gaps = Box<[FinaticRealtimeResumeGap]>([])
+        let errors = Box<Int>(0)
+        _ = await rt.onResumeGap { gaps.value.append($0) }
+        _ = await rt.onError { _ in errors.value += 1 }
+        let socket = await open(h, rt, latest: 5) { delivered.value.append($0.sequence) }
+        let bad = [
+            #"{"type":"event","subscriptionId":"s1"}"#,
+            #"{"type":"event","sequence":"x","subscriptionId":"s1","event":{"eventId":"a"}}"#,
+            #"{"type":"event","sequence":true,"subscriptionId":"s1","event":{"eventId":"b"}}"#,
+            #"{"type":"event","sequence":-1,"subscriptionId":"s1","event":{"eventId":"c"}}"#,
+            #"{"type":"event","sequence":1.5,"subscriptionId":"s1","event":{"eventId":"d"}}"#,
+            #"{"type":"event","sequence":99,"subscriptionId":"s1","event":"not an object"}"#,
+            #"{"type":"event","sequence":98,"event":{"eventId":"e"}}"#,
+            #"{"type":"resume_gap","fromSequence":"a","earliestSequence":1,"latestSequence":96}"#,
+            #"{"type":"resume_gap","fromSequence":1,"latestSequence":96}"#,
+            #"{"type":"resume_gap","fromSequence":1,"earliestSequence":1.5,"latestSequence":96}"#,
+            "not json", "[1,2]", #"{"type":"something_new","x":1}"#,
+        ]
+        for frame in bad { socket.push(frame) }
+        socket.push(event(6, id: "good"))
+        await eventually("delivered") { delivered.value == [6] }
+        XCTAssertTrue(gaps.value.isEmpty)
+        XCTAssertEqual(errors.value, 0)
+        socket.drop(code: 1006)
+        await eventually("second socket") { h.sleeper.release(); return h.socketCount == 2 }
+        h.socket(1).push(ready(latest: 200))
+        await eventually("resume") { h.socket(1).sent(type: "resume").count == 1 }
+        XCTAssertEqual(h.socket(1).sent(type: "resume")[0]["fromSequence"] as? Int, 6)
+        await rt.close()
+    }
+
+    func testFractionalHeartbeatSeconds() async {
+        let h = RealtimeHarness()
+        let rt = h.client()
+        let socket = await open(h, rt)
+        socket.drop(code: 1006)
+        await eventually("second socket") { h.sleeper.release(); return h.socketCount == 2 }
+        h.socket(1).push(#"{"type":"ready","latestSequence":0,"heartbeatSeconds":0.25}"#)
+        await eventually("ping timer") { h.sleeper.durations.contains(0.25) }
+        await rt.close()
+    }
+
+    func testFramesArePacedToTheReadyLimit() async {
+        let h = RealtimeHarness()
+        let rt = h.client()
+        for _ in 0..<3 { await rt.subscribe { _ in } }
+        await eventually("socket") { h.socketCount == 1 }
+        let started = Date()
+        h.socket(0).push(#"{"type":"ready","latestSequence":0,"heartbeatSeconds":30,"limits":{"maxMessagesPerSecond":2}}"#)
+        await eventually("all three subscribes", timeout: 5) { h.socket(0).sent(type: "subscribe").count == 3 }
+        XCTAssertGreaterThanOrEqual(Date().timeIntervalSince(started), 1.0, "the third frame waits for the one-second window")
+        XCTAssertEqual(h.socket(0).sent(type: "subscribe").compactMap { $0["subscriptionId"] as? String }, ["s1", "s2", "s3"])
+        await rt.close()
+    }
+
+    func testUnsubscribeFramesKeepCallOrder() async {
+        let h = RealtimeHarness()
+        let rt = h.client()
+        let first = await rt.subscribe { _ in }
+        let second = await rt.subscribe { _ in }
+        let third = await rt.subscribe { _ in }
+        await eventually("socket") { h.socketCount == 1 }
+        h.socket(0).push(ready())
+        await eventually("open") { await rt.status == .open }
+        first.unsubscribe()
+        second.unsubscribe()
+        await eventually("two unsubscribes") { h.socket(0).sent(type: "unsubscribe").count == 2 }
+        XCTAssertEqual(h.socket(0).sent(type: "unsubscribe").compactMap { $0["subscriptionId"] as? String }, ["s1", "s2"])
+        third.unsubscribe()
+        await eventually("closed") { await rt.status == .closed }
+    }
+
     func testRealtimeRequiresSession() {
         XCTAssertThrowsError(try makeClient().realtime()) { XCTAssertEqual($0 as? FinaticError, .sessionNotStarted) }
     }

@@ -27,13 +27,13 @@ concurrency:
 
 jobs:
   sync:
-    uses: FinaticORG/.github/.github/workflows/sdk-spec-sync.yml@4fc4102c0cb18f18e25a9d77866fb01d0c4aafc5
+    uses: FinaticORG/.github/.github/workflows/sdk-spec-sync.yml@932428bb70fd7b99c52920ede9640ca9d455d971
     with:
-      tooling_ref: 4fc4102c0cb18f18e25a9d77866fb01d0c4aafc5
+      tooling_ref: 932428bb70fd7b99c52920ede9640ca9d455d971
       toolchain: none
       toolchain_version: ""
       test_cmd: |
-        scripts/swift.sh sh -c 'swift build && swift test'
+        scripts/swift-test.sh
         mock/run.sh client
         FINATIC_BASE_URL=http://127.0.0.1:4010 scripts/swift.sh -w examples/Smoke sh -c 'swift build && .build/debug/Smoke'
       pr_summary: "build, unit tests and the Prism smoke test (Linux; the iOS build runs in CI on the PR) passed in the sync run"

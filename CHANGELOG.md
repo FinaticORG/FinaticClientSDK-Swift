@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **BREAKING (realtime):** `FinaticRealtimeResumeGap.earliestSequence` is now `Int?` (nil when the server holds no events): callers must unwrap it. Mark the next version as breaking.
+
 ## 0.4.1
 
 ### Fixes

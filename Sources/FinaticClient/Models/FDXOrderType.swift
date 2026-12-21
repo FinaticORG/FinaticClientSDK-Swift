@@ -15,4 +15,6 @@ public enum FDXOrderType: String, Sendable, Codable, CaseIterable {
     case stopLimit = "STOP_LIMIT"
     case trailingStop = "TRAILING_STOP"
     case marketIfTouched = "MARKET_IF_TOUCHED"
+    case limitIfTouched = "LIMIT_IF_TOUCHED"
+    case trailingStopLimit = "TRAILING_STOP_LIMIT"
 }

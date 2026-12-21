@@ -95,6 +95,9 @@ Sources/FinaticClient/Models/FDXOrderSide.swift
 Sources/FinaticClient/Models/FDXOrderStatus.swift
 Sources/FinaticClient/Models/FDXOrderType.swift
 Sources/FinaticClient/Models/FDXPartialOptionInstrumentDetails.swift
+Sources/FinaticClient/Models/FDXPositionActionResult.swift
+Sources/FinaticClient/Models/FDXPositionActionResultEnvelope.swift
+Sources/FinaticClient/Models/FDXPositionActionResultPayload.swift
 Sources/FinaticClient/Models/FDXPositionSide.swift
 Sources/FinaticClient/Models/FDXPositionStatus.swift
 Sources/FinaticClient/Models/FDXSecurityIdType.swift

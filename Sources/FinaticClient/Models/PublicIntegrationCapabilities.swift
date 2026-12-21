@@ -19,6 +19,8 @@ public struct PublicIntegrationCapabilities: Sendable, Codable, ParameterConvert
     public var orderExecution: PublicOrderExecutionCapability
     /** Whether orders can be placed through this integration. */
     public var placeOrder: PublicFeatureCapability
+    /** Whether position actions (exercise, do not exercise an option position) can be sent; these are not orders. */
+    public var positionActions: PublicFeatureCapability
     /** Capabilities keyed by canonical resource. */
     public var resources: [String: PublicResourceCapability]
     /** Whether live updates are streamed rather than only polled. */
@@ -26,12 +28,13 @@ public struct PublicIntegrationCapabilities: Sendable, Codable, ParameterConvert
     /** Trading capabilities keyed by asset class. */
     public var trading: [String: PublicTradeCapability]
 
-    public init(accountRiskStatus: PublicFeatureCapability, cancelOrder: PublicFeatureCapability, modifyOrder: PublicFeatureCapability, orderExecution: PublicOrderExecutionCapability, placeOrder: PublicFeatureCapability, resources: [String: PublicResourceCapability], streaming: PublicFeatureCapability, trading: [String: PublicTradeCapability]) {
+    public init(accountRiskStatus: PublicFeatureCapability, cancelOrder: PublicFeatureCapability, modifyOrder: PublicFeatureCapability, orderExecution: PublicOrderExecutionCapability, placeOrder: PublicFeatureCapability, positionActions: PublicFeatureCapability, resources: [String: PublicResourceCapability], streaming: PublicFeatureCapability, trading: [String: PublicTradeCapability]) {
         self.accountRiskStatus = accountRiskStatus
         self.cancelOrder = cancelOrder
         self.modifyOrder = modifyOrder
         self.orderExecution = orderExecution
         self.placeOrder = placeOrder
+        self.positionActions = positionActions
         self.resources = resources
         self.streaming = streaming
         self.trading = trading
@@ -43,6 +46,7 @@ public struct PublicIntegrationCapabilities: Sendable, Codable, ParameterConvert
         case modifyOrder
         case orderExecution
         case placeOrder
+        case positionActions
         case resources
         case streaming
         case trading
@@ -57,6 +61,7 @@ public struct PublicIntegrationCapabilities: Sendable, Codable, ParameterConvert
         try container.encode(modifyOrder, forKey: .modifyOrder)
         try container.encode(orderExecution, forKey: .orderExecution)
         try container.encode(placeOrder, forKey: .placeOrder)
+        try container.encode(positionActions, forKey: .positionActions)
         try container.encode(resources, forKey: .resources)
         try container.encode(streaming, forKey: .streaming)
         try container.encode(trading, forKey: .trading)

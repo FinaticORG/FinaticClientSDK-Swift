@@ -72,6 +72,130 @@ open class AccountsAPI {
     }
 
     /**
+     Do Not Exercise Account Position
+     
+     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
+     - parameter positionId: (path) Broker position or contract id from GET positions. 
+     - parameter idempotencyKey: (header)  
+     - parameter broker: (query) Optional broker id hint; must match account grant if set. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: FDXPositionActionResultEnvelope
+     */
+    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+    open class func doNotExercisePosition(accountId: UUID, positionId: String, idempotencyKey: String, broker: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> FDXPositionActionResultEnvelope {
+        return try await doNotExercisePositionWithRequestBuilder(accountId: accountId, positionId: positionId, idempotencyKey: idempotencyKey, broker: broker, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    }
+
+    /**
+     Do Not Exercise Account Position
+     - POST /api/v1/accounts/{accountId}/positions/{position_id}/do-not-exercise
+     - Tell the broker not to auto-exercise an option position.
+     - API Key:
+       - type: apiKey x-session-id (HEADER)
+       - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
+     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
+     - parameter positionId: (path) Broker position or contract id from GET positions. 
+     - parameter idempotencyKey: (header)  
+     - parameter broker: (query) Optional broker id hint; must match account grant if set. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: RequestBuilder<FDXPositionActionResultEnvelope> 
+     */
+    open class func doNotExercisePositionWithRequestBuilder(accountId: UUID, positionId: String, idempotencyKey: String, broker: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<FDXPositionActionResultEnvelope> {
+        var localVariablePath = "/api/v1/accounts/{accountId}/positions/{position_id}/do-not-exercise"
+        let accountIdPreEscape = "\(APIHelper.mapValueToPathItem(accountId))"
+        let accountIdPostEscape = accountIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{accountId}", with: accountIdPostEscape, options: .literal, range: nil)
+        let positionIdPreEscape = "\(APIHelper.mapValueToPathItem(positionId))"
+        let positionIdPostEscape = positionIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{position_id}", with: positionIdPostEscape, options: .literal, range: nil)
+        let localVariableURLString = apiConfiguration.basePath + localVariablePath
+        let localVariableParameters: [String: any Sendable]? = nil
+
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "broker": (wrappedValue: broker?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+        ])
+
+        let localVariableNillableHeaders: [String: (any Sendable)?] = [
+            "Idempotency-Key": idempotencyKey.asParameter(codableHelper: apiConfiguration.codableHelper),
+            "X-Finatic-Environment": xFinaticEnvironment?.asParameter(codableHelper: apiConfiguration.codableHelper),
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<FDXPositionActionResultEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "POST", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
+    }
+
+    /**
+     Exercise Account Position
+     
+     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
+     - parameter positionId: (path) Broker position or contract id from GET positions. 
+     - parameter idempotencyKey: (header)  
+     - parameter broker: (query) Optional broker id hint; must match account grant if set. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: FDXPositionActionResultEnvelope
+     */
+    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+    open class func exercisePosition(accountId: UUID, positionId: String, idempotencyKey: String, broker: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> FDXPositionActionResultEnvelope {
+        return try await exercisePositionWithRequestBuilder(accountId: accountId, positionId: positionId, idempotencyKey: idempotencyKey, broker: broker, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    }
+
+    /**
+     Exercise Account Position
+     - POST /api/v1/accounts/{accountId}/positions/{position_id}/exercise
+     - Exercise a long option position (needs trading permission).
+     - API Key:
+       - type: apiKey x-session-id (HEADER)
+       - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
+     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
+     - parameter positionId: (path) Broker position or contract id from GET positions. 
+     - parameter idempotencyKey: (header)  
+     - parameter broker: (query) Optional broker id hint; must match account grant if set. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: RequestBuilder<FDXPositionActionResultEnvelope> 
+     */
+    open class func exercisePositionWithRequestBuilder(accountId: UUID, positionId: String, idempotencyKey: String, broker: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<FDXPositionActionResultEnvelope> {
+        var localVariablePath = "/api/v1/accounts/{accountId}/positions/{position_id}/exercise"
+        let accountIdPreEscape = "\(APIHelper.mapValueToPathItem(accountId))"
+        let accountIdPostEscape = accountIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{accountId}", with: accountIdPostEscape, options: .literal, range: nil)
+        let positionIdPreEscape = "\(APIHelper.mapValueToPathItem(positionId))"
+        let positionIdPostEscape = positionIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{position_id}", with: positionIdPostEscape, options: .literal, range: nil)
+        let localVariableURLString = apiConfiguration.basePath + localVariablePath
+        let localVariableParameters: [String: any Sendable]? = nil
+
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "broker": (wrappedValue: broker?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+        ])
+
+        let localVariableNillableHeaders: [String: (any Sendable)?] = [
+            "Idempotency-Key": idempotencyKey.asParameter(codableHelper: apiConfiguration.codableHelper),
+            "X-Finatic-Environment": xFinaticEnvironment?.asParameter(codableHelper: apiConfiguration.codableHelper),
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<FDXPositionActionResultEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "POST", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
+    }
+
+    /**
      Get Account
      
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
@@ -474,13 +598,14 @@ open class AccountsAPI {
     public enum AccountMode_getAllocation: String, Sendable, CaseIterable {
         case live = "live"
         case paper = "paper"
+        case all = "all"
     }
 
     /**
      Get Accounts Allocation
      
      - parameter asOf: (query) Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
      - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -502,7 +627,7 @@ open class AccountsAPI {
        - type: http
        - name: FinaticSessionBearer
      - parameter asOf: (query) Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
      - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -537,6 +662,7 @@ open class AccountsAPI {
     public enum AccountMode_getBehaviorAnalytics: String, Sendable, CaseIterable {
         case live = "live"
         case paper = "paper"
+        case all = "all"
     }
 
     /**
@@ -544,7 +670,7 @@ open class AccountsAPI {
      
      - parameter startDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      - parameter endDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: TradingBehaviorEnvelope
@@ -565,7 +691,7 @@ open class AccountsAPI {
        - name: FinaticSessionBearer
      - parameter startDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      - parameter endDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<TradingBehaviorEnvelope> 
@@ -599,6 +725,7 @@ open class AccountsAPI {
     public enum AccountMode_getConcentrationAnalytics: String, Sendable, CaseIterable {
         case live = "live"
         case paper = "paper"
+        case all = "all"
     }
 
     /**
@@ -606,7 +733,7 @@ open class AccountsAPI {
      
      - parameter asOf: (query) Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
      - parameter top: (query) How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: PositionConcentrationEnvelope
@@ -627,7 +754,7 @@ open class AccountsAPI {
        - name: FinaticSessionBearer
      - parameter asOf: (query) Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
      - parameter top: (query) How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<PositionConcentrationEnvelope> 
@@ -772,6 +899,7 @@ open class AccountsAPI {
     public enum AccountMode_getRealizedPnl: String, Sendable, CaseIterable {
         case live = "live"
         case paper = "paper"
+        case all = "all"
     }
 
     /**
@@ -779,7 +907,7 @@ open class AccountsAPI {
      
      - parameter startDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      - parameter endDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
      - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -802,7 +930,7 @@ open class AccountsAPI {
        - name: FinaticSessionBearer
      - parameter startDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      - parameter endDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
      - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -838,6 +966,7 @@ open class AccountsAPI {
     public enum AccountMode_getRiskAdjustedAnalytics: String, Sendable, CaseIterable {
         case live = "live"
         case paper = "paper"
+        case all = "all"
     }
 
     /**
@@ -846,7 +975,7 @@ open class AccountsAPI {
      - parameter startDate: (query) First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      - parameter endDate: (query) Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
      - parameter riskFreeRate: (query) Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RiskAdjustedReturnsEnvelope
@@ -868,7 +997,7 @@ open class AccountsAPI {
      - parameter startDate: (query) First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      - parameter endDate: (query) Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
      - parameter riskFreeRate: (query) Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<RiskAdjustedReturnsEnvelope> 
@@ -960,6 +1089,7 @@ open class AccountsAPI {
     public enum AccountMode_getValueHistory: String, Sendable, CaseIterable {
         case live = "live"
         case paper = "paper"
+        case all = "all"
     }
 
     /**
@@ -968,7 +1098,7 @@ open class AccountsAPI {
      - parameter startDate: (query) First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      - parameter endDate: (query) Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
      - parameter groupBy: (query) Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
      - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -992,7 +1122,7 @@ open class AccountsAPI {
      - parameter startDate: (query) First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      - parameter endDate: (query) Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
      - parameter groupBy: (query) Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
      - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.

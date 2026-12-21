@@ -14,20 +14,20 @@ public struct FDXBrokerPosition: Sendable, Codable, ParameterConvertible, Hashab
     public var accountId: String
     /** Asset type Known values: EQUITY, OPTION, CRYPTO, FOREX, FUTURE, FUTURE_OPTION, BOND, CFD, EVENT_CONTRACT. */
     public var assetType: String
-    public var averageBuyPrice: String?
-    public var averageSellPrice: String?
+    public var averageBuyPrice: Decimal?
+    public var averageSellPrice: Decimal?
     public var brokerPositionId: String?
     /** User-broker connection identifier */
     public var connectionId: String
-    public var costBasis: String?
-    public var costBasisWithCommission: String?
-    public var currentPrice: String?
+    public var costBasis: Decimal?
+    public var costBasisWithCommission: Decimal?
+    public var currentPrice: Decimal?
     /** Position UUID in Finatic database */
     public var id: String? = ""
     public var instrument: FDXInstrumentDescriptor?
     public var instrumentKey: String?
     public var internalAccountId: String?
-    public var marketValue: String?
+    public var marketValue: Decimal?
     public var metadata: [String: JSONValue]?
     public var positionClosedAt: Date?
     public var positionCreatedAt: Date?
@@ -35,10 +35,10 @@ public struct FDXBrokerPosition: Sendable, Codable, ParameterConvertible, Hashab
     public var positionUpdatedAt: Date?
     public var priceSource: String?
     /** Current position quantity (can be negative for short) */
-    public var quantity: String
-    public var realizedProfitLoss: String?
-    public var realizedProfitLossPercent: String?
-    public var realizedProfitLossWithCommission: String?
+    public var quantity: Decimal
+    public var realizedProfitLoss: Decimal?
+    public var realizedProfitLossPercent: Decimal?
+    public var realizedProfitLossWithCommission: Decimal?
     /** Symbol or instrument */
     public var securityId: String
     /** Security ID type (SYMBOL, CUSIP, ISIN, etc.) Known values: SYMBOL, CUSIP, ISIN, CONTRACT_CODE. */
@@ -46,11 +46,11 @@ public struct FDXBrokerPosition: Sendable, Codable, ParameterConvertible, Hashab
     public var side: String?
     public var snapshotDate: Date?
     public var status: String?
-    public var units: String?
-    public var unrealizedProfitLoss: String?
-    public var unrealizedProfitLossPercent: String?
+    public var units: Decimal?
+    public var unrealizedProfitLoss: Decimal?
+    public var unrealizedProfitLossPercent: Decimal?
 
-    public init(accountId: String, assetType: String, averageBuyPrice: String? = nil, averageSellPrice: String? = nil, brokerPositionId: String? = nil, connectionId: String, costBasis: String? = nil, costBasisWithCommission: String? = nil, currentPrice: String? = nil, id: String? = "", instrument: FDXInstrumentDescriptor? = nil, instrumentKey: String? = nil, internalAccountId: String? = nil, marketValue: String? = nil, metadata: [String: JSONValue]? = nil, positionClosedAt: Date? = nil, positionCreatedAt: Date? = nil, positionGroupId: String? = nil, positionUpdatedAt: Date? = nil, priceSource: String? = nil, quantity: String, realizedProfitLoss: String? = nil, realizedProfitLossPercent: String? = nil, realizedProfitLossWithCommission: String? = nil, securityId: String, securityIdType: String, side: String? = nil, snapshotDate: Date? = nil, status: String? = nil, units: String? = nil, unrealizedProfitLoss: String? = nil, unrealizedProfitLossPercent: String? = nil) {
+    public init(accountId: String, assetType: String, averageBuyPrice: Decimal? = nil, averageSellPrice: Decimal? = nil, brokerPositionId: String? = nil, connectionId: String, costBasis: Decimal? = nil, costBasisWithCommission: Decimal? = nil, currentPrice: Decimal? = nil, id: String? = "", instrument: FDXInstrumentDescriptor? = nil, instrumentKey: String? = nil, internalAccountId: String? = nil, marketValue: Decimal? = nil, metadata: [String: JSONValue]? = nil, positionClosedAt: Date? = nil, positionCreatedAt: Date? = nil, positionGroupId: String? = nil, positionUpdatedAt: Date? = nil, priceSource: String? = nil, quantity: Decimal, realizedProfitLoss: Decimal? = nil, realizedProfitLossPercent: Decimal? = nil, realizedProfitLossWithCommission: Decimal? = nil, securityId: String, securityIdType: String, side: String? = nil, snapshotDate: Date? = nil, status: String? = nil, units: Decimal? = nil, unrealizedProfitLoss: Decimal? = nil, unrealizedProfitLossPercent: Decimal? = nil) {
         self.accountId = accountId
         self.assetType = assetType
         self.averageBuyPrice = averageBuyPrice

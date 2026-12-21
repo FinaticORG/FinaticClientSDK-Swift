@@ -16,12 +16,12 @@ final class ModelDecodeTests: XCTestCase {
          "marketValue":"2376.25","costBasis":2340.625,"unrealizedProfitLoss":-0.000000000000000001,
          "status":"OPEN","side":"long"}
         """)
-        XCTAssertEqual(position.quantity, "12.5")
-        XCTAssertEqual(position.averageBuyPrice, "187.25")
-        XCTAssertEqual(position.currentPrice, "190.1")
-        XCTAssertEqual(position.marketValue, "2376.25")
-        XCTAssertEqual(position.costBasis, "2340.625")
-        XCTAssertEqual(position.unrealizedProfitLoss, "-0.000000000000000001")
+        XCTAssertEqual(position.quantity, Decimal(string: "12.5"))
+        XCTAssertEqual(position.averageBuyPrice, Decimal(string: "187.25"))
+        XCTAssertEqual(position.currentPrice, Decimal(string: "190.1"))
+        XCTAssertEqual(position.marketValue, Decimal(string: "2376.25"))
+        XCTAssertEqual(position.costBasis, Decimal(string: "2340.625"))
+        XCTAssertEqual(position.unrealizedProfitLoss, Decimal(string: "-0.000000000000000001"))
         XCTAssertEqual(position.assetType, "EQUITY")
         XCTAssertEqual(position.status, "OPEN")
     }
@@ -45,9 +45,9 @@ final class ModelDecodeTests: XCTestCase {
         {"fillId":"fill_1","orderId":"ord_1","securityId":"AAPL","securityIdType":"ticker","assetType":"equity",
          "side":"buy","quantity":"1.5","price":187.25,"commission":"0.01","executedAt":"2026-12-12T15:00:00Z"}
         """)
-        XCTAssertEqual(fill.quantity, "1.5")
-        XCTAssertEqual(fill.price, "187.25")
-        XCTAssertEqual(fill.commission, "0.01")
+        XCTAssertEqual(fill.quantity, Decimal(string: "1.5"))
+        XCTAssertEqual(fill.price, Decimal(string: "187.25"))
+        XCTAssertEqual(fill.commission, Decimal(string: "0.01"))
     }
 
     func testDecimalEncodesAsAPlainJSONNumber() throws {

@@ -17,11 +17,11 @@ public struct FDXOptionInstrumentDetails: Sendable, Codable, ParameterConvertibl
     public var contractMultiplier: Int
     public var expirationDate: Date
     public var optionType: OptionType
-    public var strikePrice: String
+    public var strikePrice: Decimal
     public var underlyingFinaticInstrumentId: String
     public var underlyingSymbol: String
 
-    public init(contractMultiplier: Int, expirationDate: Date, optionType: OptionType, strikePrice: String, underlyingFinaticInstrumentId: String, underlyingSymbol: String) {
+    public init(contractMultiplier: Int, expirationDate: Date, optionType: OptionType, strikePrice: Decimal, underlyingFinaticInstrumentId: String, underlyingSymbol: String) {
         self.contractMultiplier = contractMultiplier
         self.expirationDate = expirationDate
         self.optionType = optionType

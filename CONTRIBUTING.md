@@ -20,6 +20,7 @@ hand (generator template overrides live in `templates/swift6`). Everything in
 scripts/generate.sh      # curate spec/finaticapi-v1.json (client profile) and regenerate (Docker)
 scripts/tooling.sh check_drift   # CI gate: the committed tree equals a fresh generation
 swift test               # or: scripts/swift.sh swift test
+scripts/coverage_gate.sh # CI gate: Sources/FinaticClient/Finatic line coverage >= 88% (measured 90.6%); generated code excluded
 mock/run.sh client && scripts/swift.sh -w examples/Smoke sh -c 'swift build && .build/debug/Smoke'
 ```
 

@@ -1,0 +1,27 @@
+{
+  "$comment": "Per-SDK settings for FinaticORG/.github sdk-tooling (see sdk-tooling/README.md). The tooling ref is pinned in .github/workflows/*.yml (tooling_ref), never here.",
+  "profile": "client",
+  "curate": {
+    "variants": [
+      {
+        "profile": "client",
+        "from": "oas31",
+        "output": "client.swift.json",
+        "collapse_scalar_unions": true,
+        "freeform": [
+          "FDXV1Account",
+          "FDXV1Balance",
+          "FDXV1Transaction"
+        ],
+        "freeform_mode": "inline"
+      }
+    ]
+  },
+  "version": {
+    "source": {
+      "file": "Sources/FinaticClient/Finatic/Version.swift",
+      "pattern": "(?m)^    public static let version = \"(?P<v>[^\"]+)\"$"
+    },
+    "mirrors": []
+  }
+}

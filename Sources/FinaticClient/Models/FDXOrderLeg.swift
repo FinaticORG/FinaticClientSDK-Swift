@@ -10,37 +10,41 @@ import Foundation
 /** FDX-style order leg schema for multi-leg orders. */
 public struct FDXOrderLeg: Sendable, Codable, ParameterConvertible, Hashable {
 
-    public var assetType: Assettype
-    public var averageFillPrice: Averagefillprice?
+    /** Asset type Known values: EQUITY, OPTION, CRYPTO, FOREX, FUTURE, FUTURE_OPTION, BOND, CFD, EVENT_CONTRACT. */
+    public var assetType: String
+    public var averageFillPrice: Decimal?
     public var brokerProvidedSymbol: String?
     public var contractCode: String?
-    public var contractMultiplier: Contractmultiplier1?
+    public var contractMultiplier: Decimal?
     public var cryptoBaseSymbol: String?
     public var cryptoQuoteSymbol: String?
     public var expirationDate: Date?
-    public var filledQuantity: Filledquantity?
-    public var futureUnderlyingAssetType: Futureunderlyingassettype?
+    public var filledQuantity: Decimal?
+    public var futureUnderlyingAssetType: String?
     public var instrument: FDXInstrumentDescriptor?
     /** Leg index (0 for single-leg) */
     public var legIndex: Int
-    public var limitPrice: Limitprice?
-    public var notional: Notional2?
+    public var limitPrice: Decimal?
+    public var notional: Decimal?
     public var optionType: String?
-    public var positionIntent: Positionintent?
-    public var quantity: Quantity2
+    public var positionIntent: String?
+    /** Requested quantity */
+    public var quantity: Decimal
     public var quoteCurrency: String?
-    public var remainingQuantity: Remainingquantity?
+    public var remainingQuantity: Decimal?
     /** Symbol or instrument identifier */
     public var securityId: String
-    public var securityIdType: Securityidtype
-    public var side: Side2
-    public var stopPrice: Stopprice?
-    public var strikePrice: Strikeprice1?
-    public var tickSize: Ticksize1?
-    public var tickValue: Tickvalue1?
+    /** Security ID type (SYMBOL, CUSIP, ISIN, etc.) Known values: SYMBOL, CUSIP, ISIN, CONTRACT_CODE. */
+    public var securityIdType: String
+    /** Order side (BUY, SELL) Known values: BUY, SELL, UNKNOWN. */
+    public var side: String
+    public var stopPrice: Decimal?
+    public var strikePrice: Decimal?
+    public var tickSize: Decimal?
+    public var tickValue: Decimal?
     public var underlyingSymbol: String?
 
-    public init(assetType: Assettype, averageFillPrice: Averagefillprice? = nil, brokerProvidedSymbol: String? = nil, contractCode: String? = nil, contractMultiplier: Contractmultiplier1? = nil, cryptoBaseSymbol: String? = nil, cryptoQuoteSymbol: String? = nil, expirationDate: Date? = nil, filledQuantity: Filledquantity? = nil, futureUnderlyingAssetType: Futureunderlyingassettype? = nil, instrument: FDXInstrumentDescriptor? = nil, legIndex: Int, limitPrice: Limitprice? = nil, notional: Notional2? = nil, optionType: String? = nil, positionIntent: Positionintent? = nil, quantity: Quantity2, quoteCurrency: String? = nil, remainingQuantity: Remainingquantity? = nil, securityId: String, securityIdType: Securityidtype, side: Side2, stopPrice: Stopprice? = nil, strikePrice: Strikeprice1? = nil, tickSize: Ticksize1? = nil, tickValue: Tickvalue1? = nil, underlyingSymbol: String? = nil) {
+    public init(assetType: String, averageFillPrice: Decimal? = nil, brokerProvidedSymbol: String? = nil, contractCode: String? = nil, contractMultiplier: Decimal? = nil, cryptoBaseSymbol: String? = nil, cryptoQuoteSymbol: String? = nil, expirationDate: Date? = nil, filledQuantity: Decimal? = nil, futureUnderlyingAssetType: String? = nil, instrument: FDXInstrumentDescriptor? = nil, legIndex: Int, limitPrice: Decimal? = nil, notional: Decimal? = nil, optionType: String? = nil, positionIntent: String? = nil, quantity: Decimal, quoteCurrency: String? = nil, remainingQuantity: Decimal? = nil, securityId: String, securityIdType: String, side: String, stopPrice: Decimal? = nil, strikePrice: Decimal? = nil, tickSize: Decimal? = nil, tickValue: Decimal? = nil, underlyingSymbol: String? = nil) {
         self.assetType = assetType
         self.averageFillPrice = averageFillPrice
         self.brokerProvidedSymbol = brokerProvidedSymbol

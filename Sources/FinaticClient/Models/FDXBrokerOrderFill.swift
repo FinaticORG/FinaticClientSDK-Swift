@@ -10,9 +10,10 @@ import Foundation
 /** FDX-style order fill/execution schema.  Represents individual order executions/fills. */
 public struct FDXBrokerOrderFill: Sendable, Codable, ParameterConvertible, Hashable {
 
-    public var assetType: Assettype
-    public var commission: Commission1?
-    public var contractMultiplier: Contractmultiplier?
+    /** Asset type Known values: EQUITY, OPTION, CRYPTO, FOREX, FUTURE, FUTURE_OPTION, BOND, CFD, EVENT_CONTRACT. */
+    public var assetType: String
+    public var commission: Decimal?
+    public var contractMultiplier: Decimal?
     /** Broker execution timestamp */
     public var executedAt: Date
     public var executionId: String?
@@ -23,19 +24,23 @@ public struct FDXBrokerOrderFill: Sendable, Codable, ParameterConvertible, Hasha
     public var metadata: [String: JSONValue]?
     /** Parent order identifier */
     public var orderId: String
-    public var price: Price
-    public var quantity: Quantity
+    /** Execution price */
+    public var price: Decimal
+    /** Filled quantity */
+    public var quantity: Decimal
     public var quoteCurrency: String?
     /** Security identifier */
     public var securityId: String
-    public var securityIdType: Securityidtype
-    public var side: Side
-    public var tickSize: Ticksize?
-    public var tickValue: Tickvalue?
+    /** Security ID type (SYMBOL, CUSIP, ISIN, etc.) Known values: SYMBOL, CUSIP, ISIN, CONTRACT_CODE. */
+    public var securityIdType: String
+    /** Execution side (BUY, SELL) Known values: BUY, SELL, UNKNOWN. */
+    public var side: String
+    public var tickSize: Decimal?
+    public var tickValue: Decimal?
     public var tradeId: String?
     public var venue: String?
 
-    public init(assetType: Assettype, commission: Commission1? = nil, contractMultiplier: Contractmultiplier? = nil, executedAt: Date, executionId: String? = nil, fillId: String, instrument: FDXInstrumentDescriptor? = nil, legId: String? = nil, metadata: [String: JSONValue]? = nil, orderId: String, price: Price, quantity: Quantity, quoteCurrency: String? = nil, securityId: String, securityIdType: Securityidtype, side: Side, tickSize: Ticksize? = nil, tickValue: Tickvalue? = nil, tradeId: String? = nil, venue: String? = nil) {
+    public init(assetType: String, commission: Decimal? = nil, contractMultiplier: Decimal? = nil, executedAt: Date, executionId: String? = nil, fillId: String, instrument: FDXInstrumentDescriptor? = nil, legId: String? = nil, metadata: [String: JSONValue]? = nil, orderId: String, price: Decimal, quantity: Decimal, quoteCurrency: String? = nil, securityId: String, securityIdType: String, side: String, tickSize: Decimal? = nil, tickValue: Decimal? = nil, tradeId: String? = nil, venue: String? = nil) {
         self.assetType = assetType
         self.commission = commission
         self.contractMultiplier = contractMultiplier

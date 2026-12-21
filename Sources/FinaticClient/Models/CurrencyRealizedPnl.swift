@@ -13,16 +13,16 @@ public struct CurrencyRealizedPnl: Sendable, Codable, ParameterConvertible, Hash
     public var bySymbol: [SymbolRealizedPnl]
     public var coverage: RealizedPnlCoverage?
     public var currency: String?
-    public var fees: Double?
-    public var grossRealizedPnl: Double?
+    public var fees: Decimal?
+    public var grossRealizedPnl: Decimal?
     /** Net realized P&L of instruments whose history is incomplete (not reconciled); not included in realizedPnl. */
-    public var partialRealizedPnl: Double
-    public var realizedPnl: Double?
+    public var partialRealizedPnl: Decimal
+    public var realizedPnl: Decimal?
     public var stats: TradeStats
     /** Most recent closing trades in the period (at most 500). */
     public var trades: [RealizedTrade]
 
-    public init(byPeriod: [PeriodRealizedPnl], bySymbol: [SymbolRealizedPnl], coverage: RealizedPnlCoverage? = nil, currency: String?, fees: Double?, grossRealizedPnl: Double?, partialRealizedPnl: Double, realizedPnl: Double?, stats: TradeStats, trades: [RealizedTrade]) {
+    public init(byPeriod: [PeriodRealizedPnl], bySymbol: [SymbolRealizedPnl], coverage: RealizedPnlCoverage? = nil, currency: String?, fees: Decimal?, grossRealizedPnl: Decimal?, partialRealizedPnl: Decimal, realizedPnl: Decimal?, stats: TradeStats, trades: [RealizedTrade]) {
         self.byPeriod = byPeriod
         self.bySymbol = bySymbol
         self.coverage = coverage

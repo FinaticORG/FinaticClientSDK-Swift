@@ -13,3 +13,8 @@ additionalProperties:
   swiftPackagePath: Sources/FinaticClient
   hideGenerationTimestamp: true
   disallowAdditionalPropertiesIfNotPresent: false
+# Money is never a binary float (COV15-04): every JSON number is a Foundation Decimal.
+typeMappings:
+  number: Decimal
+  double: Decimal
+  float: Decimal

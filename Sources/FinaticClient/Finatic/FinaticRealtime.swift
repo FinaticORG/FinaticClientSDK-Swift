@@ -31,7 +31,8 @@ public struct FinaticRealtimeMessage: Sendable, Equatable {
 /// Missed events could not be replayed: reload accounts, balances, positions and orders through REST.
 public struct FinaticRealtimeResumeGap: Sendable, Equatable {
     public let fromSequence: Int
-    public let earliestSequence: Int
+    /// `nil` when the server has nothing buffered.
+    public let earliestSequence: Int?
     public let latestSequence: Int
 }
 
@@ -67,10 +68,13 @@ public typealias FinaticRealtimeSocketFactory = @Sendable (URL) async throws -> 
 
 /// Default socket: `URLSessionWebSocketTask`.
 final class FinaticURLSessionSocket: FinaticRealtimeSocket, @unchecked Sendable {
+    // The session must outlive the task: if it is released first, URLSession drops the TCP
+    // connection without the close handshake and the server sees 1006 instead of our 1000.
+    private let session = URLSession(configuration: .ephemeral)
     private let task: URLSessionWebSocketTask
 
     init(url: URL) {
-        task = URLSession(configuration: .ephemeral).webSocketTask(with: url)
+        task = session.webSocketTask(with: url)
         task.resume()
     }
 
@@ -91,7 +95,21 @@ final class FinaticURLSessionSocket: FinaticRealtimeSocket, @unchecked Sendable 
 
     func close(code: Int) async {
         task.cancel(with: URLSessionWebSocketTask.CloseCode(rawValue: code) ?? .normalClosure, reason: nil)
+        // The close frame is flushed asynchronously: wait (at most 1 s) for the close handshake to end
+        // before the session is released, or the server sees the TCP connection drop (1006).
+        for _ in 0..<20 where task.state != .completed {
+            try? await Task.sleep(nanoseconds: 50_000_000)
+        }
+        session.finishTasksAndInvalidate()
     }
+}
+
+/// Ids of subscriptions whose `unsubscribe()` ran, in call order.
+private final class RemovalQueue: @unchecked Sendable {
+    private let lock = NSLock()
+    private var ids: [String] = []
+    func push(_ id: String) { lock.locked { ids.append(id) } }
+    func drain() -> [String] { lock.locked { let all = ids; ids = []; return all } }
 }
 
 /// Get one with `finatic.realtime()`.
@@ -101,6 +119,10 @@ public actor FinaticRealtimeClient {
     public static let backoffBase: TimeInterval = 0.5
     public static let backoffMax: TimeInterval = 30
     static let dedupeCapacity = 1000
+    /// Frames per second the server accepts when `ready` carries no `limits.maxMessagesPerSecond`.
+    static let defaultMessagesPerSecond = 10
+    /// Added to the one-second window so a frame never lands inside the server's window.
+    static let pacingMargin: TimeInterval = 0.05
     static let fatalTicketStatuses: Set<Int> = [400, 401, 403, 404, 422]
 
     public typealias Handler = @Sendable (FinaticRealtimeMessage) throws -> Void
@@ -116,6 +138,7 @@ public actor FinaticRealtimeClient {
     private let socketFactory: FinaticRealtimeSocketFactory
     private let sleep: @Sendable (TimeInterval) async throws -> Void
     private let random: @Sendable () -> Double
+    private let pendingRemovals = RemovalQueue()
 
     private var subscriptions: [String: Active] = [:]
     private var order: [String] = []
@@ -137,8 +160,10 @@ public actor FinaticRealtimeClient {
     private var nextSubscriptionId = 1
     private var lastSequence: Int?
     private var pendingPings = 0
+    private var messagesPerSecond = FinaticRealtimeClient.defaultMessagesPerSecond
     private var tasks: [Task<Void, Never>] = []
     private var pingTask: Task<Void, Never>?
+    private var pumpTask: Task<Void, Never>?
 
     /// - Parameters:
     ///   - getTicket: fetches a fresh one-time ticket; called on every connect.
@@ -176,9 +201,12 @@ public actor FinaticRealtimeClient {
         } else if status == .idle || status == .closed || status == .error {
             startConnect()
         }
+        let removals = pendingRemovals
         return FinaticRealtimeSubscription(id: id, remove: { [weak self] in
+            // `unsubscribe()` is synchronous: queue the id, then drain in call order (separate Tasks may start in any order).
+            removals.push(id)
             guard let self else { return }
-            Task { await self.unsubscribe(id) }
+            Task { await self.drainRemovals() }
         })
     }
 
@@ -233,6 +261,10 @@ public actor FinaticRealtimeClient {
 
     // MARK: Lifecycle
 
+    private func drainRemovals() {
+        for id in pendingRemovals.drain() { unsubscribe(id) }
+    }
+
     private func unsubscribe(_ id: String) {
         guard subscriptions.removeValue(forKey: id) != nil else { return }
         order.removeAll { $0 == id }
@@ -244,7 +276,7 @@ public actor FinaticRealtimeClient {
     }
 
     private func closeAll() {
-        teardown()
+        teardown(flush: true)
         attempt = 0
         lastSequence = nil
         seen = []
@@ -252,18 +284,32 @@ public actor FinaticRealtimeClient {
         setStatus(.closed)
     }
 
-    private func teardown() {
+    /// - Parameter flush: the client is closing the socket itself (not replacing a failed one), so frames already
+    ///   queued (an `unsubscribe` just before the last one) are sent before the close frame.
+    private func teardown(flush: Bool = false) {
         generation += 1
         ready = false
-        for task in tasks { task.cancel() }
+        // The read loop is parked in URLSessionWebSocketTask.receive(), which is cancellation-aware:
+        // cancelling its Task cancels the socket task without a close frame (the server sees 1006).
+        // So the read loop is cancelled only after the socket has been closed with its code.
+        let readers = tasks
         tasks = []
         pingTask?.cancel()
         pingTask = nil
+        let sender = pumpTask
+        pumpTask = nil
+        if !flush { sender?.cancel() }
         outbox?.finish()
         outbox = nil
         if let socket {
             self.socket = nil
-            Task { await socket.close(code: 1000) }
+            Task {
+                if flush { await sender?.value }
+                await socket.close(code: 1000)
+                for task in readers { task.cancel() }
+            }
+        } else {
+            for task in readers { task.cancel() }
         }
     }
 
@@ -283,9 +329,8 @@ public actor FinaticRealtimeClient {
             return
         }
         guard gen == generation else { return }
-        let base = ticket.url
-        let encoded = ticket.ticket.addingPercentEncoding(withAllowedCharacters: .alphanumerics.union(CharacterSet(charactersIn: "-._~"))) ?? ticket.ticket
-        guard let url = URL(string: "\(base)\(base.contains("?") ? "&" : "?")ticket=\(encoded)") else {
+        // The ticket goes in the first message, never in the URL (proxy and access logs).
+        guard let url = URL(string: ticket.url) else {
             return fail(.realtime(code: nil, message: "Realtime ticket URL is invalid", subscriptionId: nil))
         }
         let opened: any FinaticRealtimeSocket
@@ -302,9 +347,9 @@ public actor FinaticRealtimeClient {
         socket = opened
         let (stream, continuation) = AsyncStream<String>.makeStream()
         outbox = continuation
-        tasks.append(Task {
-            for await text in stream { try? await opened.send(text) }
-        })
+        messagesPerSecond = Self.defaultMessagesPerSecond
+        send(["type": "auth", "ticket": ticket.ticket])
+        pumpTask = Task { await self.pump(stream, to: opened) }
         tasks.append(Task { [weak self] in
             var code = 1006
             do {
@@ -317,6 +362,27 @@ public actor FinaticRealtimeClient {
             } catch {}
             await self?.handleClose(code, gen: gen)
         })
+    }
+
+    /// Sends the queued frames in order, never more than `messagesPerSecond` in any one-second window (plus a
+    /// margin): the server drops the excess with `rate_limited`. The history belongs to this socket.
+    private func pump(_ stream: AsyncStream<String>, to socket: any FinaticRealtimeSocket) async {
+        let clock = ContinuousClock()
+        var sentAt: [ContinuousClock.Instant] = []
+        let window = Duration.seconds(1) + .milliseconds(Int(Self.pacingMargin * 1000))
+        for await text in stream {
+            let limit = messagesPerSecond
+            while sentAt.count >= limit {
+                let oldest = sentAt[sentAt.count - limit]
+                let wait = window - (clock.now - oldest)
+                if wait <= .zero { break }
+                do { try await Task.sleep(for: wait) } catch { return }
+            }
+            if Task.isCancelled { return }
+            sentAt.append(clock.now)
+            if sentAt.count > limit * 2 { sentAt.removeFirst(sentAt.count - limit) }
+            try? await socket.send(text)
+        }
     }
 
     private func handleTicketFailure(_ error: Error) {
@@ -391,28 +457,41 @@ public actor FinaticRealtimeClient {
     private static func number(_ value: JSONValue?) -> Double? {
         switch value {
         case let .int(n)?: return Double(n)
-        case let .double(n)?: return n
+        case let .decimal(n)?: return NSDecimalNumber(decimal: n).doubleValue
         default: return nil
         }
     }
 
-    private static func int(_ value: JSONValue?) -> Int? { number(value).map { Int($0) } }
+    /// A stream position: an integer >= 0 (a whole JSON number such as `7.0` counts; a bool, string or fraction does not).
+    private static func sequence(_ value: JSONValue?) -> Int? {
+        switch value {
+        case let .int(n)? where n >= 0: return n
+        case let .decimal(n)? where n >= 0 && n < 9_007_199_254_740_992 && Decimal(NSDecimalNumber(decimal: n).intValue) == n: return NSDecimalNumber(decimal: n).intValue
+        default: return nil
+        }
+    }
 
     private func handleReady(_ frame: [String: JSONValue]) {
         ready = true
         attempt = 0
+        messagesPerSecond = Self.defaultMessagesPerSecond
+        if case let .dictionary(limits)? = frame["limits"], case let .int(perSecond)? = limits["maxMessagesPerSecond"], perSecond > 0 {
+            messagesPerSecond = perSecond
+        }
         for id in order { if let active = subscriptions[id] { sendSubscribe(active) } }
         if let last = lastSequence {
             send(["type": "resume", "fromSequence": last])
         } else {
-            lastSequence = Self.int(frame["latestSequence"]) ?? 0
+            lastSequence = Self.sequence(frame["latestSequence"]) ?? 0
         }
-        startPing(Self.number(frame["heartbeatSeconds"]) ?? Self.pingInterval)
+        let heartbeat = Self.number(frame["heartbeatSeconds"])
+        startPing(heartbeat.flatMap { $0 > 0 && $0.isFinite ? $0 : nil } ?? Self.pingInterval)
         setStatus(.open)
     }
 
     private func handleEvent(_ frame: [String: JSONValue]) {
-        guard let sequence = Self.int(frame["sequence"]),
+        // A malformed frame is ignored whole: it must not move the resume position.
+        guard let sequence = Self.sequence(frame["sequence"]),
               case let .string(subscriptionId)? = frame["subscriptionId"],
               case let .dictionary(event)? = frame["event"] else { return }
         lastSequence = max(lastSequence ?? 0, sequence)
@@ -437,9 +516,16 @@ public actor FinaticRealtimeClient {
     }
 
     private func handleResumeGap(_ frame: [String: JSONValue]) {
-        let gap = FinaticRealtimeResumeGap(fromSequence: Self.int(frame["fromSequence"]) ?? 0,
-                                           earliestSequence: Self.int(frame["earliestSequence"]) ?? 0,
-                                           latestSequence: Self.int(frame["latestSequence"]) ?? 0)
+        let earliest: Int?
+        switch frame["earliestSequence"] {
+        case .null?: earliest = nil
+        case let value?:
+            guard let sequence = Self.sequence(value) else { return }
+            earliest = sequence
+        case nil: return
+        }
+        guard let from = Self.sequence(frame["fromSequence"]), let latest = Self.sequence(frame["latestSequence"]) else { return }
+        let gap = FinaticRealtimeResumeGap(fromSequence: from, earliestSequence: earliest, latestSequence: latest)
         // The app reloads state now; later resumes start from the live position.
         lastSequence = max(lastSequence ?? 0, gap.latestSequence)
         for listener in gapListeners.values { listener(gap) }

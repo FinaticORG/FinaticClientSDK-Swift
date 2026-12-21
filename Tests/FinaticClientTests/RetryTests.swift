@@ -86,6 +86,25 @@ final class RetryTests: XCTestCase {
         }
     }
 
+    func testPermanentNetworkErrorsAreNotRetried() async {
+        for code in [URLError.Code.badURL, .secureConnectionFailed, .serverCertificateUntrusted, .cancelled] {
+            sequence(Array(repeating: Stub(error: URLError(code)), count: 5))
+            do { _ = try await portal(makeClient()); XCTFail("\(code)") } catch {}
+            XCTAssertEqual(StubProtocol.recorded.count, 1, "\(code) was retried")
+        }
+    }
+
+    func testRetryAfterRejectsNonFiniteAndExponentValues() {
+        for value in ["nan", "NaN", "inf", "-inf", "infinity", "1e30", "+5", "-5", "0x10"] {
+            XCTAssertNil(FinaticRetryPolicy.parseRetryAfter(value), value)
+        }
+        XCTAssertEqual(FinaticRetryPolicy.parseRetryAfter("1.5"), 1.5)
+    }
+
+    func testCancellationIsATransportErrorNotAnInvalidResponse() {
+        XCTAssertEqual(FinaticError.from(CancellationError()), .transport(message: "The request was cancelled"))
+    }
+
     func testPolicyHelpers() {
         XCTAssertTrue(FinaticRetryPolicy.isRetryable(method: "GET", headers: [:]))
         XCTAssertFalse(FinaticRetryPolicy.isRetryable(method: "POST", headers: [:]))

@@ -72,6 +72,130 @@ open class AccountsAPI {
     }
 
     /**
+     Do Not Exercise Account Position
+     
+     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
+     - parameter positionId: (path) Broker position or contract id from GET positions. 
+     - parameter idempotencyKey: (header)  
+     - parameter broker: (query) Optional broker id hint; must match account grant if set. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: FDXPositionActionResultEnvelope
+     */
+    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+    open class func doNotExercisePosition(accountId: UUID, positionId: String, idempotencyKey: String, broker: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> FDXPositionActionResultEnvelope {
+        return try await doNotExercisePositionWithRequestBuilder(accountId: accountId, positionId: positionId, idempotencyKey: idempotencyKey, broker: broker, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    }
+
+    /**
+     Do Not Exercise Account Position
+     - POST /api/v1/accounts/{accountId}/positions/{position_id}/do-not-exercise
+     - Tell the broker not to auto-exercise an option position.
+     - API Key:
+       - type: apiKey x-session-id (HEADER)
+       - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
+     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
+     - parameter positionId: (path) Broker position or contract id from GET positions. 
+     - parameter idempotencyKey: (header)  
+     - parameter broker: (query) Optional broker id hint; must match account grant if set. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: RequestBuilder<FDXPositionActionResultEnvelope> 
+     */
+    open class func doNotExercisePositionWithRequestBuilder(accountId: UUID, positionId: String, idempotencyKey: String, broker: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<FDXPositionActionResultEnvelope> {
+        var localVariablePath = "/api/v1/accounts/{accountId}/positions/{position_id}/do-not-exercise"
+        let accountIdPreEscape = "\(APIHelper.mapValueToPathItem(accountId))"
+        let accountIdPostEscape = accountIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{accountId}", with: accountIdPostEscape, options: .literal, range: nil)
+        let positionIdPreEscape = "\(APIHelper.mapValueToPathItem(positionId))"
+        let positionIdPostEscape = positionIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{position_id}", with: positionIdPostEscape, options: .literal, range: nil)
+        let localVariableURLString = apiConfiguration.basePath + localVariablePath
+        let localVariableParameters: [String: any Sendable]? = nil
+
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "broker": (wrappedValue: broker?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+        ])
+
+        let localVariableNillableHeaders: [String: (any Sendable)?] = [
+            "Idempotency-Key": idempotencyKey.asParameter(codableHelper: apiConfiguration.codableHelper),
+            "X-Finatic-Environment": xFinaticEnvironment?.asParameter(codableHelper: apiConfiguration.codableHelper),
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<FDXPositionActionResultEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "POST", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
+    }
+
+    /**
+     Exercise Account Position
+     
+     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
+     - parameter positionId: (path) Broker position or contract id from GET positions. 
+     - parameter idempotencyKey: (header)  
+     - parameter broker: (query) Optional broker id hint; must match account grant if set. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: FDXPositionActionResultEnvelope
+     */
+    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+    open class func exercisePosition(accountId: UUID, positionId: String, idempotencyKey: String, broker: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> FDXPositionActionResultEnvelope {
+        return try await exercisePositionWithRequestBuilder(accountId: accountId, positionId: positionId, idempotencyKey: idempotencyKey, broker: broker, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    }
+
+    /**
+     Exercise Account Position
+     - POST /api/v1/accounts/{accountId}/positions/{position_id}/exercise
+     - Exercise a long option position (needs trading permission).
+     - API Key:
+       - type: apiKey x-session-id (HEADER)
+       - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
+     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
+     - parameter positionId: (path) Broker position or contract id from GET positions. 
+     - parameter idempotencyKey: (header)  
+     - parameter broker: (query) Optional broker id hint; must match account grant if set. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: RequestBuilder<FDXPositionActionResultEnvelope> 
+     */
+    open class func exercisePositionWithRequestBuilder(accountId: UUID, positionId: String, idempotencyKey: String, broker: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<FDXPositionActionResultEnvelope> {
+        var localVariablePath = "/api/v1/accounts/{accountId}/positions/{position_id}/exercise"
+        let accountIdPreEscape = "\(APIHelper.mapValueToPathItem(accountId))"
+        let accountIdPostEscape = accountIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{accountId}", with: accountIdPostEscape, options: .literal, range: nil)
+        let positionIdPreEscape = "\(APIHelper.mapValueToPathItem(positionId))"
+        let positionIdPostEscape = positionIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{position_id}", with: positionIdPostEscape, options: .literal, range: nil)
+        let localVariableURLString = apiConfiguration.basePath + localVariablePath
+        let localVariableParameters: [String: any Sendable]? = nil
+
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "broker": (wrappedValue: broker?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+        ])
+
+        let localVariableNillableHeaders: [String: (any Sendable)?] = [
+            "Idempotency-Key": idempotencyKey.asParameter(codableHelper: apiConfiguration.codableHelper),
+            "X-Finatic-Environment": xFinaticEnvironment?.asParameter(codableHelper: apiConfiguration.codableHelper),
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<FDXPositionActionResultEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "POST", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
+    }
+
+    /**
      Get Account
      
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
@@ -125,13 +249,14 @@ open class AccountsAPI {
      
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter asOf: (query) Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: AccountAllocationEnvelope
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func getAccountAllocation(accountId: UUID, asOf: Date? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> AccountAllocationEnvelope {
-        return try await getAccountAllocationWithRequestBuilder(accountId: accountId, asOf: asOf, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    open class func getAccountAllocation(accountId: UUID, asOf: Date? = nil, baseCurrency: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> AccountAllocationEnvelope {
+        return try await getAccountAllocationWithRequestBuilder(accountId: accountId, asOf: asOf, baseCurrency: baseCurrency, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
@@ -146,11 +271,12 @@ open class AccountsAPI {
        - name: FinaticSessionBearer
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter asOf: (query) Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<AccountAllocationEnvelope> 
      */
-    open class func getAccountAllocationWithRequestBuilder(accountId: UUID, asOf: Date? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<AccountAllocationEnvelope> {
+    open class func getAccountAllocationWithRequestBuilder(accountId: UUID, asOf: Date? = nil, baseCurrency: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<AccountAllocationEnvelope> {
         var localVariablePath = "/api/v1/accounts/{accountId}/allocation"
         let accountIdPreEscape = "\(APIHelper.mapValueToPathItem(accountId))"
         let accountIdPostEscape = accountIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
@@ -161,6 +287,7 @@ open class AccountsAPI {
         var localVariableUrlComponents = URLComponents(string: localVariableURLString)
         localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
             "asOf": (wrappedValue: asOf?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "baseCurrency": (wrappedValue: baseCurrency?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
         ])
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
@@ -175,18 +302,131 @@ open class AccountsAPI {
     }
 
     /**
-     Get Account Realized Pnl
+     Get Account Trading Behavior
      
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter startDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      - parameter endDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
+     - returns: TradingBehaviorEnvelope
+     */
+    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+    open class func getAccountBehaviorAnalytics(accountId: UUID, startDate: Date? = nil, endDate: Date? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> TradingBehaviorEnvelope {
+        return try await getAccountBehaviorAnalyticsWithRequestBuilder(accountId: accountId, startDate: startDate, endDate: endDate, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    }
+
+    /**
+     Get Account Trading Behavior
+     - GET /api/v1/accounts/{accountId}/analytics/behavior
+     - API Key:
+       - type: apiKey x-session-id (HEADER)
+       - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
+     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
+     - parameter startDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     - parameter endDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: RequestBuilder<TradingBehaviorEnvelope> 
+     */
+    open class func getAccountBehaviorAnalyticsWithRequestBuilder(accountId: UUID, startDate: Date? = nil, endDate: Date? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<TradingBehaviorEnvelope> {
+        var localVariablePath = "/api/v1/accounts/{accountId}/analytics/behavior"
+        let accountIdPreEscape = "\(APIHelper.mapValueToPathItem(accountId))"
+        let accountIdPostEscape = accountIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{accountId}", with: accountIdPostEscape, options: .literal, range: nil)
+        let localVariableURLString = apiConfiguration.basePath + localVariablePath
+        let localVariableParameters: [String: any Sendable]? = nil
+
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "startDate": (wrappedValue: startDate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "endDate": (wrappedValue: endDate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+        ])
+
+        let localVariableNillableHeaders: [String: (any Sendable)?] = [
+            "X-Finatic-Environment": xFinaticEnvironment?.asParameter(codableHelper: apiConfiguration.codableHelper),
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<TradingBehaviorEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
+    }
+
+    /**
+     Get Account Concentration
+     
+     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
+     - parameter asOf: (query) Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     - parameter top: (query) How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: PositionConcentrationEnvelope
+     */
+    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+    open class func getAccountConcentrationAnalytics(accountId: UUID, asOf: Date? = nil, top: Int? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> PositionConcentrationEnvelope {
+        return try await getAccountConcentrationAnalyticsWithRequestBuilder(accountId: accountId, asOf: asOf, top: top, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    }
+
+    /**
+     Get Account Concentration
+     - GET /api/v1/accounts/{accountId}/analytics/concentration
+     - API Key:
+       - type: apiKey x-session-id (HEADER)
+       - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
+     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
+     - parameter asOf: (query) Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     - parameter top: (query) How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: RequestBuilder<PositionConcentrationEnvelope> 
+     */
+    open class func getAccountConcentrationAnalyticsWithRequestBuilder(accountId: UUID, asOf: Date? = nil, top: Int? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<PositionConcentrationEnvelope> {
+        var localVariablePath = "/api/v1/accounts/{accountId}/analytics/concentration"
+        let accountIdPreEscape = "\(APIHelper.mapValueToPathItem(accountId))"
+        let accountIdPostEscape = accountIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{accountId}", with: accountIdPostEscape, options: .literal, range: nil)
+        let localVariableURLString = apiConfiguration.basePath + localVariablePath
+        let localVariableParameters: [String: any Sendable]? = nil
+
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "asOf": (wrappedValue: asOf?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "top": (wrappedValue: top?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+        ])
+
+        let localVariableNillableHeaders: [String: (any Sendable)?] = [
+            "X-Finatic-Environment": xFinaticEnvironment?.asParameter(codableHelper: apiConfiguration.codableHelper),
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<PositionConcentrationEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
+    }
+
+    /**
+     Get Account Realized Pnl
+     
+     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
+     - parameter startDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     - parameter endDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
      - returns: AccountRealizedPnlEnvelope
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func getAccountRealizedPnl(accountId: UUID, startDate: Date? = nil, endDate: Date? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> AccountRealizedPnlEnvelope {
-        return try await getAccountRealizedPnlWithRequestBuilder(accountId: accountId, startDate: startDate, endDate: endDate, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    open class func getAccountRealizedPnl(accountId: UUID, startDate: Date? = nil, endDate: Date? = nil, baseCurrency: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> AccountRealizedPnlEnvelope {
+        return try await getAccountRealizedPnlWithRequestBuilder(accountId: accountId, startDate: startDate, endDate: endDate, baseCurrency: baseCurrency, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
@@ -202,11 +442,12 @@ open class AccountsAPI {
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter startDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      - parameter endDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<AccountRealizedPnlEnvelope> 
      */
-    open class func getAccountRealizedPnlWithRequestBuilder(accountId: UUID, startDate: Date? = nil, endDate: Date? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<AccountRealizedPnlEnvelope> {
+    open class func getAccountRealizedPnlWithRequestBuilder(accountId: UUID, startDate: Date? = nil, endDate: Date? = nil, baseCurrency: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<AccountRealizedPnlEnvelope> {
         var localVariablePath = "/api/v1/accounts/{accountId}/realized-pnl"
         let accountIdPreEscape = "\(APIHelper.mapValueToPathItem(accountId))"
         let accountIdPostEscape = accountIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
@@ -218,6 +459,7 @@ open class AccountsAPI {
         localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
             "startDate": (wrappedValue: startDate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
             "endDate": (wrappedValue: endDate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "baseCurrency": (wrappedValue: baseCurrency?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
         ])
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
@@ -232,26 +474,24 @@ open class AccountsAPI {
     }
 
     /**
-     List Account Resource
+     Get Account Risk Adjusted Returns
      
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
-     - parameter resource: (path)  
-     - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
-     - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
+     - parameter startDate: (query) First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     - parameter endDate: (query) Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     - parameter riskFreeRate: (query) Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
-     - returns: ObjectListEnvelope
+     - returns: RiskAdjustedReturnsEnvelope
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func getAccountResource(accountId: UUID, resource: String, limit: Int? = nil, offset: Int? = nil, pageToken: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> ObjectListEnvelope {
-        return try await getAccountResourceWithRequestBuilder(accountId: accountId, resource: resource, limit: limit, offset: offset, pageToken: pageToken, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    open class func getAccountRiskAdjustedAnalytics(accountId: UUID, startDate: Date? = nil, endDate: Date? = nil, riskFreeRate: Decimal? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> RiskAdjustedReturnsEnvelope {
+        return try await getAccountRiskAdjustedAnalyticsWithRequestBuilder(accountId: accountId, startDate: startDate, endDate: endDate, riskFreeRate: riskFreeRate, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
-     List Account Resource
-     - GET /api/v1/accounts/{accountId}/{resource}
-     - List account-scoped balances, positions, transactions, or orders.
+     Get Account Risk Adjusted Returns
+     - GET /api/v1/accounts/{accountId}/analytics/risk-adjusted
      - API Key:
        - type: apiKey x-session-id (HEADER)
        - name: FinaticSession
@@ -259,30 +499,26 @@ open class AccountsAPI {
        - type: http
        - name: FinaticSessionBearer
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
-     - parameter resource: (path)  
-     - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
-     - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
+     - parameter startDate: (query) First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     - parameter endDate: (query) Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     - parameter riskFreeRate: (query) Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
-     - returns: RequestBuilder<ObjectListEnvelope> 
+     - returns: RequestBuilder<RiskAdjustedReturnsEnvelope> 
      */
-    open class func getAccountResourceWithRequestBuilder(accountId: UUID, resource: String, limit: Int? = nil, offset: Int? = nil, pageToken: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<ObjectListEnvelope> {
-        var localVariablePath = "/api/v1/accounts/{accountId}/{resource}"
+    open class func getAccountRiskAdjustedAnalyticsWithRequestBuilder(accountId: UUID, startDate: Date? = nil, endDate: Date? = nil, riskFreeRate: Decimal? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<RiskAdjustedReturnsEnvelope> {
+        var localVariablePath = "/api/v1/accounts/{accountId}/analytics/risk-adjusted"
         let accountIdPreEscape = "\(APIHelper.mapValueToPathItem(accountId))"
         let accountIdPostEscape = accountIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
         localVariablePath = localVariablePath.replacingOccurrences(of: "{accountId}", with: accountIdPostEscape, options: .literal, range: nil)
-        let resourcePreEscape = "\(APIHelper.mapValueToPathItem(resource))"
-        let resourcePostEscape = resourcePreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
-        localVariablePath = localVariablePath.replacingOccurrences(of: "{resource}", with: resourcePostEscape, options: .literal, range: nil)
         let localVariableURLString = apiConfiguration.basePath + localVariablePath
         let localVariableParameters: [String: any Sendable]? = nil
 
         var localVariableUrlComponents = URLComponents(string: localVariableURLString)
         localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
-            "limit": (wrappedValue: limit?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
-            "offset": (wrappedValue: offset?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
-            "pageToken": (wrappedValue: pageToken?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "startDate": (wrappedValue: startDate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "endDate": (wrappedValue: endDate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "riskFreeRate": (wrappedValue: riskFreeRate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
         ])
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
@@ -291,7 +527,7 @@ open class AccountsAPI {
 
         let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
 
-        let localVariableRequestBuilder: RequestBuilder<ObjectListEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
+        let localVariableRequestBuilder: RequestBuilder<RiskAdjustedReturnsEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
 
         return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
     }
@@ -302,13 +538,14 @@ open class AccountsAPI {
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter startDate: (query) First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      - parameter endDate: (query) Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: AccountValueHistoryEnvelope
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func getAccountValueHistory(accountId: UUID, startDate: Date? = nil, endDate: Date? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> AccountValueHistoryEnvelope {
-        return try await getAccountValueHistoryWithRequestBuilder(accountId: accountId, startDate: startDate, endDate: endDate, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    open class func getAccountValueHistory(accountId: UUID, startDate: Date? = nil, endDate: Date? = nil, baseCurrency: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> AccountValueHistoryEnvelope {
+        return try await getAccountValueHistoryWithRequestBuilder(accountId: accountId, startDate: startDate, endDate: endDate, baseCurrency: baseCurrency, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
@@ -324,11 +561,12 @@ open class AccountsAPI {
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter startDate: (query) First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      - parameter endDate: (query) Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<AccountValueHistoryEnvelope> 
      */
-    open class func getAccountValueHistoryWithRequestBuilder(accountId: UUID, startDate: Date? = nil, endDate: Date? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<AccountValueHistoryEnvelope> {
+    open class func getAccountValueHistoryWithRequestBuilder(accountId: UUID, startDate: Date? = nil, endDate: Date? = nil, baseCurrency: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<AccountValueHistoryEnvelope> {
         var localVariablePath = "/api/v1/accounts/{accountId}/history"
         let accountIdPreEscape = "\(APIHelper.mapValueToPathItem(accountId))"
         let accountIdPostEscape = accountIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
@@ -340,6 +578,7 @@ open class AccountsAPI {
         localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
             "startDate": (wrappedValue: startDate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
             "endDate": (wrappedValue: endDate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "baseCurrency": (wrappedValue: baseCurrency?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
         ])
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
@@ -359,20 +598,22 @@ open class AccountsAPI {
     public enum AccountMode_getAllocation: String, Sendable, CaseIterable {
         case live = "live"
         case paper = "paper"
+        case all = "all"
     }
 
     /**
      Get Accounts Allocation
      
      - parameter asOf: (query) Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
+     - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: AccountAllocationEnvelope
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func getAllocation(asOf: Date? = nil, accountMode: AccountMode_getAllocation? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> AccountAllocationEnvelope {
-        return try await getAllocationWithRequestBuilder(asOf: asOf, accountMode: accountMode, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    open class func getAllocation(asOf: Date? = nil, accountMode: AccountMode_getAllocation? = nil, baseCurrency: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> AccountAllocationEnvelope {
+        return try await getAllocationWithRequestBuilder(asOf: asOf, accountMode: accountMode, baseCurrency: baseCurrency, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
@@ -386,12 +627,13 @@ open class AccountsAPI {
        - type: http
        - name: FinaticSessionBearer
      - parameter asOf: (query) Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
+     - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<AccountAllocationEnvelope> 
      */
-    open class func getAllocationWithRequestBuilder(asOf: Date? = nil, accountMode: AccountMode_getAllocation? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<AccountAllocationEnvelope> {
+    open class func getAllocationWithRequestBuilder(asOf: Date? = nil, accountMode: AccountMode_getAllocation? = nil, baseCurrency: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<AccountAllocationEnvelope> {
         let localVariablePath = "/api/v1/accounts/allocation"
         let localVariableURLString = apiConfiguration.basePath + localVariablePath
         let localVariableParameters: [String: any Sendable]? = nil
@@ -400,6 +642,7 @@ open class AccountsAPI {
         localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
             "asOf": (wrappedValue: asOf?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
             "accountMode": (wrappedValue: accountMode?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "baseCurrency": (wrappedValue: baseCurrency?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
         ])
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
@@ -409,6 +652,132 @@ open class AccountsAPI {
         let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
 
         let localVariableRequestBuilder: RequestBuilder<AccountAllocationEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
+    }
+
+    /**
+     * enum for parameter accountMode
+     */
+    public enum AccountMode_getBehaviorAnalytics: String, Sendable, CaseIterable {
+        case live = "live"
+        case paper = "paper"
+        case all = "all"
+    }
+
+    /**
+     Get Accounts Trading Behavior
+     
+     - parameter startDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     - parameter endDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: TradingBehaviorEnvelope
+     */
+    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+    open class func getBehaviorAnalytics(startDate: Date? = nil, endDate: Date? = nil, accountMode: AccountMode_getBehaviorAnalytics? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> TradingBehaviorEnvelope {
+        return try await getBehaviorAnalyticsWithRequestBuilder(startDate: startDate, endDate: endDate, accountMode: accountMode, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    }
+
+    /**
+     Get Accounts Trading Behavior
+     - GET /api/v1/accounts/analytics/behavior
+     - API Key:
+       - type: apiKey x-session-id (HEADER)
+       - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
+     - parameter startDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     - parameter endDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: RequestBuilder<TradingBehaviorEnvelope> 
+     */
+    open class func getBehaviorAnalyticsWithRequestBuilder(startDate: Date? = nil, endDate: Date? = nil, accountMode: AccountMode_getBehaviorAnalytics? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<TradingBehaviorEnvelope> {
+        let localVariablePath = "/api/v1/accounts/analytics/behavior"
+        let localVariableURLString = apiConfiguration.basePath + localVariablePath
+        let localVariableParameters: [String: any Sendable]? = nil
+
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "startDate": (wrappedValue: startDate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "endDate": (wrappedValue: endDate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "accountMode": (wrappedValue: accountMode?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+        ])
+
+        let localVariableNillableHeaders: [String: (any Sendable)?] = [
+            "X-Finatic-Environment": xFinaticEnvironment?.asParameter(codableHelper: apiConfiguration.codableHelper),
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<TradingBehaviorEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
+    }
+
+    /**
+     * enum for parameter accountMode
+     */
+    public enum AccountMode_getConcentrationAnalytics: String, Sendable, CaseIterable {
+        case live = "live"
+        case paper = "paper"
+        case all = "all"
+    }
+
+    /**
+     Get Accounts Concentration
+     
+     - parameter asOf: (query) Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     - parameter top: (query) How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: PositionConcentrationEnvelope
+     */
+    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+    open class func getConcentrationAnalytics(asOf: Date? = nil, top: Int? = nil, accountMode: AccountMode_getConcentrationAnalytics? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> PositionConcentrationEnvelope {
+        return try await getConcentrationAnalyticsWithRequestBuilder(asOf: asOf, top: top, accountMode: accountMode, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    }
+
+    /**
+     Get Accounts Concentration
+     - GET /api/v1/accounts/analytics/concentration
+     - API Key:
+       - type: apiKey x-session-id (HEADER)
+       - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
+     - parameter asOf: (query) Day to report (YYYY-MM-DD, America/New_York). Each account uses its latest snapshot on or before it, at most 7 days old. Defaults to today. (optional)
+     - parameter top: (query) How many of the largest symbols the top-N share covers (default 5, at most 25). (optional, default to 5)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: RequestBuilder<PositionConcentrationEnvelope> 
+     */
+    open class func getConcentrationAnalyticsWithRequestBuilder(asOf: Date? = nil, top: Int? = nil, accountMode: AccountMode_getConcentrationAnalytics? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<PositionConcentrationEnvelope> {
+        let localVariablePath = "/api/v1/accounts/analytics/concentration"
+        let localVariableURLString = apiConfiguration.basePath + localVariablePath
+        let localVariableParameters: [String: any Sendable]? = nil
+
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "asOf": (wrappedValue: asOf?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "top": (wrappedValue: top?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "accountMode": (wrappedValue: accountMode?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+        ])
+
+        let localVariableNillableHeaders: [String: (any Sendable)?] = [
+            "X-Finatic-Environment": xFinaticEnvironment?.asParameter(codableHelper: apiConfiguration.codableHelper),
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<PositionConcentrationEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
 
         return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
     }
@@ -530,6 +899,7 @@ open class AccountsAPI {
     public enum AccountMode_getRealizedPnl: String, Sendable, CaseIterable {
         case live = "live"
         case paper = "paper"
+        case all = "all"
     }
 
     /**
@@ -537,14 +907,15 @@ open class AccountsAPI {
      
      - parameter startDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      - parameter endDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
+     - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: AccountRealizedPnlEnvelope
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func getRealizedPnl(startDate: Date? = nil, endDate: Date? = nil, accountMode: AccountMode_getRealizedPnl? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> AccountRealizedPnlEnvelope {
-        return try await getRealizedPnlWithRequestBuilder(startDate: startDate, endDate: endDate, accountMode: accountMode, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    open class func getRealizedPnl(startDate: Date? = nil, endDate: Date? = nil, accountMode: AccountMode_getRealizedPnl? = nil, baseCurrency: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> AccountRealizedPnlEnvelope {
+        return try await getRealizedPnlWithRequestBuilder(startDate: startDate, endDate: endDate, accountMode: accountMode, baseCurrency: baseCurrency, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
@@ -559,12 +930,13 @@ open class AccountsAPI {
        - name: FinaticSessionBearer
      - parameter startDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
      - parameter endDate: (query) Realized P&amp;L (FIFO over the stored fills) of trades closed between startDate and endDate (New York days, inclusive; default: all). (optional)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
+     - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<AccountRealizedPnlEnvelope> 
      */
-    open class func getRealizedPnlWithRequestBuilder(startDate: Date? = nil, endDate: Date? = nil, accountMode: AccountMode_getRealizedPnl? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<AccountRealizedPnlEnvelope> {
+    open class func getRealizedPnlWithRequestBuilder(startDate: Date? = nil, endDate: Date? = nil, accountMode: AccountMode_getRealizedPnl? = nil, baseCurrency: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<AccountRealizedPnlEnvelope> {
         let localVariablePath = "/api/v1/accounts/realized-pnl"
         let localVariableURLString = apiConfiguration.basePath + localVariablePath
         let localVariableParameters: [String: any Sendable]? = nil
@@ -574,6 +946,7 @@ open class AccountsAPI {
             "startDate": (wrappedValue: startDate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
             "endDate": (wrappedValue: endDate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
             "accountMode": (wrappedValue: accountMode?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "baseCurrency": (wrappedValue: baseCurrency?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
         ])
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
@@ -583,6 +956,72 @@ open class AccountsAPI {
         let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
 
         let localVariableRequestBuilder: RequestBuilder<AccountRealizedPnlEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
+    }
+
+    /**
+     * enum for parameter accountMode
+     */
+    public enum AccountMode_getRiskAdjustedAnalytics: String, Sendable, CaseIterable {
+        case live = "live"
+        case paper = "paper"
+        case all = "all"
+    }
+
+    /**
+     Get Accounts Risk Adjusted Returns
+     
+     - parameter startDate: (query) First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     - parameter endDate: (query) Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     - parameter riskFreeRate: (query) Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: RiskAdjustedReturnsEnvelope
+     */
+    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+    open class func getRiskAdjustedAnalytics(startDate: Date? = nil, endDate: Date? = nil, riskFreeRate: Decimal? = nil, accountMode: AccountMode_getRiskAdjustedAnalytics? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> RiskAdjustedReturnsEnvelope {
+        return try await getRiskAdjustedAnalyticsWithRequestBuilder(startDate: startDate, endDate: endDate, riskFreeRate: riskFreeRate, accountMode: accountMode, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    }
+
+    /**
+     Get Accounts Risk Adjusted Returns
+     - GET /api/v1/accounts/analytics/risk-adjusted
+     - API Key:
+       - type: apiKey x-session-id (HEADER)
+       - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
+     - parameter startDate: (query) First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
+     - parameter endDate: (query) Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
+     - parameter riskFreeRate: (query) Annual risk-free rate as a fraction (0.04 &#x3D; 4%) for Sharpe and Sortino. Defaults to the platform&#39;s configured constant (see riskFreeRate.source in the response). (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: RequestBuilder<RiskAdjustedReturnsEnvelope> 
+     */
+    open class func getRiskAdjustedAnalyticsWithRequestBuilder(startDate: Date? = nil, endDate: Date? = nil, riskFreeRate: Decimal? = nil, accountMode: AccountMode_getRiskAdjustedAnalytics? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<RiskAdjustedReturnsEnvelope> {
+        let localVariablePath = "/api/v1/accounts/analytics/risk-adjusted"
+        let localVariableURLString = apiConfiguration.basePath + localVariablePath
+        let localVariableParameters: [String: any Sendable]? = nil
+
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "startDate": (wrappedValue: startDate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "endDate": (wrappedValue: endDate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "riskFreeRate": (wrappedValue: riskFreeRate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "accountMode": (wrappedValue: accountMode?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+        ])
+
+        let localVariableNillableHeaders: [String: (any Sendable)?] = [
+            "X-Finatic-Environment": xFinaticEnvironment?.asParameter(codableHelper: apiConfiguration.codableHelper),
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<RiskAdjustedReturnsEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
 
         return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
     }
@@ -650,6 +1089,7 @@ open class AccountsAPI {
     public enum AccountMode_getValueHistory: String, Sendable, CaseIterable {
         case live = "live"
         case paper = "paper"
+        case all = "all"
     }
 
     /**
@@ -658,20 +1098,21 @@ open class AccountsAPI {
      - parameter startDate: (query) First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      - parameter endDate: (query) Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
      - parameter groupBy: (query) Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
+     - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: AccountValueHistoryEnvelope
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func getValueHistory(startDate: Date? = nil, endDate: Date? = nil, groupBy: GroupBy_getValueHistory? = nil, accountMode: AccountMode_getValueHistory? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> AccountValueHistoryEnvelope {
-        return try await getValueHistoryWithRequestBuilder(startDate: startDate, endDate: endDate, groupBy: groupBy, accountMode: accountMode, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    open class func getValueHistory(startDate: Date? = nil, endDate: Date? = nil, groupBy: GroupBy_getValueHistory? = nil, accountMode: AccountMode_getValueHistory? = nil, baseCurrency: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> AccountValueHistoryEnvelope {
+        return try await getValueHistoryWithRequestBuilder(startDate: startDate, endDate: endDate, groupBy: groupBy, accountMode: accountMode, baseCurrency: baseCurrency, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
      Get Accounts Value History
      - GET /api/v1/accounts/history
-     - Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (no FX: one entry per currency; amounts of different currencies are never added: ``latestValueByCurrency`` has each currency's latest total, and ``latestValue`` with ``totalCurrency`` is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Each point has ``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt before the first snapshot from the broker's own history and proven to match the broker's balance to the cent, ``mixed``) and ``reconstructed``; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account's grant.
+     - Value over time of every account the session can read, per currency.  One point per day from daily snapshots of synced balances (one entry per currency; amounts of different currencies are never added unless you ask with ``baseCurrency``, which adds ``converted``: the latest values at ECB reference rates with each rate and its date, marked where no rate exists: ``latestValueByCurrency`` has each currency's latest total, and ``latestValue`` with ``totalCurrency`` is set only when one currency is involved). Days without a snapshot are null, never filled or zero. A day where an account that contributed before has no value (it stopped syncing for more than 7 days) is ``partial``: ``totalValue`` is null, ``observedTotalValue`` sums the rest and ``missingAccountIds`` names the missing accounts; returns and risk skip that day. A removed account (revoked or closed) leaves as a withdrawal, not a loss. Time-weighted returns (1D, 1W, 1M, YTD, ALL) exclude deposits and withdrawals. History starts at ``coverageStart``. Each point has ``source`` (``observed`` = real snapshot, ``reconstructed`` = rebuilt before the first snapshot from the broker's own history and proven to match the broker's balance to the cent, ``mixed``) and ``reconstructed``; reconstructed days are display only (returns and risk use real snapshots) and anything unproven is discarded. Needs the BALANCES data cluster on each account's grant.
      - API Key:
        - type: apiKey x-session-id (HEADER)
        - name: FinaticSession
@@ -681,12 +1122,13 @@ open class AccountsAPI {
      - parameter startDate: (query) First day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the first snapshot. Returns always use all stored history. (optional)
      - parameter endDate: (query) Last day of the series (YYYY-MM-DD, America/New_York), inclusive. Defaults to the latest snapshot. (optional)
      - parameter groupBy: (query) Add one rollup per account or per end user (latest value, returns and risk over each group&#39;s own history) under each currency&#39;s groups. (optional)
-     - parameter accountMode: (query) Only live or only paper (demo, practice, simulated) accounts. Live and paper money are never added together; omit to keep the unfiltered behaviour. An account whose broker did not report a mode counts as live. (optional)
+     - parameter accountMode: (query) live, paper (demo, practice, simulated) or all. Omitted means live only; paper money is never mixed into live totals unless you ask for all. Currencies are never added. An account whose broker did not report a mode counts as live. (optional)
+     - parameter baseCurrency: (query) Optional ISO 4217 code (for example USD). Adds &#x60;converted&#x60;: the per-currency totals converted with ECB reference rates, with each rate and its date. The per-currency maps stay as they are. A currency without a rate is marked and the converted total is null. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<AccountValueHistoryEnvelope> 
      */
-    open class func getValueHistoryWithRequestBuilder(startDate: Date? = nil, endDate: Date? = nil, groupBy: GroupBy_getValueHistory? = nil, accountMode: AccountMode_getValueHistory? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<AccountValueHistoryEnvelope> {
+    open class func getValueHistoryWithRequestBuilder(startDate: Date? = nil, endDate: Date? = nil, groupBy: GroupBy_getValueHistory? = nil, accountMode: AccountMode_getValueHistory? = nil, baseCurrency: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<AccountValueHistoryEnvelope> {
         let localVariablePath = "/api/v1/accounts/history"
         let localVariableURLString = apiConfiguration.basePath + localVariablePath
         let localVariableParameters: [String: any Sendable]? = nil
@@ -697,6 +1139,7 @@ open class AccountsAPI {
             "endDate": (wrappedValue: endDate?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
             "groupBy": (wrappedValue: groupBy?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
             "accountMode": (wrappedValue: accountMode?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "baseCurrency": (wrappedValue: baseCurrency?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
         ])
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
@@ -706,6 +1149,117 @@ open class AccountsAPI {
         let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
 
         let localVariableRequestBuilder: RequestBuilder<AccountValueHistoryEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
+    }
+
+    /**
+     Get Account Holdings As Of
+     
+     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
+     - parameter asOf: (query) Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: HoldingsAsOfEnvelope
+     */
+    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+    open class func listAccountHoldings(accountId: UUID, asOf: Date? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> HoldingsAsOfEnvelope {
+        return try await listAccountHoldingsWithRequestBuilder(accountId: accountId, asOf: asOf, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    }
+
+    /**
+     Get Account Holdings As Of
+     - GET /api/v1/accounts/{accountId}/holdings
+     - What the account held at a past moment (quantities, no prices).  Positions are netted per instrument with signed quantities (short is negative); cash is per currency and needs the BALANCES cluster. Each holding says when it started (``validFrom``), whether the broker reported it or it was replayed from fills (``source``) and whether ``validFrom`` is a fill or transaction time or the sync that first saw it (``changeTimeBasis``). ``coverage.complete`` is false when the moment predates tracking, when earlier history could not be reconciled, or when the account stopped syncing; ``coverage.reason`` says which. Needs the POSITIONS data cluster.
+     - API Key:
+       - type: apiKey x-session-id (HEADER)
+       - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
+     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
+     - parameter asOf: (query) Moment to report (ISO 8601, UTC if no offset); defaults to now. Not in the future. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: RequestBuilder<HoldingsAsOfEnvelope> 
+     */
+    open class func listAccountHoldingsWithRequestBuilder(accountId: UUID, asOf: Date? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<HoldingsAsOfEnvelope> {
+        var localVariablePath = "/api/v1/accounts/{accountId}/holdings"
+        let accountIdPreEscape = "\(APIHelper.mapValueToPathItem(accountId))"
+        let accountIdPostEscape = accountIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{accountId}", with: accountIdPostEscape, options: .literal, range: nil)
+        let localVariableURLString = apiConfiguration.basePath + localVariablePath
+        let localVariableParameters: [String: any Sendable]? = nil
+
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "asOf": (wrappedValue: asOf?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+        ])
+
+        let localVariableNillableHeaders: [String: (any Sendable)?] = [
+            "X-Finatic-Environment": xFinaticEnvironment?.asParameter(codableHelper: apiConfiguration.codableHelper),
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<HoldingsAsOfEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
+
+        return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
+    }
+
+    /**
+     Get Account Holding Changes
+     
+     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
+     - parameter from: (query) Start of the span (exclusive). 
+     - parameter to: (query) End of the span (inclusive); defaults to now. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: HoldingChangesEnvelope
+     */
+    @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
+    open class func listAccountHoldingsChanges(accountId: UUID, from: Date, to: Date? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> HoldingChangesEnvelope {
+        return try await listAccountHoldingsChangesWithRequestBuilder(accountId: accountId, from: from, to: to, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    }
+
+    /**
+     Get Account Holding Changes
+     - GET /api/v1/accounts/{accountId}/holdings/changes
+     - Every holding that started, changed or ended in a span.  Each change has the quantity before and after, when it happened, and the same ``source`` / ``changeTimeBasis`` / ``drift`` provenance as the as-of read. ``coverage`` describes the start of the span. Needs the POSITIONS data cluster (cash changes also need BALANCES).
+     - API Key:
+       - type: apiKey x-session-id (HEADER)
+       - name: FinaticSession
+     - Bearer Token:
+       - type: http
+       - name: FinaticSessionBearer
+     - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
+     - parameter from: (query) Start of the span (exclusive). 
+     - parameter to: (query) End of the span (inclusive); defaults to now. (optional)
+     - parameter xFinaticEnvironment: (header)  (optional)
+     - parameter apiConfiguration: The configuration for the http request.
+     - returns: RequestBuilder<HoldingChangesEnvelope> 
+     */
+    open class func listAccountHoldingsChangesWithRequestBuilder(accountId: UUID, from: Date, to: Date? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<HoldingChangesEnvelope> {
+        var localVariablePath = "/api/v1/accounts/{accountId}/holdings/changes"
+        let accountIdPreEscape = "\(APIHelper.mapValueToPathItem(accountId))"
+        let accountIdPostEscape = accountIdPreEscape.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? ""
+        localVariablePath = localVariablePath.replacingOccurrences(of: "{accountId}", with: accountIdPostEscape, options: .literal, range: nil)
+        let localVariableURLString = apiConfiguration.basePath + localVariablePath
+        let localVariableParameters: [String: any Sendable]? = nil
+
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "from": (wrappedValue: from.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "to": (wrappedValue: to?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+        ])
+
+        let localVariableNillableHeaders: [String: (any Sendable)?] = [
+            "X-Finatic-Environment": xFinaticEnvironment?.asParameter(codableHelper: apiConfiguration.codableHelper),
+        ]
+
+        let localVariableHeaderParameters = APIHelper.rejectNilHeaders(localVariableNillableHeaders)
+
+        let localVariableRequestBuilder: RequestBuilder<HoldingChangesEnvelope>.Type = apiConfiguration.requestBuilderFactory.getBuilder()
 
         return localVariableRequestBuilder.init(method: "GET", URLString: (localVariableUrlComponents?.string ?? localVariableURLString), parameters: localVariableParameters, headers: localVariableHeaderParameters, requiresAuthentication: true, apiConfiguration: apiConfiguration)
     }
@@ -759,7 +1313,7 @@ open class AccountsAPI {
      
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -782,7 +1336,7 @@ open class AccountsAPI {
        - name: FinaticSessionBearer
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -937,7 +1491,7 @@ open class AccountsAPI {
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter orderId: (path)  
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: FDXBrokerOrderFillListEnvelope
@@ -960,7 +1514,7 @@ open class AccountsAPI {
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter orderId: (path)  
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<FDXBrokerOrderFillListEnvelope> 
@@ -998,9 +1552,9 @@ open class AccountsAPI {
      
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter syncBatchId: (query)  (optional)
-     - parameter cursor: (query)  (optional)
+     - parameter cursor: (query) Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)
      - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      - parameter clientOrderId: (query) Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
@@ -1024,9 +1578,9 @@ open class AccountsAPI {
        - name: FinaticSessionBearer
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter syncBatchId: (query)  (optional)
-     - parameter cursor: (query)  (optional)
+     - parameter cursor: (query) Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)
      - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      - parameter clientOrderId: (query) Return only orders with this client order id (the Idempotency-Key of the placing request). Use it to find out what happened after an ORDER_EXECUTION_INDETERMINATE answer. Searches the account&#39;s most recent orders; cannot be combined with paging or sync-batch parameters. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
@@ -1067,7 +1621,7 @@ open class AccountsAPI {
      
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -1090,7 +1644,7 @@ open class AccountsAPI {
        - name: FinaticSessionBearer
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -1127,9 +1681,9 @@ open class AccountsAPI {
      
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter syncBatchId: (query)  (optional)
-     - parameter cursor: (query)  (optional)
+     - parameter cursor: (query) Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)
      - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
@@ -1152,9 +1706,9 @@ open class AccountsAPI {
        - name: FinaticSessionBearer
      - parameter accountId: (path) Financial account ID returned by GET /api/v1/accounts; do not use companyAccountId. 
      - parameter limit: (query)  (optional, default to 100)
-     - parameter offset: (query)  (optional, default to 0)
+     - parameter offset: (query) Deprecated: use pageToken (meta.next_page_token). Still accepted. (optional, default to 0)
      - parameter syncBatchId: (query)  (optional)
-     - parameter cursor: (query)  (optional)
+     - parameter cursor: (query) Deprecated sync-batch cursor, used with syncBatchId. Prefer pageToken. (optional)
      - parameter pageToken: (query) Opaque keyset pagination token: pass the previous response&#39;s meta.next_page_token. Recommended over offset. Cannot be combined with a non-zero offset or with syncBatchId/cursor. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.

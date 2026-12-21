@@ -18,16 +18,16 @@ public struct RealizedTrade: Sendable, Codable, ParameterConvertible, Hashable {
     public var assetClass: String
     public var closedAt: Date
     public var direction: Direction
-    public var fees: Double
+    public var fees: Decimal
     /** Quantity-weighted time the closed lots were held. */
-    public var holdingHours: Double
-    public var quantity: Double
+    public var holdingHours: Decimal
+    public var quantity: Decimal
     /** Gross P&L minus fees. */
-    public var realizedPnl: Double
+    public var realizedPnl: Decimal
     public var reconciled: Bool
     public var symbol: String
 
-    public init(accountId: String, assetClass: String, closedAt: Date, direction: Direction, fees: Double, holdingHours: Double, quantity: Double, realizedPnl: Double, reconciled: Bool, symbol: String) {
+    public init(accountId: String, assetClass: String, closedAt: Date, direction: Direction, fees: Decimal, holdingHours: Decimal, quantity: Decimal, realizedPnl: Decimal, reconciled: Bool, symbol: String) {
         self.accountId = accountId
         self.assetClass = assetClass
         self.closedAt = closedAt

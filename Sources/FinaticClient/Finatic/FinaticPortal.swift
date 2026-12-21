@@ -14,6 +14,8 @@ public struct FinaticPortalOptions: Sendable, Equatable {
     public var kind: String?
     /// Asset classes, AND-filtered (`asset_classes`).
     public var assetClasses: [String]
+    /// Alias of `assetClasses`; merged after it, de-duplicated.
+    public var assetTypes: [String]
     /// Functional capabilities, AND-filtered (`functional_capabilities`).
     public var capabilities: [String]
     /// Any of `production`, `beta`, `alpha`.
@@ -24,13 +26,14 @@ public struct FinaticPortalOptions: Sendable, Equatable {
     public var mode: String?
 
     public init(theme: String? = nil, customTheme: [String: JSONValue]? = nil, brokers: [String] = [],
-                kind: String? = nil, assetClasses: [String] = [], capabilities: [String] = [],
+                kind: String? = nil, assetClasses: [String] = [], assetTypes: [String] = [], capabilities: [String] = [],
                 stage: [String] = [], email: String? = nil, mode: String? = nil) {
         self.theme = theme
         self.customTheme = customTheme
         self.brokers = brokers
         self.kind = kind
         self.assetClasses = assetClasses
+        self.assetTypes = assetTypes
         self.capabilities = capabilities
         self.stage = stage
         self.email = email
@@ -41,7 +44,7 @@ public struct FinaticPortalOptions: Sendable, Equatable {
     public static func buildURL(_ portalURL: String, options: FinaticPortalOptions) throws -> URL {
         guard var components = URLComponents(string: portalURL),
               components.scheme != nil, components.host?.isEmpty == false else {
-            throw FinaticError.invalidPortalURL(portalURL)
+            throw FinaticError.invalidPortalURL("(redacted: the portal URL is a secret)")
         }
         var items: [(String, String)] = (components.queryItems ?? []).map { ($0.name, $0.value ?? "") }
         func set(_ name: String, _ value: String) {
@@ -60,7 +63,7 @@ public struct FinaticPortalOptions: Sendable, Equatable {
             set("brokers", ((try? encoder.encode(options.brokers)) ?? Data()).base64EncodedString())
         }
         if let kind = options.kind, !kind.isEmpty { set("type", kind) }
-        let classes = dedupe(options.assetClasses)
+        let classes = dedupe(options.assetClasses + options.assetTypes)
         if !classes.isEmpty { set("asset_classes", classes.joined(separator: ",")) }
         let caps = dedupe(options.capabilities)
         if !caps.isEmpty { set("functional_capabilities", caps.joined(separator: ",")) }
@@ -73,7 +76,7 @@ public struct FinaticPortalOptions: Sendable, Equatable {
         allowed.insert(charactersIn: "-._~")
         let encode = { (s: String) in s.addingPercentEncoding(withAllowedCharacters: allowed) ?? s }
         components.percentEncodedQuery = items.isEmpty ? nil : items.map { "\(encode($0.0))=\(encode($0.1))" }.joined(separator: "&")
-        guard let url = components.url else { throw FinaticError.invalidPortalURL(portalURL) }
+        guard let url = components.url else { throw FinaticError.invalidPortalURL("(redacted: the portal URL is a secret)") }
         return url
     }
 

@@ -146,15 +146,23 @@ final class HelperContractTests: XCTestCase {
         XCTAssertEqual(rows, [1, 2, 3])
     }
 
-    func testPaginateStopsOnRepeatedTokenAndEmpty() async throws {
-        let repeated = try await collect(Finatic.paginate { (token: String?) in
-            FinaticPage(rows: [1], meta: ["has_more": .bool(true), "next_page_token": .string("same")])
-        })
-        XCTAssertEqual(repeated, [1, 1])
-        let empty = try await collect(Finatic.paginate { (_: String?) in
-            FinaticPage(rows: [1], meta: ["has_more": .bool(true), "next_page_token": .string("")])
-        })
-        XCTAssertEqual(empty, [1])
+    func testPaginateThrowsWhenTheTokenIsRepeatedOrEmpty() async throws {
+        var seenRows: [Int] = []
+        do {
+            for try await row in Finatic.paginate({ (token: String?) in
+                FinaticPage(rows: [1], meta: ["has_more": .bool(true), "next_page_token": .string("same")])
+            }) { seenRows.append(row) }
+            XCTFail("expected a stalled-pagination error")
+        } catch let error as FinaticError {
+            XCTAssertEqual(error.code, FinaticError.paginationStalledCode)
+        }
+        XCTAssertEqual(seenRows, [1, 1])
+        do {
+            _ = try await collect(Finatic.paginate { (_: String?) in
+                FinaticPage(rows: [1], meta: ["has_more": .bool(true), "next_page_token": .string("")])
+            })
+            XCTFail("expected a stalled-pagination error")
+        } catch is FinaticError {}
     }
 
     func testPaginateOffsetMode() async throws {
@@ -163,7 +171,7 @@ final class HelperContractTests: XCTestCase {
             seen.add(offset)
             return offset == 0
                 ? FinaticPage(rows: ["a", "b"], meta: ["has_more": .bool(true), "next_offset": .int(2)])
-                : FinaticPage(rows: ["c"], meta: ["has_more": .bool(true), "next_offset": .int(2)])
+                : FinaticPage(rows: ["c"], meta: ["has_more": .bool(false)])
         }))
         XCTAssertEqual(rows, ["a", "b", "c"])
         XCTAssertEqual(seen.values, [0, 2])

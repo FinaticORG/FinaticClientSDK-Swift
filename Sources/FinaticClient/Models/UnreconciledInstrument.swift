@@ -15,24 +15,26 @@ public struct UnreconciledInstrument: Sendable, Codable, ParameterConvertible, H
         case costBasisMismatch = "cost_basis_mismatch"
         case brokerCostBasisUnavailable = "broker_cost_basis_unavailable"
         case positionWithoutFills = "position_without_fills"
+        case contractSizeUnknown = "contract_size_unknown"
+        case expiredNoSettlement = "expired_no_settlement"
     }
     public var accountId: String
     public var assetClass: String
-    public var brokerCostBasis: Double?
+    public var brokerCostBasis: Decimal?
     public var currency: String?
     /** Stored fills of the instrument. */
     public var fills: Int
-    public var fillsCostBasis: Double?
-    public var fillsQuantity: Double?
+    public var fillsCostBasis: Decimal?
+    public var fillsQuantity: Decimal?
     public var firstFillDate: Date?
-    public var heldQuantity: Double?
+    public var heldQuantity: Decimal?
     public var lastFillDate: Date?
-    public var partialRealizedPnl: Double?
-    /** quantity_mismatch: the quantity our fills leave open differs from the broker's position (history incomplete, or an expiry, assignment or corporate action has no fill). cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker's cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it. */
+    public var partialRealizedPnl: Decimal?
+    /** quantity_mismatch: the quantity our fills leave open differs from the broker's position (history incomplete, or an assignment or corporate action has no fill). contract_size_unknown: a futures contract whose size (point value) we do not hold; no P&L is computed and this is NOT a mismatch with the broker's positions. expired_no_settlement: a futures contract past its expiry that settled in cash without a closing fill and the broker no longer holds; its final settlement P&L is not in any total and this is NOT a mismatch with the broker's positions. cost_basis_mismatch: quantity matches but the cost of the open lots differs from the broker's cost basis. broker_cost_basis_unavailable: quantity matches but the broker reports no cost basis, so the cost cannot be proven. position_without_fills: the broker reports a position and we hold no fills for it. */
     public var reason: Reason
     public var symbol: String
 
-    public init(accountId: String, assetClass: String, brokerCostBasis: Double?, currency: String?, fills: Int, fillsCostBasis: Double?, fillsQuantity: Double?, firstFillDate: Date?, heldQuantity: Double?, lastFillDate: Date?, partialRealizedPnl: Double?, reason: Reason, symbol: String) {
+    public init(accountId: String, assetClass: String, brokerCostBasis: Decimal?, currency: String?, fills: Int, fillsCostBasis: Decimal?, fillsQuantity: Decimal?, firstFillDate: Date?, heldQuantity: Decimal?, lastFillDate: Date?, partialRealizedPnl: Decimal?, reason: Reason, symbol: String) {
         self.accountId = accountId
         self.assetClass = assetClass
         self.brokerCostBasis = brokerCostBasis

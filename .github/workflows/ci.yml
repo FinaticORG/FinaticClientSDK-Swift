@@ -21,7 +21,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Build and unit tests
-        run: scripts/swift.sh sh -c 'swift build && swift test'
+        run: scripts/swift-test.sh
+      - name: Coverage gate (hand-written layer, 88%)
+        run: scripts/coverage_gate.sh
 
   smoke:
     name: smoke (Prism mock)
@@ -41,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Regenerate from the pinned spec and compare
-        run: scripts/check_drift.sh
+        run: scripts/tooling.sh check_drift
 
   apple:
     name: apple (iOS Simulator + macOS)

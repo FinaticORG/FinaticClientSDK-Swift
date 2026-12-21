@@ -99,23 +99,37 @@ order["symbol"] = .string("AAPL")
 order["assetType"] = .string("equity")
 order["orderType"] = .string("limit")
 order["action"] = .string("buy")
-order["orderQty"] = .int(1)
+order["orderQty"] = .string("1")
 order["timeInForce"] = .string("day")
-order["limitPrice"] = .double(187.25)
+order["price"] = .string("187.25")    // decimals: .string or JSONValue(decimalString:), never a Double
+
 order["routing"] = .string("SMART")   // provider-specific, passed through
 
 let idempotencyKey = Finatic.newIdempotencyKey()   // or your own order reference
-let result = try await AccountsAPI.placeOrder(
-    accountId: accountId,
-    idempotencyKey: idempotencyKey,
-    accountOrderCommandRequest: AccountOrderCommandRequest(order: order),
-    apiConfiguration: finatic.configuration)
+let result = try await finatic.placeOrder(
+    accountId: accountId, order: order, idempotencyKey: idempotencyKey, broker: "alpaca")
+print(result.accepted, result.order.orderId)
 ```
 
-`modifyOrder` takes the same request; `cancelOrder` takes the order id. All
-three require an `idempotencyKey` (sent as `Idempotency-Key`; a blank key is
-rejected before anything is sent), which is also what lets the SDK retry the
-write safely. Fetch the
+`finatic.placeOrder` / `modifyOrder(accountId:orderId:changes:...)` /
+`cancelOrder(accountId:orderId:...)` wrap the generated `AccountsAPI` calls: they
+require an `idempotencyKey` (sent as `Idempotency-Key`; a blank key throws
+`FinaticError.invalidRequest` before anything is sent), send a known `assetType`
+as its lowercase wire value (`EQUITY` -> `equity`), and throw
+`FinaticError.invalidRequest` before any request for an Event Contract order
+(`assetType` `event_contract`) without `positionEffect` `open` or `close`.
+`FinaticOrders.prepare(_:)` applies the same rules if you call the generated
+`AccountsAPI.placeOrder(accountOrderCommandRequest:)` yourself.
+
+**Decimals are `Decimal`, never `Double`.** Generated number fields are `Decimal`
+(decimal and open-enum fields typed as unions are `String`); a number in an
+untyped `JSONValue` is `.decimal(Decimal)`, and `JSONValue` has no float literal on
+purpose. Write prices as `.string("187.25")` or `JSONValue(decimalString: "187.25")`,
+never `0.1 + 0.2` through a `Double`. Amounts go out as exact JSON numbers (a decimal string under a decimal field
+name is unquoted on the wire). A native float is accepted through `try JSONValue.amount(0.1)` and sent as its shortest
+round-trip digits (`0.1`); `NaN`/infinity throw.
+
+Fetch the
 broker's accepted fields (camelCase, per account) with `AccountsAPI.getOrderSchemas` first.
 
 ## Connect portal options
@@ -166,7 +180,7 @@ for try await order in finatic.orders(accountId: accountId) {
 }
 ```
 
-`orders`, `positions`, `balances`, `transactions` and `accountResource` follow
+`orders`, `positions`, `balances` and `transactions` follow
 `meta.next_page_token`; `orderFills` follows `meta.next_offset`. Streams stop on
 a repeated token or non-advancing offset, and cancel the underlying request when
 you break out of the loop.
@@ -179,7 +193,7 @@ let rows = Finatic.paginate { (token: String?) in
     let r = try await AccountsAPI.listOrders(accountId: accountId, pageToken: token,
                                              apiConfiguration: finatic.configuration)
     try FinaticError.throwIfFailed(r.error, traceId: r.traceId)
-    return FinaticPage(rows: r.success?.data ?? [], meta: r.success?.meta ?? [:])
+    return FinaticPage(rows: r.success?.data ?? [], meta: r.success?.meta)
 }
 for try await order in rows { print(order.orderId) }
 ```
@@ -229,7 +243,7 @@ can tell which SDK versions are in use. It carries no user data.
 | `Sources/FinaticClient/Finatic/` | Hand-written `Finatic` client, retries, pagination, realtime, portal URL, errors |
 | `Sources/FinaticClient/{APIs,Models,Infrastructure}` | Generated from the FinaticAPI contract (openapi-generator 7.18.0, swift6 + `templates/`) |
 | `spec/` | Pinned FinaticAPI artifact (+ sha256 provenance) and the curated client spec |
-| `scripts/` | `generate.sh`, `check_drift.sh`, `pull_spec.sh`, release helpers |
+| `scripts/` | `generate.sh`, `tooling.sh` (shared sdk-tooling: curate, drift, pull, version, changelog) |
 
 ## Common commands
 
@@ -238,7 +252,7 @@ can tell which SDK versions are in use. It carries no user data.
 | Test | `swift test` (or `scripts/swift.sh swift test` in Docker) |
 | iOS build | `xcodebuild -scheme FinaticClient -destination 'generic/platform=iOS Simulator' build` |
 | Regenerate | `scripts/generate.sh` (needs Docker) |
-| Drift check | `scripts/check_drift.sh` |
+| Drift check | `scripts/tooling.sh check_drift` |
 | Smoke vs mock | `mock/run.sh client && scripts/swift.sh -w examples/Smoke sh -c 'swift build && .build/debug/Smoke'` |
 
 ## Documentation
@@ -248,6 +262,8 @@ can tell which SDK versions are in use. It carries no user data.
 - API reference: https://finatic.dev/docs/api-reference
 - Browser Client SDK: https://github.com/FinaticORG/FinaticClientSDK
 - Server SDKs (token minting): Python https://github.com/FinaticORG/FinaticServerSDK-Python, Node https://github.com/FinaticORG/FinaticServerSDK-Node, Go https://github.com/FinaticORG/FinaticServerSDK-Go
+
+Coverage: CI enforces at least 88% line coverage on the hand-written layer (`Sources/FinaticClient/Finatic`) via `scripts/coverage_gate.sh`; generated code is excluded.
 
 ## License
 

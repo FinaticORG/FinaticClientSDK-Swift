@@ -10,6 +10,10 @@ import Foundation
 /** One slice of the total value. */
 public struct AllocationBucket: Sendable, Codable, ParameterConvertible, Hashable {
 
+    public enum ValueSource: String, Sendable, Codable, CaseIterable {
+        case broker = "broker"
+        case calculated = "calculated"
+    }
     public var assetClass: String?
     public var broker: String?
     public var instrumentId: String?
@@ -18,16 +22,18 @@ public struct AllocationBucket: Sendable, Codable, ParameterConvertible, Hashabl
     /** Positions in the slice. */
     public var positions: Int
     /** Broker-reported value of the slice. */
-    public var value: Double
-    public var weight: Double?
+    public var value: Decimal
+    public var valueSource: ValueSource?
+    public var weight: Decimal?
 
-    public init(assetClass: String? = nil, broker: String? = nil, instrumentId: String? = nil, key: String, positions: Int, value: Double, weight: Double?) {
+    public init(assetClass: String? = nil, broker: String? = nil, instrumentId: String? = nil, key: String, positions: Int, value: Decimal, valueSource: ValueSource? = nil, weight: Decimal?) {
         self.assetClass = assetClass
         self.broker = broker
         self.instrumentId = instrumentId
         self.key = key
         self.positions = positions
         self.value = value
+        self.valueSource = valueSource
         self.weight = weight
     }
 
@@ -38,6 +44,7 @@ public struct AllocationBucket: Sendable, Codable, ParameterConvertible, Hashabl
         case key
         case positions
         case value
+        case valueSource
         case weight
     }
 
@@ -51,6 +58,7 @@ public struct AllocationBucket: Sendable, Codable, ParameterConvertible, Hashabl
         try container.encode(key, forKey: .key)
         try container.encode(positions, forKey: .positions)
         try container.encode(value, forKey: .value)
+        try container.encodeIfPresent(valueSource, forKey: .valueSource)
         try container.encode(weight, forKey: .weight)
     }
 }

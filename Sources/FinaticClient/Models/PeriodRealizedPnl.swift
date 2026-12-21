@@ -11,10 +11,10 @@ public struct PeriodRealizedPnl: Sendable, Codable, ParameterConvertible, Hashab
 
     /** Month (YYYY-MM, New York). */
     public var period: String
-    public var realizedPnl: Double
+    public var realizedPnl: Decimal
     public var trades: Int
 
-    public init(period: String, realizedPnl: Double, trades: Int) {
+    public init(period: String, realizedPnl: Decimal, trades: Int) {
         self.period = period
         self.realizedPnl = realizedPnl
         self.trades = trades

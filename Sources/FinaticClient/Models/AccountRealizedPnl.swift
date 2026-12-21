@@ -27,13 +27,14 @@ public struct AccountRealizedPnl: Sendable, Codable, ParameterConvertible, Hasha
     public var basisNotice: String? = "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments."
     /** True when every computed instrument reconciled. */
     public var complete: Bool
+    public var converted: ConvertedTotal?
     public var coverage: RealizedPnlCoverage?
     public var currencies: [CurrencyRealizedPnl]
     public var endDate: Date?
     public var fillsCoverageStart: Date?
     public var method: Method? = .fifo
     public var notComputed: [NotComputed]
-    public var realizedPnl: Double?
+    public var realizedPnl: Decimal?
     /** Estimated net realized P&L per currency (the key 'unknown' for no currency). Amounts are never converted or added across currencies. */
     public var realizedPnlByCurrency: [String: TotalvaluebycurrencyValue]?
     public var reconciledInstruments: Int
@@ -42,10 +43,11 @@ public struct AccountRealizedPnl: Sendable, Codable, ParameterConvertible, Hasha
     public var totalCurrency: String?
     public var unreconciledInstruments: Int
 
-    public init(basis: Basis? = .estimatedFromFills, basisNotice: String? = "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.", complete: Bool, coverage: RealizedPnlCoverage? = nil, currencies: [CurrencyRealizedPnl], endDate: Date?, fillsCoverageStart: Date?, method: Method? = .fifo, notComputed: [NotComputed], realizedPnl: Double? = nil, realizedPnlByCurrency: [String: TotalvaluebycurrencyValue]? = nil, reconciledInstruments: Int, scope: Scope, startDate: Date?, totalCurrency: String? = nil, unreconciledInstruments: Int) {
+    public init(basis: Basis? = .estimatedFromFills, basisNotice: String? = "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.", complete: Bool, converted: ConvertedTotal? = nil, coverage: RealizedPnlCoverage? = nil, currencies: [CurrencyRealizedPnl], endDate: Date?, fillsCoverageStart: Date?, method: Method? = .fifo, notComputed: [NotComputed], realizedPnl: Decimal? = nil, realizedPnlByCurrency: [String: TotalvaluebycurrencyValue]? = nil, reconciledInstruments: Int, scope: Scope, startDate: Date?, totalCurrency: String? = nil, unreconciledInstruments: Int) {
         self.basis = basis
         self.basisNotice = basisNotice
         self.complete = complete
+        self.converted = converted
         self.coverage = coverage
         self.currencies = currencies
         self.endDate = endDate
@@ -65,6 +67,7 @@ public struct AccountRealizedPnl: Sendable, Codable, ParameterConvertible, Hasha
         case basis
         case basisNotice
         case complete
+        case converted
         case coverage
         case currencies
         case endDate
@@ -87,6 +90,7 @@ public struct AccountRealizedPnl: Sendable, Codable, ParameterConvertible, Hasha
         try container.encodeIfPresent(basis, forKey: .basis)
         try container.encodeIfPresent(basisNotice, forKey: .basisNotice)
         try container.encode(complete, forKey: .complete)
+        try container.encodeIfPresent(converted, forKey: .converted)
         try container.encodeIfPresent(coverage, forKey: .coverage)
         try container.encode(currencies, forKey: .currencies)
         try container.encode(endDate, forKey: .endDate)

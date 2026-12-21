@@ -10,12 +10,12 @@ import Foundation
 public struct FDXV1TransactionListEnvelope: Sendable, Codable, ParameterConvertible, Hashable {
 
     public var error: [String: JSONValue]?
-    public var success: SuccessPayloadListDictStrAny?
+    public var success: SuccessPayloadListDictStrAny1?
     /** Request trace identifier for tracking and debugging. Auto-generated if not provided. */
     public var traceId: String? = ""
     public var warning: [[String: JSONValue]]?
 
-    public init(error: [String: JSONValue]? = nil, success: SuccessPayloadListDictStrAny? = nil, traceId: String? = "", warning: [[String: JSONValue]]? = nil) {
+    public init(error: [String: JSONValue]? = nil, success: SuccessPayloadListDictStrAny1? = nil, traceId: String? = "", warning: [[String: JSONValue]]? = nil) {
         self.error = error
         self.success = success
         self.traceId = traceId

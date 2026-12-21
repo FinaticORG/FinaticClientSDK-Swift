@@ -1,9 +1,9 @@
 name: Release
 
-# Tag-driven: pushing X.Y.Z (plain semver, no "v": SwiftPM resolves these) on
-# main verifies the version, runs the tests, creates the GitHub release from the
-# CHANGELOG entry, and opens a version-sync pull request against develop. SwiftPM needs no registry:
-# the tag is the release.
+# Tag-driven thin caller (logic: FinaticORG/.github sdk-release.yml). Pushing X.Y.Z on main verifies the
+# tag against the version source + mirrors, runs the tests, builds the artifacts, creates the GitHub release
+# from the CHANGELOG entry and opens the develop version-sync PR; then the `publish` job below publishes.
+# SwiftPM needs no registry: the plain X.Y.Z tag (no "v") is the release.
 
 on:
   push:
@@ -19,67 +19,11 @@ concurrency:
 
 jobs:
   release:
-    runs-on: ubuntu-latest
-    env:
-      TAG: ${{ github.ref_name }}
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-      - name: Verify tag
-        id: version
-        run: |
-          VERSION="$TAG"
-          CURRENT=$(scripts/get_version.sh)
-          if [ "$VERSION" != "$CURRENT" ]; then
-            echo "::error::Tag $TAG does not match Version.swift ($CURRENT). Run Prepare release first."
-            exit 1
-          fi
-          if ! git branch -r --contains "$GITHUB_SHA" | grep -qx '  origin/main'; then
-            echo "::error::$TAG is not on main."
-            exit 1
-          fi
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          scripts/changelog_entry.py "$VERSION" > "$RUNNER_TEMP/notes.md"
-      - name: Test
-        run: scripts/swift.sh sh -c 'swift build && swift test'
-      - name: GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            echo "Release $TAG already exists."
-          else
-            gh release create "$TAG" --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
-          fi
-      - name: Open develop version sync pull request
-        env:
-          GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          BRANCH="chore/release-${VERSION}-develop"
-          cp CHANGELOG.md "$RUNNER_TEMP/released-CHANGELOG.md"
-          cp scripts/release_changelog.py "$RUNNER_TEMP/release_changelog.py"
-          git fetch origin develop
-          git checkout -B "$BRANCH" origin/develop
-          scripts/set_version.sh "$VERSION"
-          python3 "$RUNNER_TEMP/release_changelog.py" --version "$VERSION" --sync-from "$RUNNER_TEMP/released-CHANGELOG.md"
-          if [ -z "$(git status --porcelain --untracked-files=all -- . ':(exclude)build')" ]; then
-            echo "develop already carries ${VERSION}."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "chore(release): sync ${VERSION} to develop"
-          git push --force origin "HEAD:${BRANCH}"
-          owner="${GITHUB_REPOSITORY%%/*}"
-          open=$(gh api "repos/$GITHUB_REPOSITORY/pulls?state=open&head=$owner:$BRANCH" --jq 'length')
-          if [ "$open" = "0" ]; then
-            gh api "repos/$GITHUB_REPOSITORY/pulls" -X POST \
-              -f title="chore(release): sync ${VERSION} to develop" -f head="$BRANCH" -f base=develop \
-              -f body="${VERSION} was released from main; this sets develop's version to ${VERSION} and copies the released CHANGELOG entry." \
-              || echo "::warning::Could not open the develop version sync PR (Actions may not be allowed to create PRs)."
-          fi
+    uses: FinaticORG/.github/.github/workflows/sdk-release.yml@d0e7a15d95cd062ab38ac7686699424677163acb
+    with:
+      tooling_ref: d0e7a15d95cd062ab38ac7686699424677163acb
+      toolchain: none
+      toolchain_version: ""
+      test_cmd: |
+        scripts/swift-test.sh
+      tag_prefix: ""

@@ -17,9 +17,9 @@ public struct FDXPartialOptionInstrumentDetails: Sendable, Codable, ParameterCon
     public var contractMultiplier: Int
     public var expirationDate: Date
     public var optionType: OptionType
-    public var strikePrice: Strikeprice
+    public var strikePrice: Decimal
 
-    public init(contractMultiplier: Int, expirationDate: Date, optionType: OptionType, strikePrice: Strikeprice) {
+    public init(contractMultiplier: Int, expirationDate: Date, optionType: OptionType, strikePrice: Decimal) {
         self.contractMultiplier = contractMultiplier
         self.expirationDate = expirationDate
         self.optionType = optionType

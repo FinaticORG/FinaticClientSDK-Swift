@@ -10,13 +10,13 @@ import Foundation
 /** Time-weighted returns as fractions (0.0125 &#x3D; 1.25%), flows excluded. */
 public struct ValueHistoryReturns: Sendable, Codable, ParameterConvertible, Hashable {
 
-    public var _1d: Double?
-    public var _1m: Double?
-    public var _1w: Double?
-    public var ALL: Double?
-    public var YTD: Double?
+    public var _1d: Decimal?
+    public var _1m: Decimal?
+    public var _1w: Decimal?
+    public var ALL: Decimal?
+    public var YTD: Decimal?
 
-    public init(_1d: Double?, _1m: Double?, _1w: Double?, ALL: Double?, YTD: Double?) {
+    public init(_1d: Decimal?, _1m: Decimal?, _1w: Decimal?, ALL: Decimal?, YTD: Decimal?) {
         self._1d = _1d
         self._1m = _1m
         self._1w = _1w

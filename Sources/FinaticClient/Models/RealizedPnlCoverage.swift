@@ -10,28 +10,40 @@ import Foundation
 /** How much of the trading the estimate covers. */
 public struct RealizedPnlCoverage: Sendable, Codable, ParameterConvertible, Hashable {
 
-    public var coverageRatio: Double?
+    /** Our P&L for the day and week the broker reports its own realized P&L for (Tradovate, NinjaTrader), next to the broker's figure. A status of differs means fills are likely missing and makes sufficient false. */
+    public var brokerChecks: [BrokerRealizedCheck]?
+    public var coverageRatio: Decimal?
     /** First and last fill of the included instruments. */
     public var dateRange: CoverageDateRange
+    /** Every fill left out of the totals, grouped by reason, so a client can say why instead of implying a position mismatch. */
+    public var exclusions: [CoverageExclusion]?
     public var fillsExcluded: Int
+    /** Fills of futures contracts that expired and settled in cash without a closing fill (reason expired_no_settlement). They are not in the totals, are not counted as missing history in coverageRatio, and are not part of fillsExcluded. */
+    public var fillsExpiredUnsettled: Int? = 0
     public var fillsIncluded: Int
-    /** Fills of asset classes we do not compute (futures, forex, CFDs and others); they count against coverage. */
+    /** Fills of asset classes we do not compute (forex, CFDs and others); they count against coverage (reason asset_type_not_supported). */
     public var fillsNotComputed: Int
+    /** Fills in the totals whose commission we do not hold. Their P&L is before fees, so realizedPnl is not net of fees for them (stats.feesComplete is false). */
+    public var fillsWithoutFee: Int? = 0
     public var instrumentsExcluded: Int
     public var instrumentsIncluded: Int
     /** Ratio below which the headline figure is not shown. */
-    public var minCoverageRatio: Double
-    /** True when coverageRatio reaches minCoverageRatio. When false, clients should not show realized P&L or win rate as a headline (the fills and the breakdown stay available). */
+    public var minCoverageRatio: Decimal
+    /** True when coverageRatio reaches minCoverageRatio, the expired unsettled share is small and no brokerChecks entry differs. When false, clients should not show realized P&L or win rate as a headline (the fills and the breakdown stay available). */
     public var sufficient: Bool
     /** Instruments excluded from the headline totals because our fills-derived position or cost basis does not reconcile with the broker's. Reported here, never netted into totals. */
     public var unreconciledInstruments: [UnreconciledInstrument]
 
-    public init(coverageRatio: Double?, dateRange: CoverageDateRange, fillsExcluded: Int, fillsIncluded: Int, fillsNotComputed: Int, instrumentsExcluded: Int, instrumentsIncluded: Int, minCoverageRatio: Double, sufficient: Bool, unreconciledInstruments: [UnreconciledInstrument]) {
+    public init(brokerChecks: [BrokerRealizedCheck]? = nil, coverageRatio: Decimal?, dateRange: CoverageDateRange, exclusions: [CoverageExclusion]? = nil, fillsExcluded: Int, fillsExpiredUnsettled: Int? = 0, fillsIncluded: Int, fillsNotComputed: Int, fillsWithoutFee: Int? = 0, instrumentsExcluded: Int, instrumentsIncluded: Int, minCoverageRatio: Decimal, sufficient: Bool, unreconciledInstruments: [UnreconciledInstrument]) {
+        self.brokerChecks = brokerChecks
         self.coverageRatio = coverageRatio
         self.dateRange = dateRange
+        self.exclusions = exclusions
         self.fillsExcluded = fillsExcluded
+        self.fillsExpiredUnsettled = fillsExpiredUnsettled
         self.fillsIncluded = fillsIncluded
         self.fillsNotComputed = fillsNotComputed
+        self.fillsWithoutFee = fillsWithoutFee
         self.instrumentsExcluded = instrumentsExcluded
         self.instrumentsIncluded = instrumentsIncluded
         self.minCoverageRatio = minCoverageRatio
@@ -40,11 +52,15 @@ public struct RealizedPnlCoverage: Sendable, Codable, ParameterConvertible, Hash
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
+        case brokerChecks
         case coverageRatio
         case dateRange
+        case exclusions
         case fillsExcluded
+        case fillsExpiredUnsettled
         case fillsIncluded
         case fillsNotComputed
+        case fillsWithoutFee
         case instrumentsExcluded
         case instrumentsIncluded
         case minCoverageRatio
@@ -56,11 +72,15 @@ public struct RealizedPnlCoverage: Sendable, Codable, ParameterConvertible, Hash
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(brokerChecks, forKey: .brokerChecks)
         try container.encode(coverageRatio, forKey: .coverageRatio)
         try container.encode(dateRange, forKey: .dateRange)
+        try container.encodeIfPresent(exclusions, forKey: .exclusions)
         try container.encode(fillsExcluded, forKey: .fillsExcluded)
+        try container.encodeIfPresent(fillsExpiredUnsettled, forKey: .fillsExpiredUnsettled)
         try container.encode(fillsIncluded, forKey: .fillsIncluded)
         try container.encode(fillsNotComputed, forKey: .fillsNotComputed)
+        try container.encodeIfPresent(fillsWithoutFee, forKey: .fillsWithoutFee)
         try container.encode(instrumentsExcluded, forKey: .instrumentsExcluded)
         try container.encode(instrumentsIncluded, forKey: .instrumentsIncluded)
         try container.encode(minCoverageRatio, forKey: .minCoverageRatio)

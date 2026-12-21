@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- **BREAKING (JSONValue, COV15-04):** `JSONValue.double(Double)` is replaced by `.decimal(Decimal)` (`isDecimal`, `decimalValue`, `init(_: Decimal)`, `init?(decimalString:)`); a JSON number is decoded straight to `Decimal`, so `12345678901234567.89` or `0.1000000000000000055511` in an untyped row or realtime event keeps every digit. The `ExpressibleByFloatLiteral` conformance is removed (a float literal is a binary `Double` before the SDK sees it). `JSONValue.swift` now comes from `templates/swift6/JSONValue.mustache`. Generated number fields were already `Decimal` (previous entry). Mark the next version as breaking.
+- **Feature (decimals, COV15-04):** order amounts are written as exact JSON number literals (the order schema types them as numbers): a decimal `.string` under a decimal field name (the list is generated from the shared `decimal.json`, `scripts/gen_decimal_fields.py`) keeps its digits and goes out unquoted, nested legs included. `JSONValue.amount(_: Double)` / `amount(_: Float)` accept a native float for compatibility and write its shortest round-trip digits (`0.1` -> `0.1`, `1e-7` -> `0.0000001`, `5.0` -> `5`), throwing `FinaticError.invalidRequest` for NaN and infinity. Not breaking.
+- **Feature (orders, COV15-23):** `Finatic.placeOrder` / `modifyOrder` / `cancelOrder` helpers (idempotency key required, broker hint) and `FinaticOrders.prepare`: a known `assetType` is sent in its lowercase wire value and an Event Contract order (`event_contract`, any case) without `positionEffect` `open` or `close` throws `FinaticError.invalidRequest` before any request (same rule as the Node SDK).
+- **Chore:** sdk-tooling pinned to the merged FinaticORG/.github #49 sha `ca4c809` and the shared `decimal.json` vectors vendored.
+- **Fix (models):** decimal and open-enum fields of orders, fills and positions (`quantity`, `price`, `commission`, `marketValue`, `costBasis`, `status`, `assetType`...) were generated as empty structs and lost their values or failed to decode. They are now `String` (a JSON number is read as its decimal text), and every other JSON number is `Decimal` instead of `Double`, so money never passes through binary float. Decimals are sent as plain JSON numbers (the generator default sent `"1,234.5"`).
+- **BREAKING (models):** the empty union structs (`Quantity1`, `Price`, `Status`, `Assettype`, ...) are gone; their fields are `String`. Number fields are `Decimal` instead of `Double`.
+- **Fix (orders):** no longer sends the deprecated `paperTradeConfirmed: false` on every order command.
+- **Spec:** regenerated from FinaticAPI develop: removes `getAccountResource` and `Finatic.accountResource` (the API removed `GET /accounts/{accountId}/{resource}`). List `meta` is the typed `PageMeta`; `FinaticPage(rows:meta:)` accepts it.
+- **Fix (pagination):** `paginate` and the list helpers throw `FinaticError.api` with code `PAGINATION_STALLED` when `has_more` is true but the next token is missing, empty or repeated (also A-B-A-B), or `next_offset` does not advance. They used to stop silently with a truncated list.
+- **Fix (retry):** a `Retry-After` of `nan`, `inf` or `1e30` is ignored (backoff is used); only transient network errors (timeout, connection refused or lost, offline, DNS) are retried, not a bad URL or a TLS failure; a cancelled task surfaces as a transport error.
+- **Fix (portal):** the invalid-portal-URL error no longer repeats the URL (it is a secret).
+- **BREAKING (realtime):** `FinaticRealtimeResumeGap.earliestSequence` is now `Int?` (nil when the server holds no events): callers must unwrap it. Mark the next version as breaking.
+
 ## 0.4.1
 
 ### Fixes

@@ -34,8 +34,8 @@ extension Finatic {
 
     /// Auto-paginate ANY generated list call that pages by token. `fetch` receives
     /// the `page_token` to send (nil on the first page) and returns one page; the
-    /// stream yields rows lazily and stops when `has_more` is false or the token is
-    /// empty or repeated. Errors surface as `FinaticError`; breaking out of the
+    /// stream yields rows lazily and stops when `has_more` is false. `has_more` with a
+    /// missing, empty or repeated token throws `.api` with code `FinaticError.paginationStalledCode`. Errors surface as `FinaticError`; breaking out of the
     /// loop cancels the in-flight request.
     ///
     /// ```swift
@@ -74,7 +74,7 @@ extension Finatic {
                         guard case .bool(true)? = page.meta["has_more"] else { break }
                         // has_more with no usable next token would end the listing early without a word.
                         guard case let .string(next)? = page.meta["next_page_token"], !next.isEmpty, !seen.contains(next), next != token else {
-                            throw FinaticError.invalidResponse("pagination stalled: has_more is true but next_page_token is missing, empty or repeated")
+                            throw FinaticError.paginationStalled("has_more is true but next_page_token is missing, empty or repeated")
                         }
                         seen.insert(next)
                         token = next
@@ -101,7 +101,7 @@ extension Finatic {
                         for row in page.rows { continuation.yield(row) }
                         guard case .bool(true)? = page.meta["has_more"] else { break }
                         guard case let .int(next)? = page.meta["next_offset"], next > offset else {
-                            throw FinaticError.invalidResponse("pagination stalled: has_more is true but next_offset is missing or does not advance")
+                            throw FinaticError.paginationStalled("has_more is true but next_offset is missing or does not advance")
                         }
                         offset = next
                     }

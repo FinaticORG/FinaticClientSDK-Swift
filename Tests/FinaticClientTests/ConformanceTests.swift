@@ -209,9 +209,8 @@ final class ConformancePaginationTests: XCTestCase {
 
     /// Each case drives the generic paginate helpers with scripted pages. A walk that ends on a page with
     /// has_more true and no usable cursor (missing, empty or repeated token; missing or non-advancing
-    /// offset) is, per the vector, a stop. Swift throws `invalidResponse("pagination stalled ...")` there
-    /// instead (COV15-16: a truncated listing must never look complete); rows and cursors still match the
-    /// vector exactly.
+    /// offset) ends with `.api` code PAGINATION_STALLED after the rows already read (a truncated listing
+    /// must never look complete); rows, cursors and the error code match the vector exactly.
     func testCases() async throws {
         for c in rows(pagination, "cases") {
             let name = c["name"] as! String
@@ -252,13 +251,9 @@ final class ConformancePaginationTests: XCTestCase {
                     XCTAssertEqual(actual as? NSObject, wanted as? NSObject, "\(name): cursor")
                 }
             }
-            let lastMeta = pages[min(script.count, pages.count) - 1]["meta"] as? [String: Any]
             if let code = expect["error_code"] as? String {
                 guard case let .api(_, actualCode, _, _, _, _, _, _)? = failure else { XCTFail("\(name): \(String(describing: failure))"); continue }
                 XCTAssertEqual(actualCode, code, name)
-            } else if lastMeta?["has_more"] as? Bool == true {
-                guard case let .invalidResponse(message)? = failure else { XCTFail("\(name): expected a stalled error, got \(String(describing: failure))"); continue }
-                XCTAssertTrue(message.hasPrefix("pagination stalled"), name)
             } else {
                 XCTAssertNil(failure, name)
             }

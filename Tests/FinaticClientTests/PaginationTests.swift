@@ -34,7 +34,7 @@ final class PaginationTests: XCTestCase {
             for try await _ in makeClient().transactions(accountId: accountId) { n += 1 }
             XCTFail("expected a stalled-pagination error")
         } catch let error as FinaticError {
-            guard case .invalidResponse = error else { return XCTFail("\(error)") }
+            XCTAssertEqual(error.code, FinaticError.paginationStalledCode)
         }
         XCTAssertEqual(n, 2)
         XCTAssertEqual(StubProtocol.recorded.count, 2)

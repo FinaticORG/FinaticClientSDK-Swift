@@ -154,7 +154,7 @@ final class HelperContractTests: XCTestCase {
             }) { seenRows.append(row) }
             XCTFail("expected a stalled-pagination error")
         } catch let error as FinaticError {
-            guard case .invalidResponse = error else { return XCTFail("\(error)") }
+            XCTAssertEqual(error.code, FinaticError.paginationStalledCode)
         }
         XCTAssertEqual(seenRows, [1, 1])
         do {

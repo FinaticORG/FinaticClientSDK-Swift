@@ -29,6 +29,11 @@ operation that needs the company API key plus webhooks and user offboarding. It
 fails if an API-key or MCP surface survives, and a new FinaticAPI operation
 fails curation until it gets a `METHOD_NAMES` entry in the shared `curate_spec.py` (one PR in FinaticORG/.github `sdk-tooling/`, then `sdk-tooling/repin.sh`).
 
+## Where tests live
+
+Product tests: `Tests/FinaticClientTests/`. The offline regression test for the dependency workflow is not a product test; it lives in
+`.github/tests/workflows/` (`python3 -m unittest discover -s .github/tests/workflows -p 'test_*.py' -v`).
+
 ## Spec updates
 
 `.github/workflows/spec-sync.yml` pins the newest FinaticAPI artifact,

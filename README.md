@@ -263,6 +263,8 @@ can tell which SDK versions are in use. It carries no user data.
 - Browser Client SDK: https://github.com/FinaticORG/FinaticClientSDK
 - Server SDKs (token minting): Python https://github.com/FinaticORG/FinaticServerSDK-Python, Node https://github.com/FinaticORG/FinaticServerSDK-Node, Go https://github.com/FinaticORG/FinaticServerSDK-Go
 
+Coverage: CI enforces at least 88% line coverage on the hand-written layer (`Sources/FinaticClient/Finatic`) via `scripts/coverage_gate.sh`; generated code is excluded.
+
 ## License
 
 Licensed under the [Apache License, Version 2.0](LICENSE). See [NOTICE](NOTICE).

@@ -27,12 +27,42 @@ final class PaginationTests: XCTestCase {
         XCTAssertEqual(StubProtocol.recorded.count, 2)
     }
 
-    func testRepeatedTokenStops() async throws {
+    func testRepeatedTokenThrowsInsteadOfTruncating() async throws {
         StubProtocol.reset { _ in Stub(body: envelope([["id": "t"]], meta: ["limit": 2, "has_more": true, "next_page_token": "same"])) }
         var n = 0
-        for try await _ in makeClient().transactions(accountId: accountId) { n += 1 }
+        do {
+            for try await _ in makeClient().transactions(accountId: accountId) { n += 1 }
+            XCTFail("expected a stalled-pagination error")
+        } catch let error as FinaticError {
+            guard case .invalidResponse = error else { return XCTFail("\(error)") }
+        }
         XCTAssertEqual(n, 2)
         XCTAssertEqual(StubProtocol.recorded.count, 2)
+    }
+
+    func testAlternatingTokensAndMissingTokenThrow() async throws {
+        let calls = Counter()
+        StubProtocol.reset { _ in
+            let token = ["a", "b", "a"][min(calls.next(), 2)]
+            return Stub(body: envelope([["id": "t"]], meta: ["limit": 1, "has_more": true, "next_page_token": token]))
+        }
+        do {
+            for try await _ in makeClient().transactions(accountId: accountId) {}
+            XCTFail("expected a stalled-pagination error")
+        } catch is FinaticError {}
+        StubProtocol.reset { _ in Stub(body: envelope([["id": "t"]], meta: ["limit": 1, "has_more": true])) }
+        do {
+            for try await _ in makeClient().transactions(accountId: accountId) {}
+            XCTFail("expected a stalled-pagination error")
+        } catch is FinaticError {}
+    }
+
+    func testOffsetThatDoesNotAdvanceThrows() async throws {
+        StubProtocol.reset { _ in Stub(body: envelope([fill("f1")], meta: ["limit": 1, "has_more": true, "next_offset": 0])) }
+        do {
+            for try await _ in makeClient().orderFills(accountId: accountId, orderId: "ord_1", limit: 1) {}
+            XCTFail("expected a stalled-pagination error")
+        } catch is FinaticError {}
     }
 
     func testOrderFillsFollowOffset() async throws {

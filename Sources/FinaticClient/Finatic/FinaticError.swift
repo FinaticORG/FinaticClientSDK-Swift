@@ -38,7 +38,7 @@ public enum FinaticError: Error, Sendable, Equatable, CustomStringConvertible {
         case let .transport(message): return "Finatic transport error: \(message)"
         case let .invalidResponse(message): return "Finatic invalid response: \(message)"
         case .sessionNotStarted: return "Finatic session not started; call startSession(oneTimeToken:) first"
-        case let .invalidPortalURL(url): return "Finatic returned an invalid portal URL: \(url)"
+        case .invalidPortalURL: return "Finatic returned an invalid portal URL"
         case let .invalidRequest(message): return "Finatic invalid request: \(message)"
         case let .realtime(code, message, _): return "Finatic realtime error\(code.map { " \($0)" } ?? ""): \(message)"
         }
@@ -87,6 +87,7 @@ public enum FinaticError: Error, Sendable, Equatable, CustomStringConvertible {
     /// Map a generated-client `ErrorResponse` to a `FinaticError`.
     public static func from(_ error: Error) -> FinaticError {
         if let finatic = error as? FinaticError { return finatic }
+        if error is CancellationError { return .transport(message: "The request was cancelled") }
         guard case let ErrorResponse.error(status, data, response, underlying) = error else {
             return .invalidResponse(String(describing: error))
         }

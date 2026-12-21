@@ -101,22 +101,35 @@ order["orderType"] = .string("limit")
 order["action"] = .string("buy")
 order["orderQty"] = .string("1")
 order["timeInForce"] = .string("day")
-order["price"] = .string("187.25")    // send decimals as strings, never .double
+order["price"] = .string("187.25")    // decimals: .string or JSONValue(decimalString:), never a Double
 
 order["routing"] = .string("SMART")   // provider-specific, passed through
 
 let idempotencyKey = Finatic.newIdempotencyKey()   // or your own order reference
-let result = try await AccountsAPI.placeOrder(
-    accountId: accountId,
-    idempotencyKey: idempotencyKey,
-    accountOrderCommandRequest: AccountOrderCommandRequest(order: order),
-    apiConfiguration: finatic.configuration)
+let result = try await finatic.placeOrder(
+    accountId: accountId, order: order, idempotencyKey: idempotencyKey, broker: "alpaca")
+print(result.accepted, result.order.orderId)
 ```
 
-`modifyOrder` takes the same request; `cancelOrder` takes the order id. All
-three require an `idempotencyKey` (sent as `Idempotency-Key`; a blank key is
-rejected before anything is sent), which is also what lets the SDK retry the
-write safely. Fetch the
+`finatic.placeOrder` / `modifyOrder(accountId:orderId:changes:...)` /
+`cancelOrder(accountId:orderId:...)` wrap the generated `AccountsAPI` calls: they
+require an `idempotencyKey` (sent as `Idempotency-Key`; a blank key throws
+`FinaticError.invalidRequest` before anything is sent), send a known `assetType`
+as its lowercase wire value (`EQUITY` -> `equity`), and throw
+`FinaticError.invalidRequest` before any request for an Event Contract order
+(`assetType` `event_contract`) without `positionEffect` `open` or `close`.
+`FinaticOrders.prepare(_:)` applies the same rules if you call the generated
+`AccountsAPI.placeOrder(accountOrderCommandRequest:)` yourself.
+
+**Decimals are `Decimal`, never `Double`.** Generated number fields are `Decimal`
+(decimal and open-enum fields typed as unions are `String`); a number in an
+untyped `JSONValue` is `.decimal(Decimal)`, and `JSONValue` has no float literal on
+purpose. Write prices as `.string("187.25")` or `JSONValue(decimalString: "187.25")`,
+never `0.1 + 0.2` through a `Double`. Amounts go out as exact JSON numbers (a decimal string under a decimal field
+name is unquoted on the wire). A native float is accepted through `try JSONValue.amount(0.1)` and sent as its shortest
+round-trip digits (`0.1`); `NaN`/infinity throw.
+
+Fetch the
 broker's accepted fields (camelCase, per account) with `AccountsAPI.getOrderSchemas` first.
 
 ## Connect portal options

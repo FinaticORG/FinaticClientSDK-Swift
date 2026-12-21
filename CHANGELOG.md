@@ -1,6 +1,49 @@
 # Changelog
 
-## Unreleased
+## 0.5.0
+
+### Breaking changes
+
+- **swift:** decimal JSONValue, order helper with Event Contract intent (COV15-04, COV15-23) (#54)
+- **realtime:** run the client against the shared protocol simulator; earliestSequence is nullable (SDK-F5 / SDK-CL15) (#50)
+
+### Features
+
+- **spec:** regenerate from FinaticAPI 4c04e6b51d19 (#62)
+- **spec:** regenerate from FinaticAPI 236160a5eae0 (#56)
+- **spec:** regenerate from FinaticAPI 18aca0457a39
+- **spec:** regenerate from FinaticAPI 8c5baeb53037
+- **spec:** regenerate from FinaticAPI a48f378d79fa (#41)
+- **spec:** regenerate from FinaticAPI 60f1d6f0f2dc (#39)
+- **spec:** regenerate from FinaticAPI 8924fc98946d (#33)
+- **spec:** regenerate from FinaticAPI 331e51abaa99 (#32)
+- **spec:** regenerate from FinaticAPI ab8847b886e3 (#31)
+
+### Fixes
+
+- **realtime:** send ticket as first auth message, not in URL (OUT-20) (#49)
+- **swift:** stalled pagination throws; Retry-After and URLError retry rules; no portal URL in errors (COV15-16/19/20/25) (#53)
+- **models:** money and open-enum fields decode (no empty structs, no Double); regenerate from API develop (COV15-02/03/04/24) (#52)
+
+### Other changes
+
+- Sync main into develop before release (12-21) (#63)
+- re-pin shared .github workflows to main d0e7a15 (#61)
+- enforce 88% line coverage gate on hand-written layer (#60)
+- move workflow regression test out of the product-test namespace (#59)
+- **conformance:** shared pagination vectors (SDK-CL8) (#58)
+- architecture overview, how we work, docs checklist (#57)
+- **ci:** re-pin sdk-tooling to .github 6ba4153 (realtime conformance, gitleaks test-data allowlist) (#51)
+- check the conformance vector copy in CI (conformance_dir) (#48)
+- **conformance:** shared cross-SDK vectors + fixes (asset_types alias, error category/retryable) (#47)
+- **tooling:** shared sdk-tooling, thin workflows, one release system (#46)
+- the API contract is the one owner of this SDK's surface (#45)
+- **spec:** fail curation if a broker-credential route or model survives
+- **spec:** name analytics and holdings operations (#40)
+- **spec-sync:** regenerate only when the FinaticAPI spec hash changed (#36)
+- spec-sync starts CI, auto-merges and closes superseded regen PRs
+
+### Notes
 
 - **BREAKING (JSONValue, COV15-04):** `JSONValue.double(Double)` is replaced by `.decimal(Decimal)` (`isDecimal`, `decimalValue`, `init(_: Decimal)`, `init?(decimalString:)`); a JSON number is decoded straight to `Decimal`, so `12345678901234567.89` or `0.1000000000000000055511` in an untyped row or realtime event keeps every digit. The `ExpressibleByFloatLiteral` conformance is removed (a float literal is a binary `Double` before the SDK sees it). `JSONValue.swift` now comes from `templates/swift6/JSONValue.mustache`. Generated number fields were already `Decimal` (previous entry). Mark the next version as breaking.
 - **Feature (decimals, COV15-04):** order amounts are written as exact JSON number literals (the order schema types them as numbers): a decimal `.string` under a decimal field name (the list is generated from the shared `decimal.json`, `scripts/gen_decimal_fields.py`) keeps its digits and goes out unquoted, nested legs included. `JSONValue.amount(_: Double)` / `amount(_: Float)` accept a native float for compatibility and write its shortest round-trip digits (`0.1` -> `0.1`, `1e-7` -> `0.0000001`, `5.0` -> `5`), throwing `FinaticError.invalidRequest` for NaN and infinity. Not breaking.

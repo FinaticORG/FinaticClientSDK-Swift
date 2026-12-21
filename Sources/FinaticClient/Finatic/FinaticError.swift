@@ -46,6 +46,14 @@ public enum FinaticError: Error, Sendable, Equatable, CustomStringConvertible {
 
     /// HTTP status of an API error (nil for other cases).
     public var status: Int? { if case let .api(status, _, _, _, _, _, _, _) = self { return status } else { return nil } }
+    /// Error code (shared by every Finatic SDK) when a list has `has_more` but no usable next cursor.
+    public static let paginationStalledCode = "PAGINATION_STALLED"
+
+    /// A listing that has more rows but gave no usable next cursor; rows already read are valid.
+    static func paginationStalled(_ reason: String) -> FinaticError {
+        .api(statusCode: 0, code: paginationStalledCode, message: "pagination stalled: \(reason)", traceId: nil, category: "INTERNAL")
+    }
+
     /// API error code (for example `RATE_LIMITED`); for an API error without one, the `category`.
     public var code: String? {
         switch self {

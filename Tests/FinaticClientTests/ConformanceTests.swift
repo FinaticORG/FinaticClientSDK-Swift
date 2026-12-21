@@ -190,6 +190,90 @@ final class ConformanceRetryTests: XCTestCase {
     }
 }
 
+// MARK: Pagination
+
+/// Collects what the scripted walk saw; the fetch closure is `@Sendable`, so state lives in a lock-free class
+/// that is only touched sequentially by the stream's single task.
+private final class PaginationRecorder: @unchecked Sendable {
+    var cursors: [Any?] = []
+}
+
+private func pageMeta(_ value: Any?) throws -> [String: JSONValue] {
+    guard let value, !(value is NSNull) else { return [:] }
+    let data = try JSONSerialization.data(withJSONObject: value)
+    return try JSONDecoder().decode([String: JSONValue].self, from: data)
+}
+
+final class ConformancePaginationTests: XCTestCase {
+    private let pagination = vectors("pagination")
+
+    /// Each case drives the generic paginate helpers with scripted pages. A walk that ends on a page with
+    /// has_more true and no usable cursor (missing, empty or repeated token; missing or non-advancing
+    /// offset) ends with `.api` code PAGINATION_STALLED after the rows already read (a truncated listing
+    /// must never look complete); rows, cursors and the error code match the vector exactly.
+    func testCases() async throws {
+        for c in rows(pagination, "cases") {
+            let name = c["name"] as! String
+            let offsetMode = c["mode"] as? String == "offset"
+            let pages = c["pages"] as! [[String: Any]]
+            let expect = c["expect"] as! [String: Any]
+            let recorder = PaginationRecorder()
+            let script = PageScript(pages: pages)
+
+            @Sendable func fetch(_ cursor: Any?) async throws -> FinaticPage<String> {
+                recorder.cursors.append(cursor)
+                let page = try script.next()
+                if let error = page["error"] as? [String: Any] {
+                    throw FinaticError.api(statusCode: 0, code: error["code"] as? String,
+                                           message: error["message"] as! String, traceId: nil)
+                }
+                return FinaticPage(rows: page["rows"] as? [String] ?? [], meta: try pageMeta(page["meta"]))
+            }
+
+            let stream: AsyncThrowingStream<String, Error> = offsetMode
+                ? Finatic.paginate(offset: { offset in try await fetch(offset == 0 ? nil : offset) })
+                : Finatic.paginate({ token in try await fetch(token) })
+            var got: [String] = []
+            var failure: FinaticError?
+            do {
+                for try await row in stream { got.append(row) }
+            } catch {
+                failure = FinaticError.from(error)
+            }
+
+            XCTAssertEqual(got, expect["rows"] as? [String], name)
+            let expectedCursors = expect["fetch_cursors"] as! [Any]
+            XCTAssertEqual(recorder.cursors.count, expectedCursors.count, "\(name): fetch count")
+            for (actual, wanted) in zip(recorder.cursors, expectedCursors) {
+                if wanted is NSNull {
+                    XCTAssertNil(actual, "\(name): first cursor is absent")
+                } else {
+                    XCTAssertEqual(actual as? NSObject, wanted as? NSObject, "\(name): cursor")
+                }
+            }
+            if let code = expect["error_code"] as? String {
+                guard case let .api(_, actualCode, _, _, _, _, _, _)? = failure else { XCTFail("\(name): \(String(describing: failure))"); continue }
+                XCTAssertEqual(actualCode, code, name)
+            } else {
+                XCTAssertNil(failure, name)
+            }
+        }
+    }
+}
+
+private final class PageScript: @unchecked Sendable {
+    let pages: [[String: Any]]
+    private(set) var count = 0
+    init(pages: [[String: Any]]) { self.pages = pages }
+    func next() throws -> [String: Any] {
+        guard count < pages.count else {
+            throw FinaticError.invalidResponse("the walk fetched past the scripted pages")
+        }
+        defer { count += 1 }
+        return pages[count]
+    }
+}
+
 // MARK: Realtime
 
 final class ConformanceRealtimeTests: XCTestCase {

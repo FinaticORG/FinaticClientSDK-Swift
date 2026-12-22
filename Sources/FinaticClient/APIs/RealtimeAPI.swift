@@ -10,15 +10,24 @@ import Foundation
 open class RealtimeAPI {
 
     /**
+     * enum for parameter purpose
+     */
+    public enum Purpose_createRealtimeTicket: String, Sendable, CaseIterable {
+        case connect = "connect"
+        case mdRefresh = "md_refresh"
+    }
+
+    /**
      Create Realtime Ticket
      
+     - parameter purpose: (query) &#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts. (optional, default to .connect)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RealtimeTicketResponseEnvelope
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func createRealtimeTicket(xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> RealtimeTicketResponseEnvelope {
-        return try await createRealtimeTicketWithRequestBuilder(xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    open class func createRealtimeTicket(purpose: Purpose_createRealtimeTicket? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> RealtimeTicketResponseEnvelope {
+        return try await createRealtimeTicketWithRequestBuilder(purpose: purpose, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
@@ -31,16 +40,20 @@ open class RealtimeAPI {
      - Bearer Token:
        - type: http
        - name: FinaticSessionBearer
+     - parameter purpose: (query) &#x60;connect&#x60; opens a new socket. &#x60;md_refresh&#x60; issues a ticket to send on an open socket as &#x60;{\&quot;type\&quot;: \&quot;md_refresh\&quot;, \&quot;ticket\&quot;: ...}&#x60; to renew its market-data entitlements; it is not counted against the connection limit and carries no accounts. (optional, default to .connect)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<RealtimeTicketResponseEnvelope> 
      */
-    open class func createRealtimeTicketWithRequestBuilder(xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<RealtimeTicketResponseEnvelope> {
+    open class func createRealtimeTicketWithRequestBuilder(purpose: Purpose_createRealtimeTicket? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<RealtimeTicketResponseEnvelope> {
         let localVariablePath = "/api/v1/realtime/ticket"
         let localVariableURLString = apiConfiguration.basePath + localVariablePath
         let localVariableParameters: [String: any Sendable]? = nil
 
-        let localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        var localVariableUrlComponents = URLComponents(string: localVariableURLString)
+        localVariableUrlComponents?.queryItems = APIHelper.mapValuesToQueryItems([
+            "purpose": (wrappedValue: purpose?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+        ])
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [
             "X-Finatic-Environment": xFinaticEnvironment?.asParameter(codableHelper: apiConfiguration.codableHelper),

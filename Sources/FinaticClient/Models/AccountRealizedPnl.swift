@@ -22,6 +22,7 @@ public struct AccountRealizedPnl: Sendable, Codable, ParameterConvertible, Hasha
         case user = "user"
         case company = "company"
     }
+    public var accountCap: Int?
     /** Realized P&L and win rate are estimates computed from the fills Finatic holds, not broker-reported figures. */
     public var basis: Basis? = .estimatedFromFills
     public var basisNotice: String? = "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments."
@@ -41,9 +42,12 @@ public struct AccountRealizedPnl: Sendable, Codable, ParameterConvertible, Hasha
     public var scope: Scope
     public var startDate: Date?
     public var totalCurrency: String?
+    /** True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest. */
+    public var truncated: Bool? = false
     public var unreconciledInstruments: Int
 
-    public init(basis: Basis? = .estimatedFromFills, basisNotice: String? = "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.", complete: Bool, converted: ConvertedTotal? = nil, coverage: RealizedPnlCoverage? = nil, currencies: [CurrencyRealizedPnl], endDate: Date?, fillsCoverageStart: Date?, method: Method? = .fifo, notComputed: [NotComputed], realizedPnl: Decimal? = nil, realizedPnlByCurrency: [String: TotalvaluebycurrencyValue]? = nil, reconciledInstruments: Int, scope: Scope, startDate: Date?, totalCurrency: String? = nil, unreconciledInstruments: Int) {
+    public init(accountCap: Int? = nil, basis: Basis? = .estimatedFromFills, basisNotice: String? = "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments.", complete: Bool, converted: ConvertedTotal? = nil, coverage: RealizedPnlCoverage? = nil, currencies: [CurrencyRealizedPnl], endDate: Date?, fillsCoverageStart: Date?, method: Method? = .fifo, notComputed: [NotComputed], realizedPnl: Decimal? = nil, realizedPnlByCurrency: [String: TotalvaluebycurrencyValue]? = nil, reconciledInstruments: Int, scope: Scope, startDate: Date?, totalCurrency: String? = nil, truncated: Bool? = false, unreconciledInstruments: Int) {
+        self.accountCap = accountCap
         self.basis = basis
         self.basisNotice = basisNotice
         self.complete = complete
@@ -60,10 +64,12 @@ public struct AccountRealizedPnl: Sendable, Codable, ParameterConvertible, Hasha
         self.scope = scope
         self.startDate = startDate
         self.totalCurrency = totalCurrency
+        self.truncated = truncated
         self.unreconciledInstruments = unreconciledInstruments
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
+        case accountCap
         case basis
         case basisNotice
         case complete
@@ -80,6 +86,7 @@ public struct AccountRealizedPnl: Sendable, Codable, ParameterConvertible, Hasha
         case scope
         case startDate
         case totalCurrency
+        case truncated
         case unreconciledInstruments
     }
 
@@ -87,6 +94,7 @@ public struct AccountRealizedPnl: Sendable, Codable, ParameterConvertible, Hasha
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(accountCap, forKey: .accountCap)
         try container.encodeIfPresent(basis, forKey: .basis)
         try container.encodeIfPresent(basisNotice, forKey: .basisNotice)
         try container.encode(complete, forKey: .complete)
@@ -103,6 +111,7 @@ public struct AccountRealizedPnl: Sendable, Codable, ParameterConvertible, Hasha
         try container.encode(scope, forKey: .scope)
         try container.encode(startDate, forKey: .startDate)
         try container.encodeIfPresent(totalCurrency, forKey: .totalCurrency)
+        try container.encodeIfPresent(truncated, forKey: .truncated)
         try container.encode(unreconciledInstruments, forKey: .unreconciledInstruments)
     }
 }

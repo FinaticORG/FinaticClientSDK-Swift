@@ -14,41 +14,50 @@ public struct PositionConcentration: Sendable, Codable, ParameterConvertible, Ha
         case account = "account"
         case accounts = "accounts"
     }
+    public var accountCap: Int?
     public var asOfDate: Date
     public var currencies: [CurrencyConcentration]
     public var oldestSnapshotDate: Date?
     public var outOfDateAccounts: [OutOfDateAccount]?
     public var scope: Scope
     public var topN: Int
+    /** True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest. */
+    public var truncated: Bool? = false
 
-    public init(asOfDate: Date, currencies: [CurrencyConcentration], oldestSnapshotDate: Date?, outOfDateAccounts: [OutOfDateAccount]? = nil, scope: Scope, topN: Int) {
+    public init(accountCap: Int? = nil, asOfDate: Date, currencies: [CurrencyConcentration], oldestSnapshotDate: Date?, outOfDateAccounts: [OutOfDateAccount]? = nil, scope: Scope, topN: Int, truncated: Bool? = false) {
+        self.accountCap = accountCap
         self.asOfDate = asOfDate
         self.currencies = currencies
         self.oldestSnapshotDate = oldestSnapshotDate
         self.outOfDateAccounts = outOfDateAccounts
         self.scope = scope
         self.topN = topN
+        self.truncated = truncated
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
+        case accountCap
         case asOfDate
         case currencies
         case oldestSnapshotDate
         case outOfDateAccounts
         case scope
         case topN
+        case truncated
     }
 
     // Encodable protocol methods
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(accountCap, forKey: .accountCap)
         try container.encode(asOfDate, forKey: .asOfDate)
         try container.encode(currencies, forKey: .currencies)
         try container.encode(oldestSnapshotDate, forKey: .oldestSnapshotDate)
         try container.encodeIfPresent(outOfDateAccounts, forKey: .outOfDateAccounts)
         try container.encode(scope, forKey: .scope)
         try container.encode(topN, forKey: .topN)
+        try container.encodeIfPresent(truncated, forKey: .truncated)
     }
 }
 

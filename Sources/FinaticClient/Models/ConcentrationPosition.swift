@@ -10,6 +10,7 @@ import Foundation
 public struct ConcentrationPosition: Sendable, Codable, ParameterConvertible, Hashable {
 
     public var assetClass: String?
+    public var instrumentId: String?
     public var rank: Int
     public var shareOfAccountValue: Decimal?
     public var shareOfPositions: Decimal?
@@ -17,8 +18,9 @@ public struct ConcentrationPosition: Sendable, Codable, ParameterConvertible, Ha
     /** Signed value (shorts negative). */
     public var value: Decimal
 
-    public init(assetClass: String?, rank: Int, shareOfAccountValue: Decimal?, shareOfPositions: Decimal?, symbol: String, value: Decimal) {
+    public init(assetClass: String?, instrumentId: String? = nil, rank: Int, shareOfAccountValue: Decimal?, shareOfPositions: Decimal?, symbol: String, value: Decimal) {
         self.assetClass = assetClass
+        self.instrumentId = instrumentId
         self.rank = rank
         self.shareOfAccountValue = shareOfAccountValue
         self.shareOfPositions = shareOfPositions
@@ -28,6 +30,7 @@ public struct ConcentrationPosition: Sendable, Codable, ParameterConvertible, Ha
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
         case assetClass
+        case instrumentId
         case rank
         case shareOfAccountValue
         case shareOfPositions
@@ -40,6 +43,7 @@ public struct ConcentrationPosition: Sendable, Codable, ParameterConvertible, Ha
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
         try container.encode(assetClass, forKey: .assetClass)
+        try container.encodeIfPresent(instrumentId, forKey: .instrumentId)
         try container.encode(rank, forKey: .rank)
         try container.encode(shareOfAccountValue, forKey: .shareOfAccountValue)
         try container.encode(shareOfPositions, forKey: .shareOfPositions)

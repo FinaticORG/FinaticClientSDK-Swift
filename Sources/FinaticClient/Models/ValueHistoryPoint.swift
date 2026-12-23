@@ -14,6 +14,7 @@ public struct ValueHistoryPoint: Sendable, Codable, ParameterConvertible, Hashab
         case observed = "observed"
         case reconstructed = "reconstructed"
         case mixed = "mixed"
+        case synthetic = "synthetic"
     }
     /** Accounts observed that day. */
     public var accounts: Int

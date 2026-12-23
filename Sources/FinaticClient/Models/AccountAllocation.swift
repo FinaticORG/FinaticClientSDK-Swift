@@ -16,6 +16,7 @@ public struct AccountAllocation: Sendable, Codable, ParameterConvertible, Hashab
         case user = "user"
         case company = "company"
     }
+    public var accountCap: Int?
     /** Requested day; each account uses its latest snapshot day. */
     public var asOfDate: Date
     public var converted: ConvertedTotal?
@@ -28,8 +29,11 @@ public struct AccountAllocation: Sendable, Codable, ParameterConvertible, Hashab
     public var totalValue: Decimal?
     /** Total value per currency (key 'unknown' when the broker gave none); null for a partial currency. Never converted or added across currencies. */
     public var totalValueByCurrency: [String: TotalvaluebycurrencyValue]?
+    /** True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest. */
+    public var truncated: Bool? = false
 
-    public init(asOfDate: Date, converted: ConvertedTotal? = nil, currencies: [CurrencyAllocation], oldestSnapshotDate: Date?, outOfDateAccounts: [OutOfDateAccount]? = nil, scope: Scope, totalCurrency: String? = nil, totalValue: Decimal? = nil, totalValueByCurrency: [String: TotalvaluebycurrencyValue]? = nil) {
+    public init(accountCap: Int? = nil, asOfDate: Date, converted: ConvertedTotal? = nil, currencies: [CurrencyAllocation], oldestSnapshotDate: Date?, outOfDateAccounts: [OutOfDateAccount]? = nil, scope: Scope, totalCurrency: String? = nil, totalValue: Decimal? = nil, totalValueByCurrency: [String: TotalvaluebycurrencyValue]? = nil, truncated: Bool? = false) {
+        self.accountCap = accountCap
         self.asOfDate = asOfDate
         self.converted = converted
         self.currencies = currencies
@@ -39,9 +43,11 @@ public struct AccountAllocation: Sendable, Codable, ParameterConvertible, Hashab
         self.totalCurrency = totalCurrency
         self.totalValue = totalValue
         self.totalValueByCurrency = totalValueByCurrency
+        self.truncated = truncated
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
+        case accountCap
         case asOfDate
         case converted
         case currencies
@@ -51,12 +57,14 @@ public struct AccountAllocation: Sendable, Codable, ParameterConvertible, Hashab
         case totalCurrency
         case totalValue
         case totalValueByCurrency
+        case truncated
     }
 
     // Encodable protocol methods
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(accountCap, forKey: .accountCap)
         try container.encode(asOfDate, forKey: .asOfDate)
         try container.encodeIfPresent(converted, forKey: .converted)
         try container.encode(currencies, forKey: .currencies)
@@ -66,6 +74,7 @@ public struct AccountAllocation: Sendable, Codable, ParameterConvertible, Hashab
         try container.encodeIfPresent(totalCurrency, forKey: .totalCurrency)
         try container.encodeIfPresent(totalValue, forKey: .totalValue)
         try container.encodeIfPresent(totalValueByCurrency, forKey: .totalValueByCurrency)
+        try container.encodeIfPresent(truncated, forKey: .truncated)
     }
 }
 

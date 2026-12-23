@@ -19,6 +19,7 @@ public struct AllocationBucket: Sendable, Codable, ParameterConvertible, Hashabl
     public var instrumentId: String?
     /** Asset class, broker id, account id, symbol or user id, by breakdown. 'cash' and 'unattributed' are their own slices. */
     public var key: String
+    public var label: String?
     /** Positions in the slice. */
     public var positions: Int
     /** Broker-reported value of the slice. */
@@ -26,11 +27,12 @@ public struct AllocationBucket: Sendable, Codable, ParameterConvertible, Hashabl
     public var valueSource: ValueSource?
     public var weight: Decimal?
 
-    public init(assetClass: String? = nil, broker: String? = nil, instrumentId: String? = nil, key: String, positions: Int, value: Decimal, valueSource: ValueSource? = nil, weight: Decimal?) {
+    public init(assetClass: String? = nil, broker: String? = nil, instrumentId: String? = nil, key: String, label: String? = nil, positions: Int, value: Decimal, valueSource: ValueSource? = nil, weight: Decimal?) {
         self.assetClass = assetClass
         self.broker = broker
         self.instrumentId = instrumentId
         self.key = key
+        self.label = label
         self.positions = positions
         self.value = value
         self.valueSource = valueSource
@@ -42,6 +44,7 @@ public struct AllocationBucket: Sendable, Codable, ParameterConvertible, Hashabl
         case broker
         case instrumentId
         case key
+        case label
         case positions
         case value
         case valueSource
@@ -56,6 +59,7 @@ public struct AllocationBucket: Sendable, Codable, ParameterConvertible, Hashabl
         try container.encodeIfPresent(broker, forKey: .broker)
         try container.encodeIfPresent(instrumentId, forKey: .instrumentId)
         try container.encode(key, forKey: .key)
+        try container.encodeIfPresent(label, forKey: .label)
         try container.encode(positions, forKey: .positions)
         try container.encode(value, forKey: .value)
         try container.encodeIfPresent(valueSource, forKey: .valueSource)

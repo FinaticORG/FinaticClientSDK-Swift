@@ -20,6 +20,7 @@ public struct AccountValueHistory: Sendable, Codable, ParameterConvertible, Hash
         case user = "user"
         case company = "company"
     }
+    public var accountCap: Int?
     public var converted: ConvertedTotal?
     public var coverageStart: Date?
     /** One entry per currency; totals are never converted. */
@@ -33,8 +34,11 @@ public struct AccountValueHistory: Sendable, Codable, ParameterConvertible, Hash
     public var scope: Scope
     public var startDate: Date?
     public var totalCurrency: String?
+    /** True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest. */
+    public var truncated: Bool? = false
 
-    public init(converted: ConvertedTotal? = nil, coverageStart: Date?, currencies: [CurrencyValueHistory], endDate: Date?, groupBy: GroupBy? = nil, latestValue: Decimal? = nil, latestValueByCurrency: [String: TotalvaluebycurrencyValue]? = nil, scope: Scope, startDate: Date?, totalCurrency: String? = nil) {
+    public init(accountCap: Int? = nil, converted: ConvertedTotal? = nil, coverageStart: Date?, currencies: [CurrencyValueHistory], endDate: Date?, groupBy: GroupBy? = nil, latestValue: Decimal? = nil, latestValueByCurrency: [String: TotalvaluebycurrencyValue]? = nil, scope: Scope, startDate: Date?, totalCurrency: String? = nil, truncated: Bool? = false) {
+        self.accountCap = accountCap
         self.converted = converted
         self.coverageStart = coverageStart
         self.currencies = currencies
@@ -45,9 +49,11 @@ public struct AccountValueHistory: Sendable, Codable, ParameterConvertible, Hash
         self.scope = scope
         self.startDate = startDate
         self.totalCurrency = totalCurrency
+        self.truncated = truncated
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
+        case accountCap
         case converted
         case coverageStart
         case currencies
@@ -58,12 +64,14 @@ public struct AccountValueHistory: Sendable, Codable, ParameterConvertible, Hash
         case scope
         case startDate
         case totalCurrency
+        case truncated
     }
 
     // Encodable protocol methods
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(accountCap, forKey: .accountCap)
         try container.encodeIfPresent(converted, forKey: .converted)
         try container.encode(coverageStart, forKey: .coverageStart)
         try container.encode(currencies, forKey: .currencies)
@@ -74,6 +82,7 @@ public struct AccountValueHistory: Sendable, Codable, ParameterConvertible, Hash
         try container.encode(scope, forKey: .scope)
         try container.encode(startDate, forKey: .startDate)
         try container.encodeIfPresent(totalCurrency, forKey: .totalCurrency)
+        try container.encodeIfPresent(truncated, forKey: .truncated)
     }
 }
 

@@ -13,41 +13,50 @@ public struct RiskAdjustedReturns: Sendable, Codable, ParameterConvertible, Hash
         case account = "account"
         case accounts = "accounts"
     }
+    public var accountCap: Int?
     public var currencies: [CurrencyRiskAdjusted]
     public var endDate: Date?
     public var method: String? = "Computed from the time-weighted return series of daily balance snapshots (flows excluded). Observations are returns between consecutive observed days; annualized with the observed frequency. Sharpe and Sortino use excess returns over the risk-free rate; Sortino's downside deviation targets the risk-free return. Days without a daily snapshot are rebuilt from holdings times stored prices (basis: reconstructed); days that cannot be priced are left out, never guessed. Returns are (V_t - V_{t-1} - net deposits/withdrawals) / V_{t-1}; a day with an unclassifiable cash movement is left out (unclassified_flow)."
     public var riskFreeRate: RiskFreeRate
     public var scope: Scope
     public var startDate: Date?
+    /** True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest. */
+    public var truncated: Bool? = false
 
-    public init(currencies: [CurrencyRiskAdjusted], endDate: Date?, method: String? = "Computed from the time-weighted return series of daily balance snapshots (flows excluded). Observations are returns between consecutive observed days; annualized with the observed frequency. Sharpe and Sortino use excess returns over the risk-free rate; Sortino's downside deviation targets the risk-free return. Days without a daily snapshot are rebuilt from holdings times stored prices (basis: reconstructed); days that cannot be priced are left out, never guessed. Returns are (V_t - V_{t-1} - net deposits/withdrawals) / V_{t-1}; a day with an unclassifiable cash movement is left out (unclassified_flow).", riskFreeRate: RiskFreeRate, scope: Scope, startDate: Date?) {
+    public init(accountCap: Int? = nil, currencies: [CurrencyRiskAdjusted], endDate: Date?, method: String? = "Computed from the time-weighted return series of daily balance snapshots (flows excluded). Observations are returns between consecutive observed days; annualized with the observed frequency. Sharpe and Sortino use excess returns over the risk-free rate; Sortino's downside deviation targets the risk-free return. Days without a daily snapshot are rebuilt from holdings times stored prices (basis: reconstructed); days that cannot be priced are left out, never guessed. Returns are (V_t - V_{t-1} - net deposits/withdrawals) / V_{t-1}; a day with an unclassifiable cash movement is left out (unclassified_flow).", riskFreeRate: RiskFreeRate, scope: Scope, startDate: Date?, truncated: Bool? = false) {
+        self.accountCap = accountCap
         self.currencies = currencies
         self.endDate = endDate
         self.method = method
         self.riskFreeRate = riskFreeRate
         self.scope = scope
         self.startDate = startDate
+        self.truncated = truncated
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
+        case accountCap
         case currencies
         case endDate
         case method
         case riskFreeRate
         case scope
         case startDate
+        case truncated
     }
 
     // Encodable protocol methods
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(accountCap, forKey: .accountCap)
         try container.encode(currencies, forKey: .currencies)
         try container.encode(endDate, forKey: .endDate)
         try container.encodeIfPresent(method, forKey: .method)
         try container.encode(riskFreeRate, forKey: .riskFreeRate)
         try container.encode(scope, forKey: .scope)
         try container.encode(startDate, forKey: .startDate)
+        try container.encodeIfPresent(truncated, forKey: .truncated)
     }
 }
 

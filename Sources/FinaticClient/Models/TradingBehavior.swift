@@ -23,6 +23,7 @@ public struct TradingBehavior: Sendable, Codable, ParameterConvertible, Hashable
     public enum Timezone: String, Sendable, Codable, CaseIterable {
         case americaSlashNewYork = "America/New_York"
     }
+    public var accountCap: Int?
     public var basis: Basis? = .estimatedFromFills
     public var basisNotice: String? = "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments. Trades are closing fills; hour and weekday are those of the close in America/New_York."
     public var coverage: RealizedPnlCoverage
@@ -34,9 +35,12 @@ public struct TradingBehavior: Sendable, Codable, ParameterConvertible, Hashable
     public var scope: Scope
     public var startDate: Date?
     public var timezone: Timezone? = .americaSlashNewYork
+    /** True when more accounts were in scope than the per-request cap allows, so this response covers only the first `accountCap` accounts (sorted by id) and its totals are understated. Narrow the scope (accountMode, one account) to see the rest. */
+    public var truncated: Bool? = false
     public var unreconciledInstruments: Int
 
-    public init(basis: Basis? = .estimatedFromFills, basisNotice: String? = "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments. Trades are closing fills; hour and weekday are those of the close in America/New_York.", coverage: RealizedPnlCoverage, currencies: [CurrencyBehavior], endDate: Date?, method: Method? = .fifo, notComputed: [NotComputed], reconciledInstruments: Int, scope: Scope, startDate: Date?, timezone: Timezone? = .americaSlashNewYork, unreconciledInstruments: Int) {
+    public init(accountCap: Int? = nil, basis: Basis? = .estimatedFromFills, basisNotice: String? = "Estimate computed by Finatic from the fills we hold (FIFO), not a broker-reported figure. Instruments whose fills do not reconcile with the broker's position (quantity and cost basis) are excluded from the totals and listed in coverage.unreconciledInstruments. Trades are closing fills; hour and weekday are those of the close in America/New_York.", coverage: RealizedPnlCoverage, currencies: [CurrencyBehavior], endDate: Date?, method: Method? = .fifo, notComputed: [NotComputed], reconciledInstruments: Int, scope: Scope, startDate: Date?, timezone: Timezone? = .americaSlashNewYork, truncated: Bool? = false, unreconciledInstruments: Int) {
+        self.accountCap = accountCap
         self.basis = basis
         self.basisNotice = basisNotice
         self.coverage = coverage
@@ -48,10 +52,12 @@ public struct TradingBehavior: Sendable, Codable, ParameterConvertible, Hashable
         self.scope = scope
         self.startDate = startDate
         self.timezone = timezone
+        self.truncated = truncated
         self.unreconciledInstruments = unreconciledInstruments
     }
 
     public enum CodingKeys: String, CodingKey, CaseIterable {
+        case accountCap
         case basis
         case basisNotice
         case coverage
@@ -63,6 +69,7 @@ public struct TradingBehavior: Sendable, Codable, ParameterConvertible, Hashable
         case scope
         case startDate
         case timezone
+        case truncated
         case unreconciledInstruments
     }
 
@@ -70,6 +77,7 @@ public struct TradingBehavior: Sendable, Codable, ParameterConvertible, Hashable
 
     public func encode(to encoder: Encoder) throws {
         var container = encoder.container(keyedBy: CodingKeys.self)
+        try container.encodeIfPresent(accountCap, forKey: .accountCap)
         try container.encodeIfPresent(basis, forKey: .basis)
         try container.encodeIfPresent(basisNotice, forKey: .basisNotice)
         try container.encode(coverage, forKey: .coverage)
@@ -81,6 +89,7 @@ public struct TradingBehavior: Sendable, Codable, ParameterConvertible, Hashable
         try container.encode(scope, forKey: .scope)
         try container.encode(startDate, forKey: .startDate)
         try container.encodeIfPresent(timezone, forKey: .timezone)
+        try container.encodeIfPresent(truncated, forKey: .truncated)
         try container.encode(unreconciledInstruments, forKey: .unreconciledInstruments)
     }
 }

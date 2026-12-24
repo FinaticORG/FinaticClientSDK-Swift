@@ -58,13 +58,14 @@ open class MarketDataAPI {
      - parameter symbol: (query) Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;). (optional)
      - parameter instrumentId: (query) Finatic instrument id. (optional)
      - parameter assetType: (query) Asset type of &#x60;symbol&#x60;. (optional)
+     - parameter source: (query) Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: AvailabilityDataEnvelope
      */
     @available(macOS 10.15, iOS 13.0, tvOS 13.0, watchOS 6.0, *)
-    open class func getMarketDataAvailability(symbol: String? = nil, instrumentId: String? = nil, assetType: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> AvailabilityDataEnvelope {
-        return try await getMarketDataAvailabilityWithRequestBuilder(symbol: symbol, instrumentId: instrumentId, assetType: assetType, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
+    open class func getMarketDataAvailability(symbol: String? = nil, instrumentId: String? = nil, assetType: String? = nil, source: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) async throws(ErrorResponse) -> AvailabilityDataEnvelope {
+        return try await getMarketDataAvailabilityWithRequestBuilder(symbol: symbol, instrumentId: instrumentId, assetType: assetType, source: source, xFinaticEnvironment: xFinaticEnvironment, apiConfiguration: apiConfiguration).execute().body
     }
 
     /**
@@ -74,11 +75,12 @@ open class MarketDataAPI {
      - parameter symbol: (query) Name an instrument with &#x60;instrumentId&#x60;, or with &#x60;symbol&#x60; and &#x60;assetType&#x60; (&#x60;equity&#x60;, &#x60;crypto&#x60;, &#x60;forex&#x60;, &#x60;future&#x60;, &#x60;equity_option&#x60;, &#x60;cfd&#x60;). (optional)
      - parameter instrumentId: (query) Finatic instrument id. (optional)
      - parameter assetType: (query) Asset type of &#x60;symbol&#x60;. (optional)
+     - parameter source: (query) Optional pin to one source, for example &#x60;broker:hyperliquid&#x60;. (optional)
      - parameter xFinaticEnvironment: (header)  (optional)
      - parameter apiConfiguration: The configuration for the http request.
      - returns: RequestBuilder<AvailabilityDataEnvelope> 
      */
-    open class func getMarketDataAvailabilityWithRequestBuilder(symbol: String? = nil, instrumentId: String? = nil, assetType: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<AvailabilityDataEnvelope> {
+    open class func getMarketDataAvailabilityWithRequestBuilder(symbol: String? = nil, instrumentId: String? = nil, assetType: String? = nil, source: String? = nil, xFinaticEnvironment: String? = nil, apiConfiguration: FinaticClientAPIConfiguration = FinaticClientAPIConfiguration.shared) -> RequestBuilder<AvailabilityDataEnvelope> {
         let localVariablePath = "/api/v1/market-data/availability"
         let localVariableURLString = apiConfiguration.basePath + localVariablePath
         let localVariableParameters: [String: any Sendable]? = nil
@@ -88,6 +90,7 @@ open class MarketDataAPI {
             "symbol": (wrappedValue: symbol?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
             "instrumentId": (wrappedValue: instrumentId?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
             "assetType": (wrappedValue: assetType?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
+            "source": (wrappedValue: source?.asParameter(codableHelper: apiConfiguration.codableHelper), isExplode: true),
         ])
 
         let localVariableNillableHeaders: [String: (any Sendable)?] = [

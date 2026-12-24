@@ -33,7 +33,7 @@ open class RealtimeAPI {
     /**
      Create Realtime Ticket
      - POST /api/v1/realtime/ticket
-     - Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session's end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).
+     - Create a one-time ticket for the realtime event stream.  Uses the same device-bound session as the account routes. The ticket covers only this session's end user, only the accounts that user has granted to the company in the request environment, and only the data clusters of those grants. It lives 30 seconds and opens one WebSocket connection. Answers 429 `REALTIME_CONNECTION_LIMIT` when the company already has as many open realtime connections in this environment as its plan allows (live and sandbox are counted separately).  A ticket for an API key without the `market_data.read` ability cannot subscribe to market data.
      - API Key:
        - type: apiKey x-session-id (HEADER)
        - name: FinaticSession

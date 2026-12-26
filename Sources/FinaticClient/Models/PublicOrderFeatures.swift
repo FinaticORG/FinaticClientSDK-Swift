@@ -16,6 +16,7 @@ public struct PublicOrderFeatures: Sendable, Codable, ParameterConvertible, Hash
     public var extendedHoursOrderTypes: [String]?
     public var fractional: Bool?
     public var notional: Bool?
+    public var orderClasses: [String]?
     public var overnight24h: Bool?
     public var shortSelling: Bool?
     public var timeInForce: [String]?
@@ -23,12 +24,13 @@ public struct PublicOrderFeatures: Sendable, Codable, ParameterConvertible, Hash
     /** Features Finatic accepts and sends that are not yet proven with the broker; each is null above. */
     public var unverifiedFeatures: [String]?
 
-    public init(brokerOffersNotWired: [String], extendedHours: Bool?, extendedHoursOrderTypes: [String]?, fractional: Bool?, notional: Bool?, overnight24h: Bool?, shortSelling: Bool?, timeInForce: [String]?, tradingSessions: [String]?, unverifiedFeatures: [String]? = nil) {
+    public init(brokerOffersNotWired: [String], extendedHours: Bool?, extendedHoursOrderTypes: [String]?, fractional: Bool?, notional: Bool?, orderClasses: [String]? = nil, overnight24h: Bool?, shortSelling: Bool?, timeInForce: [String]?, tradingSessions: [String]?, unverifiedFeatures: [String]? = nil) {
         self.brokerOffersNotWired = brokerOffersNotWired
         self.extendedHours = extendedHours
         self.extendedHoursOrderTypes = extendedHoursOrderTypes
         self.fractional = fractional
         self.notional = notional
+        self.orderClasses = orderClasses
         self.overnight24h = overnight24h
         self.shortSelling = shortSelling
         self.timeInForce = timeInForce
@@ -42,6 +44,7 @@ public struct PublicOrderFeatures: Sendable, Codable, ParameterConvertible, Hash
         case extendedHoursOrderTypes
         case fractional
         case notional
+        case orderClasses
         case overnight24h
         case shortSelling
         case timeInForce
@@ -58,6 +61,7 @@ public struct PublicOrderFeatures: Sendable, Codable, ParameterConvertible, Hash
         try container.encode(extendedHoursOrderTypes, forKey: .extendedHoursOrderTypes)
         try container.encode(fractional, forKey: .fractional)
         try container.encode(notional, forKey: .notional)
+        try container.encodeIfPresent(orderClasses, forKey: .orderClasses)
         try container.encode(overnight24h, forKey: .overnight24h)
         try container.encode(shortSelling, forKey: .shortSelling)
         try container.encode(timeInForce, forKey: .timeInForce)

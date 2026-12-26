@@ -28,8 +28,7 @@ public struct FDXOrderLeg: Sendable, Codable, ParameterConvertible, Hashable {
     public var notional: Decimal?
     public var optionType: String?
     public var positionIntent: String?
-    /** Requested quantity */
-    public var quantity: Decimal
+    public var quantity: Decimal?
     public var quoteCurrency: String?
     public var remainingQuantity: Decimal?
     /** Symbol or instrument identifier */
@@ -44,7 +43,7 @@ public struct FDXOrderLeg: Sendable, Codable, ParameterConvertible, Hashable {
     public var tickValue: Decimal?
     public var underlyingSymbol: String?
 
-    public init(assetType: String, averageFillPrice: Decimal? = nil, brokerProvidedSymbol: String? = nil, contractCode: String? = nil, contractMultiplier: Decimal? = nil, cryptoBaseSymbol: String? = nil, cryptoQuoteSymbol: String? = nil, expirationDate: Date? = nil, filledQuantity: Decimal? = nil, futureUnderlyingAssetType: String? = nil, instrument: FDXInstrumentDescriptor? = nil, legIndex: Int, limitPrice: Decimal? = nil, notional: Decimal? = nil, optionType: String? = nil, positionIntent: String? = nil, quantity: Decimal, quoteCurrency: String? = nil, remainingQuantity: Decimal? = nil, securityId: String, securityIdType: String, side: String, stopPrice: Decimal? = nil, strikePrice: Decimal? = nil, tickSize: Decimal? = nil, tickValue: Decimal? = nil, underlyingSymbol: String? = nil) {
+    public init(assetType: String, averageFillPrice: Decimal? = nil, brokerProvidedSymbol: String? = nil, contractCode: String? = nil, contractMultiplier: Decimal? = nil, cryptoBaseSymbol: String? = nil, cryptoQuoteSymbol: String? = nil, expirationDate: Date? = nil, filledQuantity: Decimal? = nil, futureUnderlyingAssetType: String? = nil, instrument: FDXInstrumentDescriptor? = nil, legIndex: Int, limitPrice: Decimal? = nil, notional: Decimal? = nil, optionType: String? = nil, positionIntent: String? = nil, quantity: Decimal?, quoteCurrency: String? = nil, remainingQuantity: Decimal? = nil, securityId: String, securityIdType: String, side: String, stopPrice: Decimal? = nil, strikePrice: Decimal? = nil, tickSize: Decimal? = nil, tickValue: Decimal? = nil, underlyingSymbol: String? = nil) {
         self.assetType = assetType
         self.averageFillPrice = averageFillPrice
         self.brokerProvidedSymbol = brokerProvidedSymbol

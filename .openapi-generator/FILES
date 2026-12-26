@@ -120,6 +120,7 @@ Sources/FinaticClient/Models/FDXTimeInForce.swift
 Sources/FinaticClient/Models/FDXV1AccountEnvelope.swift
 Sources/FinaticClient/Models/FDXV1AccountListEnvelope.swift
 Sources/FinaticClient/Models/FDXV1BalanceListEnvelope.swift
+Sources/FinaticClient/Models/FDXV1ResourceAvailability.swift
 Sources/FinaticClient/Models/FDXV1TransactionListEnvelope.swift
 Sources/FinaticClient/Models/FeatureSupportLevel.swift
 Sources/FinaticClient/Models/FeeSummary.swift

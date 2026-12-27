@@ -21,7 +21,7 @@ public struct CurrencyAllocation: Sendable, Codable, ParameterConvertible, Hasha
     public var currency: String?
     /** Ids of the missing accounts. */
     public var missingAccountIds: [String]?
-    /** Accounts without a recent snapshot. */
+    /** Accounts without a recent (or any) snapshot. */
     public var missingAccounts: Int? = 0
     /** Futures, forex and CFD positions by symbol: broker-reported notional; weight is notional / totalValue (leverage). Not part of the value slices. */
     public var notionalExposure: [AllocationBucket]
@@ -31,7 +31,7 @@ public struct CurrencyAllocation: Sendable, Codable, ParameterConvertible, Hasha
     public var openPositions: [OpenPosition]?
     /** Open positions before the row cap. */
     public var openPositionsTotal: Int? = 0
-    /** True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed. Weights then cover the observed accounts only. */
+    /** True when an account in scope that reports this currency has no snapshot in the last 7 days (stopped syncing) and was not removed, or has no snapshot yet (before its first refresh). Weights then cover the observed accounts only. */
     public var partial: Bool? = false
     /** Sum of valued positions. */
     public var positionsValue: Decimal
